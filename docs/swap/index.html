@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot the Swap · 10 seconds with Rowfox</title>
+<meta name="description" content="Two orders traded amounts. The total still matches. Can you spot both in 10 seconds?">
+<meta property="og:title" content="Spot the Swap · A 10-second Rowfox challenge">
+<meta property="og:description" content="Same total. Two wrong rows. Can you find both before time runs out?">
+<meta property="og:image" content="https://danielfullsite.github.io/rowfox/swap/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fff9ed"><link rel="icon" href="fox.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script><script defer src="game.js"></script></head>
+<body>
+<header><a class="logo" href="../playground.html"><img src="fox.svg" alt="">Rowfox</a>
+<div><button id="lang">ES</button><a class="star" href="https://github.com/danielfullsite/rowfox" target="_blank" rel="noopener"><span>☆</span> GitHub</a></div></header>
+<main>
+<section id="intro">
+<div class="eyebrow"><i></i><span id="label"></span></div>
+<h1 id="title"></h1>
+<p id="hint" role="status"></p>
+<div id="actions"><button class="primary" id="play"></button><button id="share"></button></div>
+<div id="stats"></div>
+</section>
+<section id="ticket" aria-label="Orders">
+<div id="cap"><b id="round"></b><strong id="time">10.00</strong></div>
+<div class="track"><div id="bar"></div></div>
+<div class="cols head" id="labels"></div>
+<div id="orders"></div>
+<div class="cols foot"><b>Total</b><b id="sum1"></b><b id="sum2"></b><b>=</b></div>
+<div class="slip"><span id="status"></span><div class="barcode"></div></div>
+</section>
+</main>
+<footer><a href="../playground.html" id="demo"></a><a href="https://github.com/danielfullsite/rowfox" id="github"></a></footer>
+<div role="status" id="toast" hidden></div>
+<dialog id="sharing"><button id="close" aria-label="Close">×</button><h2 id="shareTitle"></h2>
+<canvas id="card" width="1080" height="1080"></canvas>
+<input id="link" readonly aria-label="URL"><button id="copy" class="primary"></button>
+<div class="links"><a download="Rowfox.png" id="download"></a><a id="post" target="_blank" rel="noopener">X ↗</a><button id="native"></button></div></dialog>
+</body></html>

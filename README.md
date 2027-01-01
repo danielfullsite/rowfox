@@ -8,7 +8,7 @@
 
 Rowfox checks AI-generated exports against your source files, one ID at a time.
 
-[**Try the CSV playground ↗**](https://danielfullsite.github.io/rowfox/) · [Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](#check-a-large-csv-locally)
+[**Play the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**Try the CSV playground ↗**](https://danielfullsite.github.io/rowfox/) · [Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](#check-a-large-csv-locally)
 
 </div>
 
