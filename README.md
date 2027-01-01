@@ -10,7 +10,7 @@ Check AI-generated files against their source. Spot missing rows, changed values
 
 Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
 
-[English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/rowfox/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
+[**Try the live CSV demo**](https://danielfullsite.github.io/rowfox/) · [English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/rowfox/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
 
 </div>
 
@@ -30,7 +30,7 @@ One order disappears. Another goes from 90 to 100. The total stays at 200, but R
 
 The demo also checks order counts, regional totals and a stale receipt. It runs locally on invented data.
 
-**No Python yet?** Download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
+**No Python yet?** [Try the demo in your browser](https://danielfullsite.github.io/rowfox/). Load the corrected example to see FAIL turn into PASS. For offline use, download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
 
 
 

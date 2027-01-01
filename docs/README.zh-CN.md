@@ -1,6 +1,8 @@
 <img src="../assets/logo.svg" width="72" alt="Rowfox">
 
 # Rowfox
+[**在线试用，无需安装**](https://danielfullsite.github.io/rowfox/) · 文件仅在浏览器本地处理。
+
 
 **让 AI Agent 为自己的交付结果运行可执行的测试。** 即使汇总金额相同，数据中也可能有丢失的行和被修改的数值。Rowfox 按显式主键核对数据，并重新计算报告中明确声明的计数和总和。
 

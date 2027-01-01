@@ -1,6 +1,8 @@
 <img src="../assets/logo.svg" width="72" alt="Rowfox">
 
 # Rowfox
+[**Probar la demo sin instalar nada**](https://danielfullsite.github.io/rowfox/) · Los archivos se procesan en tu navegador.
+
 
 **Dale a cualquier agente de IA pruebas ejecutables para su trabajo.** Un total de ventas puede ser correcto aunque una fila desaparezca y otro monto aumente. Rowfox detecta ambos cambios antes de que la IA entregue el archivo.
 
