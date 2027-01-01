@@ -8,6 +8,8 @@
 
 Rowfox checks AI-generated exports against your source files, one ID at a time.
 
+[**The AI Spreadsheet Olympics →**](https://danielfullsite.github.io/rowfox/olympics/) · Three local models, 24 cases. [Inspect all 72 answers](docs/olympics/).
+
 [**Play the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**Try the CSV playground ↗**](https://danielfullsite.github.io/rowfox/) · [Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](lab/history/)
 
 </div>

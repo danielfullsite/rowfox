@@ -1,0 +1,72 @@
+*{box-sizing:border-box}
+:root{--paper:#fff9ed;--orange:#ff5415;--ink:#191a17;--line:#c9c4b8}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.48 Arial,Helvetica,sans-serif}
+header,main,footer{width:min(1024px,92%);margin:auto}
+header,nav,.actions,.brand,.row{display:flex;align-items:center;gap:20px}
+header,.row{justify-content:space-between}
+header{height:80px;border-bottom:2px solid}
+a{color:inherit;font-weight:bold;text-underline-offset:4px}
+header a{text-decoration:none}
+.brand{font-size:28px;letter-spacing:-1.6px;font-weight:900;gap:3px}
+nav{font-size:15px}
+.git{border:1.5px solid;border-radius:100px;padding:8px 16px}
+section{outline:none}
+.hero{display:grid;grid-template-columns:1.28fr 1fr;align-items:center;overflow:hidden}
+.hero>div:first-child{padding:54px 0}
+.art{align-self:start}
+.art svg{display:block;width:100%}
+.tag,th,.mono,footer{font:bold 13px/1.4 monospace;letter-spacing:1px;text-transform:uppercase}
+h1,h2,h3{margin:18px 0;line-height:.94;letter-spacing:-.067em}
+h1{font-size:clamp(54px,7.85vw,89px);font-weight:900}
+h2{font-size:clamp(35px,5vw,58px)}
+h3{font-size:30px;letter-spacing:-1px}
+em{font-style:normal;color:#d93d04}
+p{max-width:740px}
+.hero p{font-size:clamp(16px,2vw,21px);letter-spacing:-.4px}
+button,select{font:inherit;font-weight:bold;cursor:pointer;padding:14px 25px;border:0;border-radius:10px;background:var(--orange);color:var(--ink)}
+button:hover,.git:hover{background:#ff834c;color:var(--ink)}
+button:disabled{opacity:.55}
+button.link{background:transparent;text-decoration:underline;text-underline-offset:5px;padding:10px}
+#board{background:var(--ink);padding:40px;color:var(--paper);border-radius:22px}
+#board .tag,#board b{color:#ff8754}
+#board p,.fine{color:#d6d2c8}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #ffffff36;padding:15px 4px}
+td{font-size:20px;font-weight:bold}
+th{color:#b8b9b5}
+td:first-child,th:first-child{text-align:left}
+small,.fine{display:block;font-size:14px;font-weight:400;letter-spacing:0}
+small{font:13px monospace;margin-top:4px}
+.fine{margin:20px 0}
+summary{cursor:pointer;font-weight:bold}
+#viewer{padding-top:20px}
+pre{overflow:auto;white-space:pre-wrap;font-size:14px}
+.notes,footer{padding:36px 0}
+footer{border-top:1px solid;color:#6e6455;font-size:11px}
+.game{max-width:650px;margin:30px auto 48px}
+.game td,.game th{border-color:var(--line);padding:10px 3px;color:inherit}
+.game .bad{color:#bb3000;background:#ffe3ce}
+.game .actions{margin:20px 0;gap:10px}
+.game .actions button{flex:1}
+.dark{background:var(--ink);color:var(--paper)}
+#track{background:#e7dfce;height:6px;margin:12px 0}
+#bar{height:100%;background:var(--orange)}
+#feedback{font-size:16px}
+#copy{overflow-wrap:anywhere;user-select:all}
+#numbers{font-size:76px;font-weight:900;letter-spacing:-6px;line-height:1}
+@media(max-width:740px){
+body{font-size:16px}
+header{height:64px}
+.brand{font-size:23px;gap:0}.brand img{width:36px;height:36px}
+nav{font-size:13px;gap:12px}.git{padding:7px 9px}
+.hero{display:block;position:relative}.art{position:absolute;width:30%;top:0;right:-1%;z-index:-1}
+.hero>div:first-child{padding:26px 0 32px}
+h1{font-size:clamp(40px,11.35vw,73px);margin-top:26px}
+.tag,th{font-size:11px;letter-spacing:.3px}
+#board{padding:26px 14px;border-radius:15px}
+td{font-size:15px}small{font-size:11px}
+.game{margin:20px auto 28px}.game h2{font-size:34px}.game td{font-size:17px}.game td,.game th{padding:8px 2px}
+button{padding:14px 16px}
+.game p{margin:10px 0}.game .actions{margin:12px 0}
+}
+@media(max-width:370px){nav a:first-child{display:none}#board td{font-size:13px}.game td{font-size:15px}.art{width:26%}}

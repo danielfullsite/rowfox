@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The AI Spreadsheet Olympics • Rowfox</title>
+<meta name="description" content="Five CSV audits. Ten seconds each. Can you outscore three local models? Play the same cases and inspect every answer.">
+<meta property="og:image" content="https://danielfullsite.github.io/rowfox/olympics/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fox.svg">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head><body>
+<header><a class="brand" href="https://github.com/danielfullsite/rowfox"><img src="fox.svg" alt="" width="46" height="46">Rowfox</a>
+<nav><a href="#board">Results</a><a class="git" href="https://github.com/danielfullsite/rowfox">☆ Star on GitHub</a></nav></header>
+<main>
+<section id="arena" tabindex="-1">
+<div class="hero">
+<div><div class="tag">Event 01 &nbsp; / &nbsp; CSV audit</div>
+<h1>The AI<br>Spreadsheet<br><em>Olympics</em></h1>
+<p>Can you beat three small AI models?<br>Check five exports. You get 10 seconds each.</p>
+<div class="actions"><button id="start" disabled>Play now →</button><button id="practice" class="link" disabled>Untimed</button></div></div>
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 400 420" role="presentation">
+<defs><pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0V9" stroke="#fff4d9" stroke-width="3"/></pattern>
+<path id="arc" d="M86 268a114 114 0 1 1 228 0"/></defs>
+<g transform="rotate(10 200 204)">
+<path d="M35 -20H145L244 189H134Z" fill="#202120"/>
+<path d="M40 -20H133L232 189H139Z" fill="url(#lines)"/>
+<path d="M255 -20H365L266 189H156Z" fill="#fa500f"/>
+<path d="M272 -20H292L193 189H173ZM326 -20H346L247 189H227Z" fill="#ffb189"/>
+<circle cx="206" cy="272" r="142" fill="#191a17"/>
+<circle cx="200" cy="264" r="142" stroke="#191a17" stroke-width="4" fill="#ff571c"/>
+<circle cx="200" cy="264" r="130" stroke="#191a17" stroke-width="2" fill="none"/>
+<circle cx="200" cy="264" r="99" stroke="#191a17" stroke-width="3" fill="#fff8e9"/>
+<text font-size="17" font-weight="900" letter-spacing="3" fill="#191a17"><textPath href="#arc" startOffset="50%" text-anchor="middle">R O W F O X</textPath></text>
+<image href="fox.svg" x="108" y="172" width="184" height="184"/>
+<text x="200" y="388" font-size="22" text-anchor="middle">✦　✦　✦</text>
+</g></svg></div></div>
+</section>
+<section id="board">
+<div class="tag">Local models &nbsp; / &nbsp; Run 01</div>
+<h2>Model standings</h2>
+<p id="insight" aria-live="polite">Loading measured results…</p>
+<table><thead><tr><th>Instruct model</th><th>Valid<br>accepted</th><th>Errors<br>caught</th><th>Score</th></tr></thead><tbody id="ranking"></tbody></table>
+<p class="fine">24 CSV pairs · One response per model per pair · No tools. Always answering PASS or FAIL scores 12/24. Ties share rank. This is a small test of one prompt, not a general model rating.</p>
+<details id="audit"><summary>Inspect all 24 cases and raw answers</summary><div id="viewer"></div></details>
+</section>
+<section class="notes"><h2>How it works</h2>
+<p>Each source has four historical Seattle daily highs in °C. We shuffled the exports. Twelve preserve the data. Four swap two values, four change one by 0.1°C and four omit a day. We introduced these errors deliberately.</p>
+<p>A separate Python check labels each pair by comparing sorted rows. Rowfox 0.7.6 agreed on 24/24. It runs code with a specified key, so it sits outside the model ranking.</p>
+<p>Your five rounds use the same data and stored model answers. Only you have a timer. Scores stay in your browser. Shared links repeat the same five cases without sending your answers.</p>
+<a href="https://github.com/danielfullsite/rowfox/tree/main/docs/olympics">Reproduce or enter a model ↗︎</a> &nbsp; <a href="results.json">Raw JSON ↓</a> &nbsp; <a href="https://github.com/danielfullsite/rowfox/blob/main/lab/data/README.md">Data source ↗︎</a>
+</section>
+</main><footer>Independent experiment by Rowfox. No affiliation with the IOC or model providers.</footer>
+</body></html>

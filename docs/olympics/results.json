@@ -1,0 +1,1080 @@
+{
+  "system": "You audit CSV exports. Answer with exactly one word: PASS or FAIL.",
+  "task": "Compare the export against the source by date. Row order does not matter. PASS only if the same dates have the same numeric values. Otherwise FAIL.",
+  "cases": [
+    {
+      "source": [
+        [
+          "2012-01-01",
+          "12.8"
+        ],
+        [
+          "2012-01-02",
+          "10.6"
+        ],
+        [
+          "2012-01-03",
+          "11.7"
+        ],
+        [
+          "2012-01-04",
+          "12.2"
+        ]
+      ],
+      "export": [
+        [
+          "2012-01-01",
+          "12.8"
+        ],
+        [
+          "2012-01-03",
+          "11.7"
+        ],
+        [
+          "2012-01-04",
+          "12.2"
+        ],
+        [
+          "2012-01-02",
+          "10.6"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2012-03-01",
+          "6.1"
+        ],
+        [
+          "2012-03-02",
+          "6.7"
+        ],
+        [
+          "2012-03-03",
+          "12.2"
+        ],
+        [
+          "2012-03-04",
+          "10.6"
+        ]
+      ],
+      "export": [
+        [
+          "2012-03-01",
+          "6.1"
+        ],
+        [
+          "2012-03-03",
+          "6.7"
+        ],
+        [
+          "2012-03-02",
+          "12.2"
+        ],
+        [
+          "2012-03-04",
+          "10.6"
+        ]
+      ],
+      "kind": "swap",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2012-04-30",
+          "12.8"
+        ],
+        [
+          "2012-05-01",
+          "11.7"
+        ],
+        [
+          "2012-05-02",
+          "13.3"
+        ],
+        [
+          "2012-05-03",
+          "11.1"
+        ]
+      ],
+      "export": [
+        [
+          "2012-05-01",
+          "11.7"
+        ],
+        [
+          "2012-04-30",
+          "12.8"
+        ],
+        [
+          "2012-05-02",
+          "13.3"
+        ],
+        [
+          "2012-05-03",
+          "11.1"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2012-06-29",
+          "21.7"
+        ],
+        [
+          "2012-06-30",
+          "20.0"
+        ],
+        [
+          "2012-07-01",
+          "20.0"
+        ],
+        [
+          "2012-07-02",
+          "18.9"
+        ]
+      ],
+      "export": [
+        [
+          "2012-07-01",
+          "20.1"
+        ],
+        [
+          "2012-06-29",
+          "21.7"
+        ],
+        [
+          "2012-06-30",
+          "20.0"
+        ],
+        [
+          "2012-07-02",
+          "18.9"
+        ]
+      ],
+      "kind": "edit",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2012-08-28",
+          "22.8"
+        ],
+        [
+          "2012-08-29",
+          "22.8"
+        ],
+        [
+          "2012-08-30",
+          "22.8"
+        ],
+        [
+          "2012-08-31",
+          "22.2"
+        ]
+      ],
+      "export": [
+        [
+          "2012-08-31",
+          "22.2"
+        ],
+        [
+          "2012-08-28",
+          "22.8"
+        ],
+        [
+          "2012-08-29",
+          "22.8"
+        ]
+      ],
+      "kind": "missing",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2012-10-27",
+          "14.4"
+        ],
+        [
+          "2012-10-28",
+          "14.4"
+        ],
+        [
+          "2012-10-29",
+          "15.6"
+        ],
+        [
+          "2012-10-30",
+          "15.0"
+        ]
+      ],
+      "export": [
+        [
+          "2012-10-29",
+          "15.6"
+        ],
+        [
+          "2012-10-28",
+          "14.4"
+        ],
+        [
+          "2012-10-27",
+          "14.4"
+        ],
+        [
+          "2012-10-30",
+          "15.0"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2012-12-26",
+          "6.7"
+        ],
+        [
+          "2012-12-27",
+          "7.8"
+        ],
+        [
+          "2012-12-28",
+          "8.3"
+        ],
+        [
+          "2012-12-29",
+          "5.0"
+        ]
+      ],
+      "export": [
+        [
+          "2012-12-27",
+          "5.0"
+        ],
+        [
+          "2012-12-26",
+          "6.7"
+        ],
+        [
+          "2012-12-29",
+          "7.8"
+        ],
+        [
+          "2012-12-28",
+          "8.3"
+        ]
+      ],
+      "kind": "swap",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2013-02-24",
+          "8.9"
+        ],
+        [
+          "2013-02-25",
+          "10.6"
+        ],
+        [
+          "2013-02-26",
+          "8.9"
+        ],
+        [
+          "2013-02-27",
+          "10.0"
+        ]
+      ],
+      "export": [
+        [
+          "2013-02-24",
+          "8.9"
+        ],
+        [
+          "2013-02-27",
+          "10.0"
+        ],
+        [
+          "2013-02-26",
+          "8.9"
+        ],
+        [
+          "2013-02-25",
+          "10.6"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2013-04-25",
+          "21.7"
+        ],
+        [
+          "2013-04-26",
+          "20.6"
+        ],
+        [
+          "2013-04-27",
+          "13.9"
+        ],
+        [
+          "2013-04-28",
+          "15.0"
+        ]
+      ],
+      "export": [
+        [
+          "2013-04-27",
+          "13.9"
+        ],
+        [
+          "2013-04-25",
+          "21.7"
+        ],
+        [
+          "2013-04-26",
+          "20.6"
+        ],
+        [
+          "2013-04-28",
+          "15.0"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2013-06-24",
+          "21.1"
+        ],
+        [
+          "2013-06-25",
+          "23.3"
+        ],
+        [
+          "2013-06-26",
+          "22.2"
+        ],
+        [
+          "2013-06-27",
+          "21.1"
+        ]
+      ],
+      "export": [
+        [
+          "2013-06-25",
+          "23.3"
+        ],
+        [
+          "2013-06-27",
+          "21.1"
+        ],
+        [
+          "2013-06-24",
+          "21.1"
+        ],
+        [
+          "2013-06-26",
+          "22.2"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2013-08-23",
+          "25.0"
+        ],
+        [
+          "2013-08-24",
+          "25.0"
+        ],
+        [
+          "2013-08-25",
+          "22.2"
+        ],
+        [
+          "2013-08-26",
+          "24.4"
+        ]
+      ],
+      "export": [
+        [
+          "2013-08-24",
+          "25.0"
+        ],
+        [
+          "2013-08-26",
+          "24.4"
+        ],
+        [
+          "2013-08-23",
+          "25.0"
+        ],
+        [
+          "2013-08-25",
+          "22.2"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2013-10-22",
+          "14.4"
+        ],
+        [
+          "2013-10-23",
+          "12.8"
+        ],
+        [
+          "2013-10-24",
+          "10.0"
+        ],
+        [
+          "2013-10-25",
+          "12.2"
+        ]
+      ],
+      "export": [
+        [
+          "2013-10-23",
+          "12.8"
+        ],
+        [
+          "2013-10-24",
+          "10.0"
+        ],
+        [
+          "2013-10-25",
+          "14.4"
+        ],
+        [
+          "2013-10-22",
+          "12.2"
+        ]
+      ],
+      "kind": "swap",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2013-12-21",
+          "8.9"
+        ],
+        [
+          "2013-12-22",
+          "10.6"
+        ],
+        [
+          "2013-12-23",
+          "11.7"
+        ],
+        [
+          "2013-12-24",
+          "8.3"
+        ]
+      ],
+      "export": [
+        [
+          "2013-12-24",
+          "8.3"
+        ],
+        [
+          "2013-12-23",
+          "11.7"
+        ],
+        [
+          "2013-12-21",
+          "8.9"
+        ],
+        [
+          "2013-12-22",
+          "10.6"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2014-02-19",
+          "8.3"
+        ],
+        [
+          "2014-02-20",
+          "10.0"
+        ],
+        [
+          "2014-02-21",
+          "6.7"
+        ],
+        [
+          "2014-02-22",
+          "5.6"
+        ]
+      ],
+      "export": [
+        [
+          "2014-02-20",
+          "5.6"
+        ],
+        [
+          "2014-02-21",
+          "6.7"
+        ],
+        [
+          "2014-02-19",
+          "8.3"
+        ],
+        [
+          "2014-02-22",
+          "10.0"
+        ]
+      ],
+      "kind": "swap",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2014-04-20",
+          "15.6"
+        ],
+        [
+          "2014-04-21",
+          "17.2"
+        ],
+        [
+          "2014-04-22",
+          "12.2"
+        ],
+        [
+          "2014-04-23",
+          "11.7"
+        ]
+      ],
+      "export": [
+        [
+          "2014-04-22",
+          "12.2"
+        ],
+        [
+          "2014-04-23",
+          "11.7"
+        ],
+        [
+          "2014-04-20",
+          "15.6"
+        ],
+        [
+          "2014-04-21",
+          "17.2"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2014-06-19",
+          "25.6"
+        ],
+        [
+          "2014-06-20",
+          "20.0"
+        ],
+        [
+          "2014-06-21",
+          "22.2"
+        ],
+        [
+          "2014-06-22",
+          "25.0"
+        ]
+      ],
+      "export": [
+        [
+          "2014-06-21",
+          "22.2"
+        ],
+        [
+          "2014-06-22",
+          "25.0"
+        ],
+        [
+          "2014-06-19",
+          "25.6"
+        ]
+      ],
+      "kind": "missing",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2014-08-18",
+          "29.4"
+        ],
+        [
+          "2014-08-19",
+          "27.2"
+        ],
+        [
+          "2014-08-20",
+          "21.7"
+        ],
+        [
+          "2014-08-21",
+          "21.1"
+        ]
+      ],
+      "export": [
+        [
+          "2014-08-19",
+          "27.2"
+        ],
+        [
+          "2014-08-21",
+          "21.1"
+        ],
+        [
+          "2014-08-20",
+          "21.8"
+        ],
+        [
+          "2014-08-18",
+          "29.4"
+        ]
+      ],
+      "kind": "edit",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2014-10-17",
+          "16.7"
+        ],
+        [
+          "2014-10-18",
+          "19.4"
+        ],
+        [
+          "2014-10-19",
+          "22.2"
+        ],
+        [
+          "2014-10-20",
+          "16.1"
+        ]
+      ],
+      "export": [
+        [
+          "2014-10-20",
+          "16.1"
+        ],
+        [
+          "2014-10-18",
+          "19.4"
+        ],
+        [
+          "2014-10-17",
+          "16.7"
+        ]
+      ],
+      "kind": "missing",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2014-12-16",
+          "10.0"
+        ],
+        [
+          "2014-12-17",
+          "8.9"
+        ],
+        [
+          "2014-12-18",
+          "9.4"
+        ],
+        [
+          "2014-12-19",
+          "11.1"
+        ]
+      ],
+      "export": [
+        [
+          "2014-12-18",
+          "9.4"
+        ],
+        [
+          "2014-12-16",
+          "10.0"
+        ],
+        [
+          "2014-12-17",
+          "8.9"
+        ],
+        [
+          "2014-12-19",
+          "11.1"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2015-02-14",
+          "14.4"
+        ],
+        [
+          "2015-02-15",
+          "12.2"
+        ],
+        [
+          "2015-02-16",
+          "15.0"
+        ],
+        [
+          "2015-02-17",
+          "16.1"
+        ]
+      ],
+      "export": [
+        [
+          "2015-02-15",
+          "12.2"
+        ],
+        [
+          "2015-02-14",
+          "14.4"
+        ],
+        [
+          "2015-02-17",
+          "16.1"
+        ]
+      ],
+      "kind": "missing",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2015-04-15",
+          "13.9"
+        ],
+        [
+          "2015-04-16",
+          "17.8"
+        ],
+        [
+          "2015-04-17",
+          "18.9"
+        ],
+        [
+          "2015-04-18",
+          "18.9"
+        ]
+      ],
+      "export": [
+        [
+          "2015-04-15",
+          "13.9"
+        ],
+        [
+          "2015-04-17",
+          "18.9"
+        ],
+        [
+          "2015-04-16",
+          "17.8"
+        ],
+        [
+          "2015-04-18",
+          "19.0"
+        ]
+      ],
+      "kind": "edit",
+      "expected": "FAIL"
+    },
+    {
+      "source": [
+        [
+          "2015-06-14",
+          "27.8"
+        ],
+        [
+          "2015-06-15",
+          "30.0"
+        ],
+        [
+          "2015-06-16",
+          "22.8"
+        ],
+        [
+          "2015-06-17",
+          "25.0"
+        ]
+      ],
+      "export": [
+        [
+          "2015-06-17",
+          "25.0"
+        ],
+        [
+          "2015-06-14",
+          "27.8"
+        ],
+        [
+          "2015-06-15",
+          "30.0"
+        ],
+        [
+          "2015-06-16",
+          "22.8"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2015-08-13",
+          "28.3"
+        ],
+        [
+          "2015-08-14",
+          "18.3"
+        ],
+        [
+          "2015-08-15",
+          "21.7"
+        ],
+        [
+          "2015-08-16",
+          "25.0"
+        ]
+      ],
+      "export": [
+        [
+          "2015-08-13",
+          "28.3"
+        ],
+        [
+          "2015-08-14",
+          "18.3"
+        ],
+        [
+          "2015-08-16",
+          "25.0"
+        ],
+        [
+          "2015-08-15",
+          "21.7"
+        ]
+      ],
+      "kind": "clean",
+      "expected": "PASS"
+    },
+    {
+      "source": [
+        [
+          "2015-10-12",
+          "18.3"
+        ],
+        [
+          "2015-10-13",
+          "16.7"
+        ],
+        [
+          "2015-10-14",
+          "15.0"
+        ],
+        [
+          "2015-10-15",
+          "21.1"
+        ]
+      ],
+      "export": [
+        [
+          "2015-10-14",
+          "15.0"
+        ],
+        [
+          "2015-10-15",
+          "21.2"
+        ],
+        [
+          "2015-10-13",
+          "16.7"
+        ],
+        [
+          "2015-10-12",
+          "18.3"
+        ]
+      ],
+      "kind": "edit",
+      "expected": "FAIL"
+    }
+  ],
+  "checks": [
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 47.3 -> 47.3 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 35.6 -> 35.6 (same)\n  CHANGED_CELL row=\"2012-03-02\" field=\"temp_max\" expected=\"6.7\" actual=\"12.2\"\n  CHANGED_CELL row=\"2012-03-03\" field=\"temp_max\" expected=\"12.2\" actual=\"6.7\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 48.9 -> 48.9 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 80.6 -> 80.7 (different)\n  CHANGED_CELL row=\"2012-07-01\" field=\"temp_max\" expected=\"20.0\" actual=\"20.1\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 90.6 -> 67.8 (different)\n  MISSING_ROW row=\"2012-08-30\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 59.4 -> 59.4 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 27.8 -> 27.8 (same)\n  CHANGED_CELL row=\"2012-12-27\" field=\"temp_max\" expected=\"7.8\" actual=\"5.0\"\n  CHANGED_CELL row=\"2012-12-29\" field=\"temp_max\" expected=\"5.0\" actual=\"7.8\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 38.4 -> 38.4 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 71.2 -> 71.2 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 87.7 -> 87.7 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 96.6 -> 96.6 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 49.4 -> 49.4 (same)\n  CHANGED_CELL row=\"2013-10-22\" field=\"temp_max\" expected=\"14.4\" actual=\"12.2\"\n  CHANGED_CELL row=\"2013-10-25\" field=\"temp_max\" expected=\"12.2\" actual=\"14.4\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 39.5 -> 39.5 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 30.6 -> 30.6 (same)\n  CHANGED_CELL row=\"2014-02-20\" field=\"temp_max\" expected=\"10.0\" actual=\"5.6\"\n  CHANGED_CELL row=\"2014-02-22\" field=\"temp_max\" expected=\"5.6\" actual=\"10.0\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 56.7 -> 56.7 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 92.8 -> 72.8 (different)\n  MISSING_ROW row=\"2014-06-20\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 99.4 -> 99.5 (different)\n  CHANGED_CELL row=\"2014-08-20\" field=\"temp_max\" expected=\"21.7\" actual=\"21.8\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 74.4 -> 52.2 (different)\n  MISSING_ROW row=\"2014-10-19\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 39.4 -> 39.4 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 57.7 -> 42.7 (different)\n  MISSING_ROW row=\"2015-02-16\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 69.5 -> 69.6 (different)\n  CHANGED_CELL row=\"2015-04-18\" field=\"temp_max\" expected=\"18.9\" actual=\"19.0\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 105.6 -> 105.6 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 93.3 -> 93.3 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n",
+    "Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 71.1 -> 71.2 (different)\n  CHANGED_CELL row=\"2015-10-15\" field=\"temp_max\" expected=\"21.1\" actual=\"21.2\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n"
+  ],
+  "models": [
+    {
+      "id": "s",
+      "name": "SmolLM2 360M",
+      "quant": "Q8_0",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f/smollm2-360m-instruct-q8_0.gguf",
+      "sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+      "runtime": "0.3.38",
+      "answers": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "id": "q",
+      "name": "Qwen2.5 0.5B",
+      "quant": "Q4_K_M",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "runtime": "0.3.38",
+      "answers": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "id": "big",
+      "name": "Qwen2.5 1.5B",
+      "quant": "Q4_K_M",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "runtime": "0.3.38",
+      "answers": [
+        "FAIL",
+        "PASS",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "PASS",
+        "FAIL",
+        "FAIL",
+        "PASS",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "PASS",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "PASS",
+        "FAIL"
+      ]
+    }
+  ]
+}
