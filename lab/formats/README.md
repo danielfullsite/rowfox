@@ -1,4 +1,48 @@
-# Same prices, two formats
+# Comparing historical exports with Rowfox 0.7.7
+
+On three historical pairs converted from CSV, native Rowfox had the lowest median in all six full comparisons. **Row order matters for speed.** On the company JSON pair, the orjson adapter won when we shuffled the rows or changed every company name.
+
+| Historical pair | Format | Rowfox (ms) | Fastest other adapter (ms) | pandas (ms) |
+| --- | --- | ---: | ---: | ---: |
+| S&P 500 companies | JSON | 1.264 | orjson · 1.633 | 21.478 |
+| VIX | JSON | 11.817 | orjson · 21.345 | 175.577 |
+| WTI | JSON | 7.415 | orjson · 12.762 | 80.007 |
+| S&P 500 companies | XLSX | 14.027 | calamine · 16.701 | 195.409 |
+| VIX | XLSX | 72.570 | calamine · 189.915 | 1702.093 |
+| WTI | XLSX | 43.313 | calamine · 122.029 | 866.787 |
+
+Each timed call reads both files, hashes them, indexes rows and checks for differences. We verified counts and hashes. Rowfox also produces a diagnostic report. These timings measure the entire task, including Python code around the other readers. They cannot rank raw JSON decoders. All inputs use string values. We tuned on these datasets. The historical changes are small, with two edited companies, one new VIX date and four new WTI dates.
+
+One Linux host, CPython 3.12, one warmup and 12 measured runs per adapter in rotating order. Compare within each row. [WTI samples](v0.7.7-wti.json) · [Companies and VIX samples](v0.7.7-companies-vix.json) · [Validation controls](v0.7.7-controls.json) · [Measured source](https://github.com/danielfullsite/rowfox/tree/d9a1e15c49815faa8f9d589d2bc1e5cd76143b2d)
+
+## When does the JSON advantage disappear?
+
+The paired reader can reuse a validated object when the candidate has identical bytes at the same row position. We installed the [published Linux wheel](https://pypi.org/project/rowfox/0.7.7/) and repeated the 503-company comparison with orjson 3.13.0, alternating order for 100 timed runs per method after warmup.
+
+| Candidate | Changed rows | Rowfox median (ms) | orjson adapter median (ms) |
+| --- | ---: | ---: | ---: |
+| Historical revision | 2 | 1.226 | 1.802 |
+| Same revision shuffled with seed 77 | 2 | 2.164 | 1.841 |
+| Every company name edited | 503 | 2.550 | 1.729 |
+
+[All 600 measurements](v0.7.7-sensitivity.json) · [Experiment](sensitivity.py)
+
+To reproduce with the wheel, use a clean CPython 3.12 Linux environment. From this repository, run outside the checkout so Python imports the installed package first. Set ROWFOX_CSV_DIR to a local copy of the [pinned CSV inputs](../history/files.json) or let the scripts download them.
+
+```sh
+python -m pip install rowfox==0.7.7 orjson==3.13.0 pandas==3.1.2 openpyxl==3.1.5 python-calamine==0.12.0
+repo="$PWD"
+work=$(mktemp -d)
+cd "$work"
+python -m rowfox doctor
+for experiment in run holdout controls sensitivity
+do
+  python -c 'import sys, runpy; sys.path.append(sys.argv[1]); runpy.run_module("lab.formats." + sys.argv[2], run_name="__main__")' "$repo" "$experiment"
+done
+```
+
+## Previous measurements
+
 
 Two revisions of the [WTI price series](../history/files.json) contain 10,314 and 10,318 records. We converted the CSVs to arrays of JSON objects and single-sheet XLSX files with text cells. These are generated representations of historical data. No formulas, nested objects, styles or typed dates are measured.
 
