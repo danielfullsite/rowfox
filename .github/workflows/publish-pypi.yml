@@ -8,11 +8,16 @@ on:
         type: boolean
         default: true
       publish_native_wheels:
-        description: Add tested native wheels to existing PyPI 0.7.6 (no new version)
+        description: Add tested native wheels to a selected existing PyPI release
         type: boolean
         default: false
+      native_release_version:
+        description: Existing PyPI release for native wheels only
+        type: choice
+        options: ['0.7.6', '0.7.5']
+        default: '0.7.6'
       native_source_sha256:
-        description: Exact public 0.7.6 source archive SHA-256 required for native wheels
+        description: Exact source archive SHA-256 for the selected release
         type: string
         default: ""
       publish_mcp:
@@ -24,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rowfox-registry-publish-0.7.6
+  group: rowfox-registry-publish-${{ inputs.publish_native_wheels && inputs.native_release_version || '0.7.6' }}
   cancel-in-progress: false
 
 jobs:
@@ -149,6 +154,8 @@ jobs:
   native-wheels:
     if: ${{ inputs.publish_native_wheels && inputs.native_source_sha256 != '' && !inputs.publish_pypi && !inputs.publish_mcp && github.repository == 'danielfullsite/rowfox' && github.ref == 'refs/heads/main' }}
     name: Native wheels (${{ matrix.platform }})
+    env:
+      ROWFOX_NATIVE_VERSION: ${{ inputs.native_release_version }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     environment: pypi
@@ -183,7 +190,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Fetch and verify the immutable, already-published Rowfox 0.7.6 source archive
+      - name: Fetch and verify the immutable, already-published selected Rowfox source archive
         shell: bash
         env:
           EXPECTED_SDIST_SHA256: ${{ inputs.native_source_sha256 }}
@@ -192,17 +199,18 @@ jobs:
           python - <<'PY'
           import hashlib, json, os, pathlib, re, tarfile, urllib.parse, urllib.request
           expected = os.environ["EXPECTED_SDIST_SHA256"]
-          assert re.fullmatch(r"[0-9a-f]{64}",expected)
-          metadata = json.load(urllib.request.urlopen("https://pypi.org/pypi/rowfox/0.7.6/json", timeout=30))
-          assert metadata["info"]["version"] == "0.7.6"
+          version = os.environ["ROWFOX_NATIVE_VERSION"]
+          assert version in {"0.7.5","0.7.6"} and re.fullmatch(r"[0-9a-f]{64}",expected)
+          metadata = json.load(urllib.request.urlopen(f"https://pypi.org/pypi/rowfox/{version}/json", timeout=30))
+          assert metadata["info"]["version"] == version
           assert metadata["info"]["project_urls"]["Repository"] == "https://github.com/danielfullsite/rowfox"
-          f = next(x for x in metadata["urls"] if x["filename"] == "rowfox-0.7.6.tar.gz")
+          f = next(x for x in metadata["urls"] if x["filename"] == f"rowfox-{version}.tar.gz")
           assert f["digests"]["sha256"] == expected
           u = urllib.parse.urlparse(f["url"])
           assert u.scheme == "https" and u.hostname == "files.pythonhosted.org"
           data = urllib.request.urlopen(f["url"], timeout=30).read()
           assert hashlib.sha256(data).hexdigest() == expected
-          target = pathlib.Path("rowfox-0.7.6.tar.gz")
+          target = pathlib.Path(f"rowfox-{version}.tar.gz")
           target.write_bytes(data)
           with tarfile.open(target) as archive:
               archive.extractall("source-dist", filter="data")
@@ -220,7 +228,7 @@ jobs:
             python -c "from rowfox.gate import _scan; assert _scan is not None and hasattr(_scan, 'run_multi')" &&
             python -m unittest discover -s tests -p "test_gate_*.py" -v &&
             python -m rowfox demo
-        working-directory: source-dist/rowfox-0.7.6
+        working-directory: source-dist/rowfox-${{ inputs.native_release_version }}
         run: python -m cibuildwheel --output-dir ../../wheelhouse .
       - name: Inspect each native wheel and check distribution metadata
         shell: bash
@@ -228,18 +236,19 @@ jobs:
           set -euo pipefail
           python -m twine check wheelhouse/*.whl
           python - <<'PY'
-          import pathlib, zipfile
+          import os, pathlib, zipfile
+          version = os.environ['ROWFOX_NATIVE_VERSION']
           wheels = sorted(pathlib.Path("wheelhouse").glob("*.whl"))
           assert len(wheels) == 5, [p.name for p in wheels]
           expected = {"cp310","cp311","cp312","cp313","cp314"}
           assert {p.name.split("-")[2] for p in wheels} == expected
           for p in wheels:
-              assert p.name.startswith("rowfox-0.7.6-") and not p.name.endswith("none-any.whl")
+              assert p.name.startswith(f"rowfox-{version}-") and not p.name.endswith("none-any.whl")
               with zipfile.ZipFile(p) as z:
                   native = [n for n in z.namelist() if n.startswith("rowfox/_scan.") and n.endswith((".so",".pyd"))]
                   assert len(native) == 1, (p.name, native)
                   md=z.read(next(n for n in z.namelist() if n.endswith("/METADATA"))).decode()
-                  assert "Version: 0.7.6" in md and "mcp-name: io.github.danielfullsite/rowfox" in md
+                  assert f"Version: {version}" in md and "mcp-name: io.github.danielfullsite/rowfox" in md
               print("Validated", p.name)
           PY
       # PyPA's Docker-based publishing action cannot run on macOS/Windows.
@@ -252,7 +261,9 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import json, os, pathlib, subprocess, sys, urllib.parse, urllib.request
-          metadata = json.load(urllib.request.urlopen("https://pypi.org/pypi/rowfox/0.7.6/json", timeout=30))
+          version = os.environ["ROWFOX_NATIVE_VERSION"]
+          metadata = json.load(urllib.request.urlopen(f"https://pypi.org/pypi/rowfox/{version}/json", timeout=30))
+          assert metadata["info"]["version"] == version
           existing = {x["filename"] for x in metadata["urls"]}
           fresh = [str(x) for x in sorted(pathlib.Path("wheelhouse").glob("*.whl")) if x.name not in existing]
           if not fresh:
