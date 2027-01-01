@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ReportRift — Trust the rows, not the headline.</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2f;--light:#f4f5fb;--muted:#a0abca;--accent:#a499ff;--line:#2d3857;--red:#ff8183;--green:#63e0bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#252448 0,transparent 48%),var(--bg);color:var(--light);font-family:system-ui,-apple-system,sans-serif;line-height:1.45}main{max-width:1060px;margin:auto;padding:36px 24px 72px}.tag{letter-spacing:.18em;text-transform:uppercase;font-weight:700;font-size:11px;color:#c3b9ff}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-bottom:38px}.logo{width:30px;height:30px;border-radius:8px;background:#292d53;display:grid;place-items:center;color:var(--accent)}.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px;margin:0 0 28px}h1{font-size:clamp(34px,6vw,68px);line-height:1.02;letter-spacing:-.055em;margin:8px 0 12px}h2,h3{letter-spacing:-.03em}h2{margin:0;font-size:22px}h3{font-size:17px;margin:0}.muted,p{color:var(--muted)}.hero p{max-width:640px;margin:0;font-size:16px}.pill{color:var(--green);border:1px solid #27584d;background:#102a2b;padding:8px 13px;border-radius:999px;font-size:12px;white-space:nowrap}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}button{border:1px solid var(--line);border-radius:10px;padding:11px 16px;background:#1a2540;color:var(--light);font:600 13px system-ui;cursor:pointer}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #a499ff;outline-offset:3px}.primary{background:#a499ff;color:#11162e;border:0;font-weight:850}.primary:hover{background:#c2b9ff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#121a2f;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:650}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.tiny{color:var(--muted);font-size:11px}.file{font-size:12px;color:var(--muted);display:block;margin:8px 0 0;max-width:100%}.file::file-selector-button{background:#29344d;border:0;color:#fff;padding:6px 10px;border-radius:7px;margin-right:6px}textarea,input[type=text]{font:13px ui-monospace,Consolas,monospace;background:#0c1324;color:#e7ebf8;border:1px solid #293957;border-radius:10px;padding:12px;width:100%;resize:vertical}textarea{height:145px;line-height:1.65}.settings{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin:14px 0 22px}input[type=text]{height:44px}.results{background:linear-gradient(150deg,#18213b,#11182c);border:1px solid var(--line);border-radius:18px;padding:22px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.status{padding:8px 12px;border-radius:9px;font-weight:900;letter-spacing:.04em;background:#28365a;color:#fff}.status.fail{background:#502d3e;color:var(--red)}.status.pass{background:#153e36;color:var(--green)}.status.invalid{background:#594526;color:#ffd18b}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{background:#0e172a;border:1px solid #2b3752;padding:12px;border-radius:12px}.stat strong{font-size:25px;letter-spacing:-.05em;display:block}.stat span{color:var(--muted);font-size:11px}.banner{background:#20253e;border:1px solid #3b3b62;border-radius:11px;padding:12px;margin:12px 0;font-weight:700;overflow-wrap:anywhere}.findings{padding:0;margin:16px 0 0;list-style:none}.findings li{display:grid;grid-template-columns:130px 1fr;align-items:start;gap:12px;border-top:1px solid var(--line);padding:12px 0;font-size:13px}.findings code{font-size:12px;color:var(--red);overflow-wrap:anywhere}.findings span{overflow-wrap:anywhere}.foot{font-size:12px;color:var(--muted);margin:18px 0 0}.logo svg{width:18px}#message{margin:12px 0}#download{margin-top:12px}#download:disabled{opacity:.45;cursor:not-allowed}@media(max-width:650px){main{padding:20px 16px 44px}.hero,.grid{grid-template-columns:1fr}.settings{grid-template-columns:1fr 1fr}.settings .primary{grid-column:span 2}.pill{justify-self:start}.stats{grid-template-columns:1fr 1fr}.findings li{grid-template-columns:1fr;gap:4px}.brand{margin-bottom:23px}.results{padding:16px}}
+</style></head>
+<body><main>
+<div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6h8M3 12h8M3 18h8M15 6h6M15 18h6" stroke="currentColor" stroke-width="2"/><path d="M15 12h6" stroke="#ff8183" stroke-width="3"/></svg></span> ReportRift <span class="tiny">LAB / v0.2</span></div>
+<section class="hero"><div><span class="tag">Unit tests for AI deliverables</span><h1>Same total.<br>Different truth.</h1><p>Compare two CSV files by a stable row ID. Find missing rows and changed values even when the totals match.</p></div><span class="pill">● Local · no uploads</span></section>
+<div class="toolbar"><button id="load-bad">Load broken AI example</button><button id="load-good">Load corrected example</button><button id="clear">Clear both</button></div>
+<div class="grid"><div class="panel"><div class="panel-head"><h3>01 / Original source</h3><span class="tiny">Your baseline</span></div><label class="label" for="source">CSV text</label><textarea id="source" spellcheck="false" aria-label="Original source CSV"></textarea><label class="label" for="source-file">Or choose a local CSV</label><input class="file" id="source-file" type="file" accept=".csv,text/csv"></div>
+<div class="panel"><div class="panel-head"><h3>02 / Candidate output</h3><span class="tiny">Agent deliverable</span></div><label class="label" for="candidate">CSV text</label><textarea id="candidate" spellcheck="false" aria-label="Candidate CSV"></textarea><label class="label" for="candidate-file">Or choose a local CSV</label><input class="file" id="candidate-file" type="file" accept=".csv,text/csv"></div></div>
+<div class="settings"><div><label class="label" for="key">Unique key column</label><input type="text" id="key" value="id"></div><div><label class="label" for="numeric">Numeric columns (comma separated)</label><input type="text" id="numeric" value="amount"></div><button class="primary" id="compare">Run checks →</button></div>
+<section class="results" aria-live="polite"><div class="head"><h2>Evidence, not promises.</h2><span class="status" id="status">READY</span></div>
+<div id="message" class="muted"></div><div class="stats" id="stats" hidden></div><div id="totals"></div><ul class="findings" id="findings"></ul><button id="download" disabled>Download JSON result</button>
+<p class="foot">Browser demo: exact CSV comparison, up to 1 MiB per file, 5,000 rows; numeric columns use exact decimal arithmetic. It neither verifies source truth nor runs contract receipts. For JSON, XLSX, grouped totals and replayable contracts, use the Python CLI. Exported results may contain sensitive values.</p></section></main>
+<script>/* ReportRift browser engine: exact CSV comparison, intentionally smaller than Python CLI. */
+(function (global) {
+  "use strict";
+  const LIMIT = 1024 * 1024, MAX_ROWS=5000, MAX_COLS=200;
+  const fail = (msg) => { throw new Error(msg); };
+  function parseCSV(text) {
+    if(typeof text!=="string" || new TextEncoder().encode(text).length>LIMIT)fail("CSV must be at most 1 MiB.");
+    if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+    const rows=[];let row=[],cell="",state=0,started=false;
+    function pushCell(){row.push(cell);cell="";state=0;started=true;if(row.length>MAX_COLS)fail("Too many columns.");}
+    function pushRow(){pushCell();rows.push(row);row=[];started=false;if(rows.length>MAX_ROWS+1)fail("Too many rows.");}
+    for(let i=0;i<text.length;i++){
+      const ch=text[i],next=text[i+1];
+      if(state===1){
+        if(ch==='"'&&next==='"'){cell+='"';i++;}
+        else if(ch==='"')state=2;
+        else cell+=ch;
+        started=true;continue;
+      }
+      if(ch==="," ){pushCell();continue;}
+      if(ch==="\r"||ch==="\n"){if(ch==="\r"&&next==="\n")i++;pushRow();continue;}
+      if(state===2)fail("Unexpected character after a quoted cell.");
+      if(ch==='"'){if(cell.length)fail("Unexpected quote in an unquoted cell.");state=1;started=true;continue;}
+      cell+=ch;started=true;
+    }
+    if(state===1)fail("Unclosed quote.");
+    if(started||row.length||cell.length)pushRow();
+    if(rows.length<2)fail("A header and at least one row are required.");
+    const cols=rows.shift();
+    if(cols.some(c=>!c.trim())||new Set(cols).size!==cols.length)fail("Headers must be nonempty and unique.");
+    const data=rows.map(r=>{if(r.length!==cols.length)fail("Row width differs from header.");return new Map(cols.map((k,i)=>[k,r[i]]));});
+    return {cols,data};
+  }
+  const SCALE=10n**30n;
+  function decimal(s){
+    if(typeof s!=="string"||s.trim()!==s||!/^[-+]?[0-9]{1,60}(\.[0-9]{1,30})?$/.test(s))fail("Numeric cells must be plain decimals.");
+    let sign=s[0]==="-"?-1n:1n;
+    let p=s.replace(/^[-+]/,"").split(".");
+    return sign*(BigInt(p[0])*SCALE+BigInt((p[1]||"").padEnd(30,"0")));
+  }
+  function format(n){let sign=n<0n?"-":"";if(n<0n)n=-n;let frac=(n%SCALE).toString().padStart(30,"0").replace(/0+$/,"");return sign+(n/SCALE).toString()+(frac?"."+frac:"");}
+  function compareCSV(source,candidate,key,numeric){
+    let a=parseCSV(source),b=parseCSV(candidate);
+    if(!key||numeric.includes(key)||new Set(numeric).size!==numeric.length)fail("Choose one key and unique numeric columns.");
+    function index(t){
+      if(!t.cols.includes(key))fail("Key column missing.");
+      let m=new Map();
+      for(let row of t.data){let k=row.get(key);if(!k.trim()||m.has(k))fail("Blank or duplicate key.");m.set(k,row);}
+      return m;
+    }
+    let left=index(a),right=index(b);
+    if(numeric.some(f=>!a.cols.includes(f)||!b.cols.includes(f)))fail("Numeric column missing.");
+    let columns=a.cols.filter(c=>c!==key&&b.cols.includes(c));if(!columns.length)fail("No shared value columns.");
+    let totals=numeric.map(f=>{
+      let x=0n,y=0n;for(let r of left.values())x+=decimal(r.get(f));for(let r of right.values())y+=decimal(r.get(f));
+      return {field:f,source:format(x),candidate:format(y),equal:x===y};
+    });
+    let findings=[],changed=new Set(),missing=0,added=0,matched=0;
+    for(let c of a.cols)if(!b.cols.includes(c))findings.push({code:"MISSING_COLUMN",field:c});
+    for(let c of b.cols)if(!a.cols.includes(c))findings.push({code:"ADDED_COLUMN",field:c});
+    for(let k of Array.from(left.keys()).sort())if(!right.has(k)){missing++;findings.push({code:"MISSING_ROW",row:k});}
+    for(let k of Array.from(right.keys()).sort())if(!left.has(k)){added++;findings.push({code:"ADDED_ROW",row:k});}
+    for(let k of Array.from(left.keys()).sort()){
+      if(!right.has(k))continue;
+      matched++;
+      for(let c of columns){
+        let x=left.get(k).get(c),y=right.get(k).get(c);
+        if(numeric.includes(c)?decimal(x)!==decimal(y):x!==y){changed.add(k);findings.push({code:"CHANGED_CELL",row:k,field:c,expected:x,actual:y});}
+      }
+    }
+    return {schema:"reportrift.browser.csv.v1",status:findings.length?"FAIL":"PASS",source_rows:left.size,candidate_rows:right.size,matched_rows:matched,missing_rows:missing,added_rows:added,changed_rows:changed.size,totals,findings,scope:"Exact CSV row comparison; numeric columns exact decimals. No source authentication, semantic review or contract receipt."};
+  }
+  const api={parseCSV,compareCSV,format,decimal};
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+  else global.ReportRift=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
+</script><script>"use strict";
+const $=id=>document.getElementById(id);
+const source="id,amount,region\nA,100.00,North\nB,90.00,South\nC,10.00,West";
+const bad="id,amount,region\nA,100.00,North\nB,100.00,South";
+const good="id,amount,region\nA,100.00,North\nB,90.00,South\nC,10.00,West";
+let current=null;
+function make(tag,txt,cls){let e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;}
+function reset(){
+ current=null;$("download").disabled=true;
+ $("status").className="status";$("status").textContent="READY";$("message").textContent="Choose your key and run the checks.";
+ $("stats").hidden=true;$("stats").replaceChildren();$("totals").replaceChildren();$("findings").replaceChildren();
+}
+function run(){
+ reset();
+ try{
+  let n=$("numeric").value.split(",").map(x=>x.trim()).filter(Boolean);
+  let r=ReportRift.compareCSV($("source").value,$("candidate").value,$("key").value,n);current=r;
+  $("status").className="status "+r.status.toLowerCase();$("status").textContent=r.status;
+  $("message").textContent=r.status==="PASS"?"All declared CSV checks matched.":"These differences need attention before delivery.";
+  $("stats").hidden=false;
+  for(const [label,value] of [["Source rows",r.source_rows],["Output rows",r.candidate_rows],["Missing / added",r.missing_rows+" / "+r.added_rows],["Changed rows",r.changed_rows]]){
+    const box=make("div","","stat");box.append(make("strong",value),make("span",label));$("stats").append(box);
+  }
+  for(const t of r.totals)$("totals").append(make("div",t.field+": "+t.source+" → "+t.candidate+(t.equal?(r.status==="FAIL"?" · SAME TOTAL, BUT DATA CHANGED":" · totals match"):" · totals differ"),"banner"));
+  const shown=r.findings.slice(0,100);
+  for(const f of shown){const li=make("li","");const parts=[];
+    if(f.row!==undefined)parts.push("Row "+f.row);
+    if(f.field!==undefined)parts.push("Column "+f.field);
+    if(f.expected!==undefined||f.actual!==undefined)parts.push(String(f.expected)+" → "+String(f.actual));
+    li.append(make("code",f.code),make("span",parts.join(" · ")));$("findings").append(li);
+  }
+  if(r.findings.length>shown.length)$("findings").append(make("li","Showing first "+shown.length+" findings. Full result is available in JSON."));
+  $("download").disabled=false;
+ }catch(e){$("status").className="status invalid";$("status").textContent="INVALID";$("message").textContent=e.message;}
+}
+function load(candidate){$("source").value=source;$("candidate").value=candidate;$("key").value="id";$("numeric").value="amount";run();}
+$("load-bad").addEventListener("click",()=>load(bad));
+$("load-good").addEventListener("click",()=>load(good));
+$("clear").addEventListener("click",()=>{$("source").value="";$("candidate").value="";reset();});
+$("compare").addEventListener("click",run);
+for(const id of ["source","candidate","key","numeric"])$(id).addEventListener("input",reset);
+for(const id of ["source","candidate"])$(id+"-file").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ reset();try{if(file.size>1024*1024)throw Error("File exceeds 1 MiB.");let data=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());$(id).value=data;run();}
+ catch(err){$("status").className="status invalid";$("status").textContent="INVALID";$("message").textContent=err.message;}
+ e.target.value="";
+});
+$("download").addEventListener("click",()=>{if(!current)return;const blob=new Blob([JSON.stringify(current,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="reportrift-result.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+load(bad);
+</script></body></html>

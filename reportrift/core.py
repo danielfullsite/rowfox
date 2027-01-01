@@ -338,6 +338,15 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
                 raise InvalidInput("Compare key and numeric fields must be column names.")
             t=pinned_table(row)
             result=compare(t,read_table(resolve(row["candidate"]),row.get("candidate_sheet")),row["key"],nums,str(row.get("tolerance","0")),redact)
+        elif kind=="group":
+            required=base|{"candidate","by","amount","total"}
+            if not required<=set(row) or set(row)-required-{"count","tolerance","source_sheet","candidate_sheet"}:
+                raise InvalidInput("Unknown or missing group check fields.")
+            by=row["by"]
+            if not isinstance(by,list) or not all(isinstance(x,str) for x in by):
+                raise InvalidInput("Group columns must be a list of names.")
+            result=group_compare(pinned_table(row),read_table(resolve(row["candidate"]),row.get("candidate_sheet")),
+                  by,row["amount"],row["total"],row.get("count"),str(row.get("tolerance","0")),redact)
         elif kind=="claims":
             required=base|{"report","spec","spec_sha256"}
             if not required<=set(row) or set(row)-required-{"source_sheet"}:
@@ -351,3 +360,109 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
     return {"schema":"reportrift.contract.v1","status":"PASS" if all(x["result"]["status"]=="PASS" for x in results) else "FAIL",
         "contract_sha256":digest,"contract_pin_verified":expected_sha is not None,
         "checks":results,"scope":"Only reviewed manifest checks and pinned source bytes. A contract hash is meaningful only when independently trusted; this is not an attestation, semantic review or sandbox."}
+
+def group_compare(source: Table, candidate: Table, by: list[str], amount: str, total: str,
+                  count: str | None=None, tolerance="0", redact=False):
+    """Recompute group totals from unaggregated rows; compare exact decimal results."""
+    if not by or len(by)>8 or len(set(by))!=len(by) or not all(isinstance(k,str) and k for k in by):
+        raise InvalidInput("Provide 1–8 unique group columns.")
+    if not isinstance(amount,str) or not isinstance(total,str) or amount in by or total in by or (count is not None and (not isinstance(count,str) or count in by or count==total)):
+        raise InvalidInput("Group and metric columns must be distinct.")
+    required=set(by)|{total}|({count} if count is not None else set())
+    if not set(by+[amount])<=set(source.columns) or set(candidate.columns)!=required:
+        raise InvalidInput("Source or candidate schema does not match the declared group and metric columns.")
+    tol=decimal(tolerance)
+    if tol<0: raise InvalidInput("Tolerance must be nonnegative.")
+    def key(r):
+        vals=tuple(r[f] for f in by)
+        if any(v is None or not v.strip() for v in vals):
+            raise InvalidInput("Blank group key.")
+        return vals
+    findings=[];expected={};actual={}
+    with localcontext() as ctx:
+        ctx.prec=110
+        for r in source.rows:
+            k=key(r)
+            prev=expected.get(k,(Decimal(0),0))
+            expected[k]=(prev[0]+decimal(r[amount]),prev[1]+1)
+        for r in candidate.rows:
+            k=key(r)
+            if k in actual: raise InvalidInput("Duplicate group key in candidate.")
+            n=None if count is None else decimal(r[count])
+            if n is not None and (n<0 or n!=n.to_integral_value()):
+                raise InvalidInput("Declared group count must be a nonnegative integer.")
+            actual[k]=(decimal(r[total]),n)
+        aliases={k:f"group-{i+1}" for i,k in enumerate(sorted(set(expected)|set(actual)))}
+        def emit(k,code,metric=None,want=None,got=None):
+            f={"code":code,"group":aliases[k] if redact else list(k)}
+            if metric is not None:
+                f.update(metric=metric,expected="<redacted>" if redact else str(want),actual="<redacted>" if redact else str(got))
+            findings.append(f)
+        for k in sorted(set(expected)-set(actual)):emit(k,"MISSING_GROUP")
+        for k in sorted(set(actual)-set(expected)):emit(k,"ADDED_GROUP")
+        for k in sorted(set(expected)&set(actual)):
+            want,n_want=expected[k];got,n_got=actual[k]
+            if abs(want-got)>tol:emit(k,"GROUP_TOTAL_MISMATCH","sum",want,got)
+            if count is not None and n_want!=n_got:emit(k,"GROUP_COUNT_MISMATCH","count",n_want,n_got)
+        a=sum((v[0] for v in expected.values()),Decimal(0))
+        b=sum((v[0] for v in actual.values()),Decimal(0))
+    return {"schema":"reportrift.group.v1","status":"FAIL" if findings else "PASS",
+        "source_sha256":source.sha256,"candidate_sha256":candidate.sha256,
+        "source_rows":len(source.rows),"source_groups":len(expected),"candidate_groups":len(actual),
+        "source_total":"<redacted>" if redact else str(a),"candidate_total":"<redacted>" if redact else str(b),"totals_equal":a==b,
+        "findings":findings,"tolerance":str(tol),"scope":"Declared grouped sums and optional counts only; not row-level equivalence, source truth or semantic review."}
+
+def make_receipt(result,redact=False):
+    from . import __version__
+    if not result.get("contract_pin_verified"):
+        raise InvalidInput("A receipt requires an independently supplied contract SHA-256.")
+    return {"schema":"reportrift.receipt.v1","engine_version":__version__,"redacted":bool(redact),"result":result}
+
+def canonical_json(obj):
+    try: return json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False)
+    except (TypeError,ValueError,RecursionError) as exc:
+        raise InvalidInput("Receipt has unsupported content.") from exc
+
+def replay_receipt(contract: Path, receipt: Path, expected_sha: str):
+    from . import __version__
+    saved=load_json(read_bytes(receipt))
+    if not isinstance(saved,dict) or set(saved)!={"schema","engine_version","redacted","result"} or saved["schema"]!="reportrift.receipt.v1" or saved["engine_version"]!=__version__ or type(saved["redacted"]) is not bool:
+        raise InvalidInput("Unsupported receipt structure or engine version.")
+    fresh=run_contract(contract,expected_sha,saved["redacted"])
+    actual=make_receipt(fresh,saved["redacted"])
+    if canonical_json(actual)!=canonical_json(saved):
+        raise InvalidInput("Receipt does not reproduce against current contract, sources and candidate bytes.")
+    return {"schema":"reportrift.replay.v1","status":fresh["status"],"receipt_reproduced":True,"result":fresh,
+        "scope":"Reexecution matches this receipt exactly for current bytes. Not a signature, independent service, or proof of semantic correctness."}
+
+def draft_compare_contract(source: Path, candidate: Path, output: Path, key: str, numeric: list[str],
+                           tolerance="0",source_sheet=None,candidate_sheet=None):
+    """Prepare unapproved criteria before the agent creates a candidate."""
+    if output.suffix.lower()!=".json":raise InvalidInput("Contract output must end in .json.")
+    folder=output.resolve().parent
+    try:
+        src=source.resolve(strict=True).relative_to(folder).as_posix()
+        dst=candidate.resolve(strict=False).relative_to(folder).as_posix()
+    except (OSError,ValueError,RuntimeError) as exc:
+        raise InvalidInput("Both data paths must be below the contract's folder.") from exc
+    if src==dst or source.resolve()==output.resolve() or candidate.resolve()==output.resolve():
+        raise InvalidInput("Source, candidate and contract must be different paths.")
+    table=read_table(source,source_sheet)
+    index_rows(table,key)
+    if key in numeric or any(x not in table.columns for x in numeric) or len(set(numeric))!=len(numeric):
+        raise InvalidInput("Numeric columns must be distinct source value columns, not the key.")
+    tol=decimal(tolerance)
+    if tol<0:raise InvalidInput("Tolerance must be nonnegative.")
+    for row in table.rows:
+        for field in numeric:decimal(row[field])
+    check={"id":"rows","kind":"compare","source":src,"source_sha256":table.sha256,
+           "candidate":dst,"key":key,"numeric":numeric,"tolerance":str(tol)}
+    if source_sheet is not None:check["source_sheet"]=source_sheet
+    if candidate_sheet is not None:check["candidate_sheet"]=candidate_sheet
+    raw=(json.dumps({"version":1,"checks":[check]},indent=2,ensure_ascii=True)+"\n").encode("utf-8")
+    try:
+        with output.open("xb") as f:f.write(raw)
+    except FileExistsError as exc:raise InvalidInput("Contract already exists; choose a new file.") from exc
+    return {"schema":"reportrift.draft.v1","status":"DRAFT","contract_sha256":hashlib.sha256(raw).hexdigest(),
+            "source_sha256":table.sha256,"source_rows":len(table.rows),"candidate_read":False,
+            "scope":"Draft criteria only. Reviewer must approve and retain the digest independently before candidate generation."}

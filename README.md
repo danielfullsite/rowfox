@@ -4,17 +4,30 @@
 
 # ReportRift
 
-### Give your AI agent unit tests for its work.
+### Give your AI agents unit tests for their work.
 
 **Same total. Different truth.** Catch missing rows, changed values and wrong report numbers before an AI agent says “done”.
 
 Local • Open source • Python 3.10+ • No API keys • No runtime dependencies for CSV/TSV/JSON
 
-[English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/reportrift/SKILL.md) · [Examples](examples/)
+[English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/reportrift/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
 
 <img src="assets/demo.svg" width="840" alt="Actual synthetic demo: both totals are 200, but ReportRift flags a missing row and changed cell."/>
 
 </div>
+
+## From an AI promise to reproducible work
+
+```mermaid
+flowchart LR
+    A[Reviewed source] --> B[Human-reviewed contract]
+    B --> C[Agent delivers output]
+    C --> D[Deterministic checks]
+    D --> E{PASS / FAIL / INVALID}
+    E --> F[Receipt + replay]
+```
+
+The engine is model-agnostic: it checks submitted bytes, not the model's confidence. The approved source and contract are separate from the candidate.
 
 ## Why?
 
@@ -32,7 +45,9 @@ From this source checkout (Python 3.10+):
 python -m reportrift demo
 ```
 
-You will see the equal-total failure above, a corrected PASS, and a report with the correct revenue but the wrong order count. The demo runs entirely locally on invented data.
+You will see the equal-total failure above, a corrected PASS, and a report with the correct revenue but the wrong order count, wrong regional totals with the same global total, and a stale receipt rejected. The demo runs entirely locally on invented data.
+
+**No Python yet?** Download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
 
 ## Your data, your rules
 
@@ -41,7 +56,9 @@ You will see the equal-total failure above, a corrected PASS, and a report with 
 | CSV / TSV / flat JSON | Compare rows by explicit unique ID across formats, check column sets and values |
 | XLSX (optional) | Compare values in a named worksheet; reject formulas/error cells rather than trust a cached calculation |
 | Text / Markdown | Recompute declared `Label: decimal` lines from source counts and sums |
+| Grouped report | Recompute sums and optional counts by segment, even when the overall total matches |
 | Delivery contract | Run multiple checks against pinned source bytes; report contract and input hashes |
+| Replayable receipt | Re-run a pinned contract, reject changed candidate bytes or modified results |
 | JSON / terminal / HTML output | Machine-readable results and a local, human-readable report |
 
 ### 1 · Compare an export
@@ -72,13 +89,32 @@ The spec declares the exact labels and operations, e.g. `{"label":"Revenue","op"
 python -m reportrift check examples/contract.json --json
 ```
 
-A contract pins the source data and the claim-spec SHA-256, then defines multiple checks. The contract itself can also be pinned using a digest obtained before delivery:
+A contract pins the source data and the claim-spec SHA-256, then defines multiple checks. Draft one before the candidate exists: `python -m reportrift draft original.csv future.csv --key id --numeric amount --out contract.json`. A human reviews the draft and retains the digest independently. The contract itself can also be pinned using a digest obtained before delivery:
 
 ```sh
 python -m reportrift check examples/contract.json --contract-sha256 <reviewed-64-character-digest> --json
 ```
 
 The placeholder above is not a usable digest. Use a separately approved value. Do not let the same agent quietly regenerate the digest to excuse a changed source. See [the contract reference](docs/contract.md).
+
+### 4 · Check a grouped export
+Even with the same global revenue, an AI can shift money between regions. Recompute each group from original rows:
+
+```sh
+python -m reportrift group examples/source.csv examples/group-draft.csv --by region --amount amount --total total --count orders
+```
+
+The result identifies two mismatched groups despite the same 200 total. Replace `group-draft.csv` with `group-fixed.csv` and the declared checks pass.
+
+### 5 · Replay the receipt
+A local receipt is not an attestation. It records exact input hashes and results so a different operator can reproduce the same check. Supply the already-reviewed contract hash separately:
+
+```sh
+python -m reportrift check examples/contract.json --contract-sha256 <approved-digest> --receipt result.json
+python -m reportrift replay examples/contract.json result.json --contract-sha256 <approved-digest>
+```
+
+A reproduced FAIL still returns 1. A stale or modified receipt returns INVALID (2), even if edits only reordered candidate rows. A malicious executor controlling both the verifier and trusted inputs is outside the trust model.
 
 ## Make it an agent skill
 
@@ -88,6 +124,10 @@ The placeholder above is not a usable digest. Use a separately approved value. D
 4. Example prompt: **“Make a delivery contract for this source file; show me the criteria for approval. Transform the data, run ReportRift against the approved contract, and report any discrepancies before saying done.”**
 
 This skill is plain Markdown plus a CLI. It works in agents capable of executing local Python commands. Native registration in each named product was not tested. No model calls are made by ReportRift.
+
+## Connect with MCP (optional)
+
+An official-SDK stdio adapter exposes three read-only tools for local clients, with a required explicit project root and redacted results. [MCP configuration and tested protocol](docs/mcp.md).
 
 ## Designed for privacy
 
@@ -103,10 +143,22 @@ The source and output are yours. We only read paths you explicitly pass, never s
 
 This is not a correctness proof for the AI, a secure execution environment, a financial audit, an OCR tool, or formula calculator. Wrong source data can produce a matching report. XLSX formulas are deliberately rejected (export reviewed values first). Locale-specific/grouped/currency numbers require explicit conversion to plain decimals. Artifacts outside the declared checks still need human review.
 
+## The benchmark that matters
+
+<img src="assets/benchmark.svg" alt="Synthetic benchmark: 7 of 7 valid failures flagged versus 1 of 7 for a grand-total-only check; 5,000 source rows."/>
+
+[Reproduce baseline and graphic](lab/benchmark_card.py) · [Machine-readable benchmark](lab/benchmark.json). No competitor product was tested.
+
+## Fault lab
+
+The [synthetic lab](lab/results.json) ran 14 declared controls/mutations against 5,000 invented rows, including equal-total corruption and grouped drift. All 14 produced their expected status. Reproduce with `python -m lab.run`. This is a designed test set, not a real-world detection-rate claim.
+
 ## Reproduce / contribute
 
 ```sh
 python -m unittest discover -s tests -v
+node web/test.cjs
+node web/ui-test.cjs
 python -m reportrift demo
 ```
 

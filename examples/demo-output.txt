@@ -1,4 +1,4 @@
-DEMO 1/3 • Same total, different truth
+DEMO 1/5 • Same total, different truth
 ReportRift FAIL
 Rows: source 3 | candidate 2 | matched 2
 Missing: 1 | added: 0 | changed: 1
@@ -7,15 +7,27 @@ Total "amount": 200.00 -> 200.00 (same)
   CHANGED_CELL row="B" field="amount" expected="90.00" actual="100.00"
 Scope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.
 
-DEMO 2/3 • Reconcile the corrected file
+DEMO 2/5 • Reconcile the corrected file
 ReportRift PASS
 Rows: source 3 | candidate 3 | matched 3
 Missing: 0 | added: 0 | changed: 0
 Total "amount": 200.00 -> 200 (same)
 Scope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.
 
-DEMO 3/3 • Check the report's stated numbers
+DEMO 3/5 • Check the report's stated numbers
 ReportRift FAIL
   PASS "Revenue": source "200.00" / report "200"
   MISMATCH "Orders": source "3" / report "2"
 Scope: Exact label: decimal lines only. Recomputes declared sums/counts; no claim extraction, prose verification, OCR, or semantic validation.
+
+DEMO 4/5 • The global total matches; the regional totals do not
+ReportRift FAIL
+Groups: source 3 | candidate 3 | rows 3
+Overall total: 200.00 -> 200 (same)
+  {"code": "GROUP_TOTAL_MISMATCH", "group": ["North"], "metric": "sum", "expected": "100.00", "actual": "110"}
+  {"code": "GROUP_TOTAL_MISMATCH", "group": ["South"], "metric": "sum", "expected": "90.00", "actual": "80"}
+Scope: Declared grouped sums and optional counts only; not row-level equivalence, source truth or semantic review.
+
+DEMO 5/5 • Reproduce against pinned inputs
+Initial receipt reproduced: True; changed candidate bytes rejected: True.
+Synthetic digest for demonstration only; a real contract requires independent human review.

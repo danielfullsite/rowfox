@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 from . import __version__
-from .core import compare, verify_claims, read_table, read_bytes, InvalidInput, run_contract
+from .core import compare, verify_claims, read_table, read_bytes, InvalidInput, run_contract, group_compare, make_receipt, replay_receipt, draft_compare_contract
 
 def printable(s):
     # Escape control codes in terminal output, including ESC/newlines.
@@ -22,6 +22,14 @@ def text_report(r):
         for f in r["findings"]:
             parts=[f["code"]]+[f"{k}={printable(v)}" for k,v in f.items() if k!="code"]
             lines.append("  "+" ".join(parts))
+    elif r["schema"].endswith("group.v1"):
+        lines.append(f"Groups: source {r['source_groups']} | candidate {r['candidate_groups']} | rows {r['source_rows']}")
+        lines.append(f"Overall total: {r['source_total']} -> {r['candidate_total']} ({'same' if r['totals_equal'] else 'different'})")
+        for finding in r["findings"]:
+            lines.append("  "+json.dumps(finding,ensure_ascii=True))
+    elif r["schema"].endswith("replay.v1"):
+        lines.append("Receipt reproduced exactly.")
+        lines.append(text_report(r["result"]))
     elif r["schema"].endswith("contract.v1"):
         lines.append(f"Contract pin verified: {r['contract_pin_verified']}")
         for check in r["checks"]:
@@ -41,6 +49,13 @@ def html_report(r):
 <main><small>REPORTRIFT / LOCAL EVIDENCE</small><h1>Trust the rows.<br>Not the headline.</h1><span class="badge">{state}</span><p>Deterministic result for the supplied data and declared scope.</p><pre>{safe}</pre><p>No external requests. Check the original sources and review everything outside the declared scope.</p></main></html>"""
 
 def render(r,args):
+    if getattr(args,"receipt",None):
+        path=Path(args.receipt)
+        if path.suffix.lower()!=".json": raise InvalidInput("Receipt output must have a .json suffix.")
+        receipt=make_receipt(r,args.redact)
+        try:
+            with path.open("x",encoding="utf-8") as f: json.dump(receipt,f,indent=2,ensure_ascii=True);f.write("\n")
+        except FileExistsError as e: raise InvalidInput("Receipt already exists; choose a new path.") from e
     if args.html:
         path=Path(args.html)
         if path.suffix.lower()!=".html": raise InvalidInput("HTML output must have .html suffix.")
@@ -62,10 +77,26 @@ def demo():
         good=compare(a,read_table(p/"fixed.json"),"id",["amount"])
         spec=b'[{"label":"Revenue","op":"sum","column":"amount"},{"label":"Orders","op":"count"}]'
         claims=verify_claims(a,b"Revenue: 200\nOrders: 2\n",spec)
-        print("DEMO 1/3 • Same total, different truth\n"+text_report(bad))
-        print("\nDEMO 2/3 • Reconcile the corrected file\n"+text_report(good))
-        print("\nDEMO 3/3 • Check the report's stated numbers\n"+text_report(claims))
-        return 0 if bad["status"]=="FAIL" and good["status"]=="PASS" and claims["status"]=="FAIL" else 2
+        print("DEMO 1/5 • Same total, different truth\n"+text_report(bad))
+        print("\nDEMO 2/5 • Reconcile the corrected file\n"+text_report(good))
+        print("\nDEMO 3/5 • Check the report's stated numbers\n"+text_report(claims))
+        (p/"group.csv").write_text("region,total,orders\nNorth,110,1\nSouth,80,1\nWest,10,1\n",encoding="utf-8")
+        grouped=group_compare(a,read_table(p/"group.csv"),["region"],"amount","total","orders")
+        print("\nDEMO 4/5 • The global total matches; the regional totals do not\n"+text_report(grouped))
+        draft=p/"contract.json"
+        draft_result=draft_compare_contract(p/"source.csv",p/"fixed.json",draft,"id",["amount"])
+        pin=draft_result["contract_sha256"] # synthetic demo only, not a real human approval
+        current=run_contract(draft,pin)
+        rp=p/"receipt.json";rp.write_text(json.dumps(make_receipt(current)),encoding="utf-8")
+        replayed=replay_receipt(draft,rp,pin)
+        (p/"fixed.json").write_text('[{"id":"C","amount":"10","region":"West"},{"id":"A","amount":"100","region":"North"},{"id":"B","amount":"90","region":"South"}]',encoding="utf-8")
+        stale=False
+        try:replay_receipt(draft,rp,pin)
+        except InvalidInput:stale=True
+        print("\nDEMO 5/5 • Reproduce against pinned inputs")
+        print(f"Initial receipt reproduced: {replayed['receipt_reproduced']}; changed candidate bytes rejected: {stale}.")
+        print("Synthetic digest for demonstration only; a real contract requires independent human review.")
+        return 0 if bad["status"]=="FAIL" and good["status"]=="PASS" and claims["status"]=="FAIL" and grouped["status"]=="FAIL" and replayed["receipt_reproduced"] and stale else 2
 
 def parser():
     p=argparse.ArgumentParser(prog="reportrift",description="Catch silent changes in AI-generated tables and report numbers.")
@@ -78,12 +109,25 @@ def parser():
     comp.add_argument("--source-sheet");comp.add_argument("--candidate-sheet")
     claims=sub.add_parser("claims",help="Recompute declared count/sum from source and compare report lines")
     claims.add_argument("source");claims.add_argument("report");claims.add_argument("--spec",required=True);claims.add_argument("--source-sheet")
+    group=sub.add_parser("group",help="Recompute source group totals and compare an aggregate export")
+    group.add_argument("source");group.add_argument("candidate");group.add_argument("--by",action="append",required=True)
+    group.add_argument("--amount",required=True);group.add_argument("--total",required=True);group.add_argument("--count")
+    group.add_argument("--tolerance",default="0");group.add_argument("--source-sheet");group.add_argument("--candidate-sheet")
+    replay=sub.add_parser("replay",help="Re-run a previous receipt against the current files and independent contract pin")
+    replay.add_argument("contract");replay.add_argument("receipt_file");replay.add_argument("--contract-sha256",required=True)
     contract=sub.add_parser("check",help="Run a user-reviewed, source-pinned delivery contract")
     contract.add_argument("contract");contract.add_argument("--contract-sha256",help="SHA-256 obtained independently before delivery")
-    for c in (comp,claims,contract):
+    draft=sub.add_parser("draft",help="Create a new, unapproved source-pinned compare contract before generating candidate")
+    draft.add_argument("source");draft.add_argument("candidate")
+    draft.add_argument("--out",required=True);draft.add_argument("--key",required=True)
+    draft.add_argument("--numeric",action="append",default=[]);draft.add_argument("--tolerance",default="0")
+    draft.add_argument("--source-sheet");draft.add_argument("--candidate-sheet")
+    draft.add_argument("--json",action="store_true")
+    contract.add_argument("--receipt",help="Write a new JSON receipt; requires a contract SHA-256 pin")
+    for c in (comp,claims,contract,group,replay):
         c.add_argument("--json",action="store_true");c.add_argument("--html",help="Write a new local HTML report (never overwrites)")
-        c.add_argument("--redact",action="store_true",help="Redact keys, values and column names in output; hashes and counts remain.")
-    sub.add_parser("demo",help="Run three synthetic, offline demonstrations")
+        if c is not replay: c.add_argument("--redact",action="store_true",help="Redact keys, values and column names in output; hashes and counts remain.")
+    sub.add_parser("demo",help="Run five synthetic, offline demonstrations")
     sub.add_parser("doctor",help="Report available file adapters without changing anything")
     return p
 
@@ -95,7 +139,15 @@ def main(argv=None):
             import importlib.util
             print(f"ReportRift {__version__}\nCSV/TSV/JSON: ready\nXLSX: {'ready (optional openpyxl)' if importlib.util.find_spec('openpyxl') else 'unavailable; install reportrift[xlsx] or export CSV'}\nNetwork: not used\nNo files changed.")
             return 0
-        if args.cmd=="check":
+        if args.cmd=="draft":
+            r=draft_compare_contract(Path(args.source),Path(args.candidate),Path(args.out),args.key,args.numeric,args.tolerance,args.source_sheet,args.candidate_sheet)
+            print(json.dumps(r,indent=2,ensure_ascii=True) if args.json else "DRAFT created. Review criteria and retain this SHA-256 independently:\n"+r["contract_sha256"])
+            return 0
+        if args.cmd=="replay":
+            r=replay_receipt(Path(args.contract),Path(args.receipt_file),args.contract_sha256)
+        elif args.cmd=="group":
+            r=group_compare(read_table(Path(args.source),args.source_sheet),read_table(Path(args.candidate),args.candidate_sheet),args.by,args.amount,args.total,args.count,args.tolerance,args.redact)
+        elif args.cmd=="check":
             r=run_contract(Path(args.contract),args.contract_sha256,args.redact)
         elif args.cmd=="compare":
             a=read_table(Path(args.source),args.source_sheet); b=read_table(Path(args.candidate),args.candidate_sheet)

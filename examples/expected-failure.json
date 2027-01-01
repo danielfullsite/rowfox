@@ -1,7 +1,7 @@
 {
   "schema": "reportrift.contract.v1",
   "status": "FAIL",
-  "contract_sha256": "77d11ae4477c4f67ed2a332bd8bf03591fb503215d8f5c9cf18d1c7c6927b608",
+  "contract_sha256": "64fe4720d96dcacc1e3bcd3ba64adb1ad57813dc8fe0a8aef76c636f046cece3",
   "contract_pin_verified": false,
   "checks": [
     {
@@ -66,6 +66,43 @@
           }
         ],
         "scope": "Exact label: decimal lines only. Recomputes declared sums/counts; no claim extraction, prose verification, OCR, or semantic validation."
+      }
+    },
+    {
+      "id": "group-totals",
+      "result": {
+        "schema": "reportrift.group.v1",
+        "status": "FAIL",
+        "source_sha256": "908b1817c56cbfb650bd9a1098e5ce6f711e9129b967430c76b48172db87ba72",
+        "candidate_sha256": "5953319c4879db34b641dc0911339e887267390d9a4ffbbd04465558a776b139",
+        "source_rows": 3,
+        "source_groups": 3,
+        "candidate_groups": 3,
+        "source_total": "200.00",
+        "candidate_total": "200",
+        "totals_equal": true,
+        "findings": [
+          {
+            "code": "GROUP_TOTAL_MISMATCH",
+            "group": [
+              "North"
+            ],
+            "metric": "sum",
+            "expected": "100.00",
+            "actual": "110"
+          },
+          {
+            "code": "GROUP_TOTAL_MISMATCH",
+            "group": [
+              "South"
+            ],
+            "metric": "sum",
+            "expected": "90.00",
+            "actual": "80"
+          }
+        ],
+        "tolerance": "0",
+        "scope": "Declared grouped sums and optional counts only; not row-level equivalence, source truth or semantic review."
       }
     }
   ],

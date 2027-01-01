@@ -5,6 +5,9 @@ Goal: make rule-based acceptance tests for AI-generated work as routine as unit 
 ## What exists in 0.1.0
 Local CLI; CSV/TSV/JSON; optional value-only XLSX; count/sum claim spec; source-pinned contract; terminal/JSON/local HTML reports; portable SKILL.md; synthetic fixtures and tests. No external API or account.
 
+## Added in 0.2.0
+Group-level exact reconciliation with optional counts; source-pinned group checks; reproducible receipt/replay; no-install local CSV playground with tested engine parity. No actual browser integration or native agent registration claimed until tested.
+
 ## Only after users validate current tool
 - Human configuration designer with transparent draft/approved contract separation.
 - Independent review workflow for signed or separately stored contracts, CI checks tied to candidate bytes.

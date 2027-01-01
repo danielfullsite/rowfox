@@ -21,3 +21,5 @@ Demo 使用完全虚构的数据。第二条命令返回 FAIL（1）：汇总相
 PASS 只适用于已声明的检查，不代表事实、来源、自然语言或整个报告正确。INVALID（2）必须停止并先解决输入问题。
 
 [English README](../README.md) · [Contract](contract.md)
+
+0.2 新增：[本地 CSV Playground](playground.html)（下载 HTML 后打开）、分组汇总核对和可重跑的交付回执。即使总额一致，也能发现不同组之间的金额错误。

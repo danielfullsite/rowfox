@@ -1,0 +1,10 @@
+{
+  "designed_valid_failure_scenarios": 7,
+  "reportrift_flagged": 7,
+  "grand_total_only_flagged": 1,
+  "missed_by_grand_total_only": 6,
+  "source_rows": 5000,
+  "all_lab_controls": 14,
+  "all_expected_statuses": 14,
+  "scope": "Synthetic, authored cases; grand-total-only baseline, not a competing product. No performance or production claim."
+}

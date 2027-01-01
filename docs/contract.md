@@ -27,3 +27,15 @@ Plain decimal values only: 60 integer and 30 fractional digits maximum, no expon
 ## Claim spec
 
 Array of 1–100 objects with label and op. op count uses entire source row count; op sum requires column. Optional tolerance is plain decimal string. The report must contain exactly one plain line matching `label: value` starting at column one; missing, duplicated, or invalid labels fail. Other prose is not evaluated. To audit data grouped by segment, use separate authorized extracts and compare each; do not mistake full-table totals for grouped totals.
+
+## Group check
+
+Fields: id, kind=group, source, source_sha256, candidate, by (array of 1–8 unique column names), amount (source numeric column), total (candidate numeric column); optional count (candidate integer count column), source_sheet, candidate_sheet, tolerance. Candidate must contain exactly the group columns and declared metric columns. The source may contain multiple rows per group; candidate may not. Missing groups, extra groups, and incorrect per-group totals/counts fail even if the global sum is identical. Blank groups or invalid counts are INVALID.
+
+## Receipts
+
+A receipt is deterministic JSON of the versioned result including hashes. `check --receipt PATH --contract-sha256 SHA` writes a new file only if the independently supplied pin matches. `replay CONTRACT RECEIPT --contract-sha256 SHA` recomputes against present bytes and rejects any difference, including harmless reordering (the candidate bytes changed). A reproduced FAIL remains FAIL; the receipt cannot be treated as signed, externally authenticated, or semantic proof. Keep the approved digest and verifier independent from the candidate-generating agent.
+
+## Draft before the candidate exists
+
+`reportrift draft original.csv future.csv --key id --numeric amount --out contract.json` validates the original source and writes an unapproved draft, without reading or creating future.csv. Source and candidate must be under the manifest folder. It never overwrites a contract. The returned digest should be stored by the reviewer and explicitly approved before the agent produces future.csv. A draft is not approval.

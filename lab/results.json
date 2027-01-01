@@ -1,0 +1,121 @@
+{
+  "schema": "reportrift.synthetic-lab.v1",
+  "source_rows": 5000,
+  "cases": [
+    {
+      "case": "identical",
+      "expected": "PASS",
+      "observed": "PASS",
+      "total_equal": true,
+      "findings": 0,
+      "pass": true
+    },
+    {
+      "case": "reordered",
+      "expected": "PASS",
+      "observed": "PASS",
+      "total_equal": true,
+      "findings": 0,
+      "pass": true
+    },
+    {
+      "case": "missing-row",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "total_equal": false,
+      "findings": 1,
+      "pass": true
+    },
+    {
+      "case": "extra-row",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "total_equal": true,
+      "findings": 1,
+      "pass": true
+    },
+    {
+      "case": "missing-offset-by-increase",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "total_equal": true,
+      "findings": 2,
+      "pass": true
+    },
+    {
+      "case": "balanced-two-cell-shift",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "total_equal": true,
+      "findings": 2,
+      "pass": true
+    },
+    {
+      "case": "wrong-region",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "total_equal": true,
+      "findings": 1,
+      "pass": true
+    },
+    {
+      "case": "same-number-different-scale",
+      "expected": "PASS",
+      "observed": "PASS",
+      "total_equal": true,
+      "findings": 0,
+      "pass": true
+    },
+    {
+      "case": "duplicate-key",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "total_equal": null,
+      "findings": null,
+      "pass": true
+    },
+    {
+      "case": "blank-key",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "total_equal": null,
+      "findings": null,
+      "pass": true
+    },
+    {
+      "case": "invalid-number",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "total_equal": null,
+      "findings": null,
+      "pass": true
+    },
+    {
+      "case": "missing-column",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "total_equal": true,
+      "findings": 1,
+      "pass": true
+    },
+    {
+      "case": "group-control",
+      "expected": "PASS",
+      "observed": "PASS",
+      "total_equal": true,
+      "findings": 0,
+      "pass": true
+    },
+    {
+      "case": "same-total-wrong-groups",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "total_equal": true,
+      "findings": 2,
+      "pass": true
+    }
+  ],
+  "passed": 14,
+  "total": 14,
+  "scope": "Authored synthetic mutations only; not a representative accuracy study or production data."
+}

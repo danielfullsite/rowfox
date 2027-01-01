@@ -20,6 +20,19 @@
       "report": "report.md",
       "spec": "claims.json",
       "spec_sha256": "d5563961b0c6df235f1fa97cf092eb47d68aea35b9c632df0ec09e6d86316d82"
+    },
+    {
+      "id": "group-totals",
+      "kind": "group",
+      "source": "source.csv",
+      "source_sha256": "908b1817c56cbfb650bd9a1098e5ce6f711e9129b967430c76b48172db87ba72",
+      "candidate": "group-draft.csv",
+      "by": [
+        "region"
+      ],
+      "amount": "amount",
+      "total": "total",
+      "count": "orders"
     }
   ]
 }
