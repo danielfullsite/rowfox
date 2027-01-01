@@ -211,7 +211,8 @@ jobs:
             python -c "from rowfox.gate import _scan; assert _scan is not None" &&
             python -m unittest discover -s tests -p "test_gate_*.py" -v &&
             python -m rowfox demo
-        run: python -m cibuildwheel --output-dir wheelhouse source-dist/rowfox-0.7.4
+        working-directory: source-dist/rowfox-0.7.4
+        run: python -m cibuildwheel --output-dir ../../wheelhouse .
       - name: Inspect each native wheel and check distribution metadata
         shell: bash
         run: |
