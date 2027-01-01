@@ -2,7 +2,30 @@
 
 Two revisions of the [WTI price series](../history/files.json) contain 10,314 and 10,318 records. We converted the CSVs to arrays of JSON objects and single-sheet XLSX files with text cells. These are generated representations of historical data. No formulas, nested objects, styles or typed dates are measured.
 
-## Native checkout · 12 runs per method
+## Three datasets · native build
+
+| Dataset | Format | Rowfox (ms) | Fastest other adapter (ms) | pandas (ms) |
+| --- | --- | ---: | ---: | ---: |
+| WTI | JSON | 12.399 | orjson · 15.246 | 89.067 |
+| WTI | XLSX | 43.387 | calamine · 85.424 | 873.240 |
+| VIX | JSON | 18.796 | orjson · 22.120 | 193.839 |
+| VIX | XLSX | 70.528 | calamine · 163.314 | 1627.183 |
+| S&P 500 companies | JSON | 2.220 | orjson · 2.018 | 20.700 |
+| S&P 500 companies | XLSX | 12.831 | calamine · 15.289 | 168.587 |
+
+[WTI timings](final-wti.json) · [VIX and S&P timings](final-holdout.json) · [Code measured](https://github.com/danielfullsite/rowfox/tree/b230dd60c0f07d76550d2808ffcf32f0000bc6c0) · [CI](https://github.com/danielfullsite/rowfox/actions/runs/53213194566)
+
+Rowfox had the lowest median in five of six comparisons. The orjson adapter won the smaller company JSON case. We used the three historical pairs in the CSV lab with no empty fields and within the table row limit. Native CPython 3.12 on one Linux host, 12 timed samples per method, one warmup, rotating order. Output counts and hashes had to agree. Each adapter reads both local files, indexes by the first column and compares the remaining values. Rowfox also builds a diagnostic report. The extra pairs use whole-row dictionary comparison. The original WTI comparison checks the price directly.
+
+The sources are CSV revisions converted to text cells and JSON strings. These results describe this reconciliation task. PyPI 0.7.6 predates the new readers. The portable GitHub Action does not use this native reader for JSON or XLSX.
+
+Use the build steps below at the measured commit and also run `python -m lab.formats.holdout`. It reads the [pinned inputs](../history/files.json) and checks SHA-256 before conversion. The VIX revisions added one date and the company records changed under two symbols. For offline runs set ROWFOX_CSV_DIR to the folder containing the required CSV pairs.
+
+### What changed after the first measurement
+
+The [first extra runs](initial-holdout.json) exposed a slow path for company names and addresses. We added UTF-8 and XML entity handling, then measured [these two pairs](utf8-holdout.json) and [WTI](utf8-wti.json) again. Literal square brackets in addresses still triggered a full worksheet read. The final version accepts literal brackets and leaves the forbidden XML sequence to the validating parser. Both extra pairs informed the optimizations. They are no longer blind tests.
+
+## Earlier WTI native checkout · 12 runs per method
 
 | Read both files, hash, index and compare | JSON median (ms) | XLSX median (ms) |
 | --- | ---: | ---: |
