@@ -1,36 +1,71 @@
-<div align="center">
-
-<img src="./assets/avatar.png" width="80" height="80" alt="Rowfox fox logo" />
-
-# Rowfox
-
 <!-- mcp-name: io.github.danielfullsite/rowfox -->
 
-**Catch wrong rows, even when totals match.**
+[![Rowfox. Both files total 200. Orders B and C traded amounts. Try the CSV playground.](assets/swap.svg)](https://danielfullsite.github.io/rowfox/)
 
-Check AI-generated files against their source. Spot missing rows, changed values and incorrect report totals.
+<div align="center">
 
-Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
+**Three orders. Same total. Who got the wrong amount?**
 
-[**Try the live CSV demo**](https://danielfullsite.github.io/rowfox/) · [English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/rowfox/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
+Rowfox checks AI-generated exports against your source files, one ID at a time.
 
-[**PyPI 0.7.4**](https://pypi.org/project/rowfox/0.7.4/) · [**Official MCP Registry**](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Native benchmark release 0.7.3](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3) · [**Shuffled CSV benchmark**](#two-million-shuffled-rows) · [**Excel integrity**](docs/xlsx-integrity.md)
+[**Try the CSV playground ↗**](https://danielfullsite.github.io/rowfox/) · [Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](#check-a-large-csv-locally)
 
 </div>
 
-![Rowfox — Same total. Wrong rows. Check AI exports locally.](./assets/launch/wide/1-intro.png)
+<details>
+<summary><strong>Reveal the two errors and reproduce the check</strong></summary>
 
-If Rowfox caught a mistake in your export, **star this repo** so you can find it next time. [Report a missed case](https://github.com/danielfullsite/rowfox/issues/new) with synthetic data.
+The files have the same IDs, row count, amounts and total. B lost 80 and C gained 80. Sorting the amounts hides the swap. Matching on ID exposes it.
 
-## Try it in seconds
+From the [repository root](./) with Python 3.10+ installed, run the following command. Exit code 1 means Rowfox found differences.
 
-With [uv](https://docs.astral.sh/uv/), try the published package in one command (no Git checkout, API key or Rowfox account):
+```sh
+python -m rowfox compare examples/swap/source.csv examples/swap/export.csv --key id --numeric amount
+```
+
+```text
+Rowfox FAIL
+Rows: source 3 | candidate 3 | matched 3
+Missing: 0 | added: 0 | changed: 2
+Total "amount": 200 -> 200 (same)
+  CHANGED_CELL row="B" field="amount" expected="90" actual="10"
+  CHANGED_CELL row="C" field="amount" expected="10" actual="90"
+```
+
+Now try the [corrected export](examples/swap/fixed.csv). The rows are still out of order. This time the amounts belong to the right IDs and the command exits with 0.
+
+```sh
+python -m rowfox compare examples/swap/source.csv examples/swap/fixed.csv --key id --numeric amount
+```
+
+**Run all 36 combinations.** Six assignments of the amounts × six row orders. The six exports that preserve the ID mapping pass. The other 30 fail.
+
+```sh
+python examples/swap/verify.py
+```
+
+[Source](examples/swap/source.csv) · [Swapped export](examples/swap/export.csv) · [Corrected export](examples/swap/fixed.csv)
+
+</details>
+
+![Abridged swap check. The export has two changes and fails. The corrected file passes.](assets/terminal.svg)
+
+## Quickstart
+
+Run five local checks with [uv](https://docs.astral.sh/uv/). The built-in demo starts with a different error, a missing order masked by an increase in another.
 
 ```sh
 uvx rowfox==0.7.4 demo
 ```
 
-Or install in a dedicated Python environment with `python -m pip install rowfox==0.7.4`. PyPI now includes native platform wheels and a portable pure-Python fallback. Check your installation with `uvx rowfox==0.7.4 doctor`; `File gate: native + python` confirms the compiled engine. The benchmark uses the native extension.
+Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
+
+[PyPI](https://pypi.org/project/rowfox/0.7.4/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
+
+<details>
+<summary>More ways to run Rowfox</summary>
+
+Install in a dedicated Python environment with `python -m pip install rowfox==0.7.4`. PyPI now includes native platform wheels and a portable pure-Python fallback. Check your installation with `uvx rowfox==0.7.4 doctor`; `File gate: native + python` confirms the compiled engine. The benchmark uses the native extension.
 
 For a reviewed Git commit, use `uvx --from git+https://github.com/danielfullsite/rowfox@<reviewed-commit-SHA> rowfox demo`.
 
@@ -42,73 +77,9 @@ cd rowfox
 python -m rowfox demo
 ```
 
-One order disappears. Another goes from 90 to 100. The total stays at 200, but Rowfox flags both errors. Fix the export and the check passes.
-
-The demo also checks order counts, regional totals and a stale receipt. It runs locally on invented data.
-
 **No Python yet?** [Try the demo in your browser](https://danielfullsite.github.io/rowfox/). Load the corrected example to see FAIL turn into PASS. For offline use, download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
 
-
-
-## Check a large CSV locally
-
-```sh
-python -m rowfox gate examples/source.csv examples/equivalent.csv --key id --numeric amount --json
-```
-
-The **gate** returns exact counts by key. The **compare** command gives
-detailed findings and totals on smaller files. Only **check** verifies a
-reviewed contract. [Build the optional C++17 engine](docs/gate.md) for
-large ASCII inputs and aligned simple quoted/UTF-8 files. Complex CSV syntax or Unicode keys use Python.
-
-### Two million shuffled rows
-
-**One changed value. All three implementations found it.** The native Rowfox 0.7.3 gate took **1.552 s**, down from **3.014 s** with 0.7.2. A DuckDB 2.0.1 adapter with four threads took **2.557 s**.
-
-![Median time checking two shuffled CSVs with two million rows each. Rowfox 0.7.3 took 1.552 s, DuckDB took 2.557 s, Rowfox 0.7.2 took 3.014 s.](assets/launch/wide/rowfox-073.png)
-
-Three warm runs per method in rotating order on one Linux host. Each CSV repeats 1,461 NOAA observations with generated IDs. All methods read both files, validate keys and numbers, compare counts and hash both inputs. The DuckDB adapter uses a narrower decimal range appropriate for this fixture. Other files and machines can change the ranking.
-
-[Reproduce this test](lab/DUCKDB.md#073-disordered-native-gate) · [Every sample](lab/random-results.json) · [Tested wheels and checksums](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3)
-
-### New: 0.7.4 vs Polars and DataComPy
-
-![Two million rows per file, one changed cell. Native Rowfox 1.708 s, DuckDB 2.034 s, Polars decimal38 3.584 s, Polars exact strings 4.636 s, DataComPy with Polars 5.134 s.](assets/benchmark-polars.svg)
-
-All five configured comparisons found exactly one changed cell with the same row counts and input digests; on this host Rowfox was **3.00× as fast as DataComPy + Polars** and **2.10× as fast as the validated Polars DECIMAL(38,12) route**. All three strict correctness adapters also passed 32/32 controls. These are scoped, independent adapters on one valid NOAA-derived CSV workload, not general engine rankings. [Methodology and raw results](lab/POLARS.md).
-
-### Earlier ordered-file benchmark (0.7.1)
-
-**0.638 s vs 20.31 s** on one Linux machine. Our pandas 2.2.3 validator took **31.9× as long** on this ordered pair. It checks CSV structure in Python before calling read_csv, mapping Decimal and sorting. Both accepted the files.
-
-![Native gate 0.638 seconds versus a custom pandas validator 20.31 seconds](./assets/launch/wide/2-timing.png)
-
-Median of three alternating warm runs, including file reads. We repeated 1,461 weather observations with generated IDs and changed decimal formatting. This measures one validation task. Different ordering, quoting, hardware or a different pandas implementation can change the result.
-
-[Reproduce the run](lab/LAUNCH.md) · [Raw samples and hashes](lab/launch-duel.json) · [Earlier scale tests](lab/SCALE.md) · [Excel → Markdown example](lab/MARKITDOWN.md)
-
-[Additional DuckDB and quoted/Unicode benchmark](lab/DUCKDB.md) · [Andon delivery-control comparison](lab/ANDON.md).
-
-## From an AI promise to reproducible work
-
-```mermaid
-flowchart LR
-    A[Reviewed source] --> B[Human-reviewed contract]
-    B --> C[Agent delivers output]
-    C --> D[Deterministic checks]
-    D --> E{PASS / FAIL / INVALID}
-    E --> F[Receipt + replay]
-```
-
-The engine is model-agnostic: it checks submitted bytes, not the model's confidence. The approved source and contract are separate from the candidate.
-
-## Why?
-
-An AI turns a sales CSV into a JSON file for another tool. It quietly drops an order worth 10 and increases another by 10. The reported total is still 200. A totals-only check is green.
-
-Rowfox compares the records themselves, recomputes explicit report claims from the original table, and reports exactly which mechanical checks pass or fail. It works regardless of whether Claude Code, Codex, Cursor, a spreadsheet, or a human wrote the candidate file.
-
-> **The idea:** a deliverable is not done until it meets a human-reviewed, executable contract. The AI can produce the deliverable; it does not get to silently redefine what counts as success.
+</details>
 
 ## Your data, your rules
 
@@ -202,6 +173,19 @@ python -m rowfox replay examples/contract.json result.json --contract-sha256 <ap
 
 A reproduced FAIL still returns 1. A stale or modified receipt returns INVALID (2), even if edits only reordered candidate rows. A malicious executor controlling both the verifier and trusted inputs is outside the trust model.
 
+## From an AI promise to reproducible work
+
+```mermaid
+flowchart LR
+    A[Reviewed source] --> B[Human-reviewed contract]
+    B --> C[Agent delivers output]
+    C --> D[Deterministic checks]
+    D --> E{PASS / FAIL / INVALID}
+    E --> F[Receipt + replay]
+```
+
+The engine is model-agnostic: it checks submitted bytes, not the model's confidence. The approved source and contract are separate from the candidate.
+
 ## More than a diff: approve what may change
 
 ![Seven designed controls on public weather data: one approved change passes; unchanged, extra edits, missing rows, duplicates, bad metadata and incomplete report are blocked.](./assets/approved-change.png)
@@ -262,6 +246,45 @@ The source and output are yours. We only read paths you explicitly pass, never s
 - **2 INVALID**: malformed, unsupported, inaccessible, ambiguous, or changed pinned input. Do not treat this as pass.
 
 This is not a correctness proof for the AI, a secure execution environment, a financial audit, an OCR tool, or formula calculator. Wrong source data can produce a matching report. XLSX formulas are deliberately rejected (export reviewed values first). Locale-specific/grouped/currency numbers require explicit conversion to plain decimals. Artifacts outside the declared checks still need human review.
+
+## Check a large CSV locally
+
+```sh
+python -m rowfox gate examples/source.csv examples/equivalent.csv --key id --numeric amount --json
+```
+
+The **gate** returns exact counts by key. The **compare** command gives
+detailed findings and totals on smaller files. Only **check** verifies a
+reviewed contract. [Build the optional C++17 engine](docs/gate.md) for
+large ASCII inputs and aligned simple quoted/UTF-8 files. Complex CSV syntax or Unicode keys use Python.
+
+### Two million shuffled rows
+
+**One changed value. All three implementations found it.** The native Rowfox 0.7.3 gate took **1.552 s**, down from **3.014 s** with 0.7.2. A DuckDB 2.0.1 adapter with four threads took **2.557 s**.
+
+![Median time checking two shuffled CSVs with two million rows each. Rowfox 0.7.3 took 1.552 s, DuckDB took 2.557 s, Rowfox 0.7.2 took 3.014 s.](assets/launch/wide/rowfox-073.png)
+
+Three warm runs per method in rotating order on one Linux host. Each CSV repeats 1,461 NOAA observations with generated IDs. All methods read both files, validate keys and numbers, compare counts and hash both inputs. The DuckDB adapter uses a narrower decimal range appropriate for this fixture. Other files and machines can change the ranking.
+
+[Reproduce this test](lab/DUCKDB.md#073-disordered-native-gate) · [Every sample](lab/random-results.json) · [Tested wheels and checksums](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3)
+
+### New: 0.7.4 vs Polars and DataComPy
+
+![Two million rows per file, one changed cell. Native Rowfox 1.708 s, DuckDB 2.034 s, Polars decimal38 3.584 s, Polars exact strings 4.636 s, DataComPy with Polars 5.134 s.](assets/benchmark-polars.svg)
+
+All five configured comparisons found exactly one changed cell with the same row counts and input digests; on this host Rowfox was **3.00× as fast as DataComPy + Polars** and **2.10× as fast as the validated Polars DECIMAL(38,12) route**. All three strict correctness adapters also passed 32/32 controls. These are scoped, independent adapters on one valid NOAA-derived CSV workload, not general engine rankings. [Methodology and raw results](lab/POLARS.md).
+
+### Earlier ordered-file benchmark (0.7.1)
+
+**0.638 s vs 20.31 s** on one Linux machine. Our pandas 2.2.3 validator took **31.9× as long** on this ordered pair. It checks CSV structure in Python before calling read_csv, mapping Decimal and sorting. Both accepted the files.
+
+![Native gate 0.638 seconds versus a custom pandas validator 20.31 seconds](./assets/launch/wide/2-timing.png)
+
+Median of three alternating warm runs, including file reads. We repeated 1,461 weather observations with generated IDs and changed decimal formatting. This measures one validation task. Different ordering, quoting, hardware or a different pandas implementation can change the result.
+
+[Reproduce the run](lab/LAUNCH.md) · [Raw samples and hashes](lab/launch-duel.json) · [Earlier scale tests](lab/SCALE.md) · [Excel → Markdown example](lab/MARKITDOWN.md)
+
+[Additional DuckDB and quoted/Unicode benchmark](lab/DUCKDB.md) · [Andon delivery-control comparison](lab/ANDON.md).
 
 ## Earlier detailed comparison (0.5)
 
@@ -341,6 +364,19 @@ independent lab-generated digest, not a human-approved production contract.
 
 ## Fault lab
 
+Run `node web/cases.cjs` from the repository root with Python 3.10+ and Node 20+. Both the Python and browser engines check the same 1,100 generated CSV exports against explicit expected outcomes.
+
+| Expected | Scenarios | Exports |
+| --- | --- | ---: |
+| PASS | Reordered rows | 100 |
+| FAIL | Missing or extra rows, swapped amounts, compensating edits, tiny numeric changes, changed labels or keys | 700 |
+| INVALID | Duplicate or blank IDs, malformed amounts | 300 |
+
+[Generator](web/cases.py) · [Browser checks](web/cases.cjs) · [CI setup](docs/swap-ci.md)
+
+These are 100 synthetic variants per scenario, including the valid control. They measure these specific cases only.
+
+
 The [synthetic lab](lab/results.json) ran 14 declared controls/mutations against 5,000 invented rows, including equal-total corruption and grouped drift. All 14 produced their expected status. Reproduce with `python -m lab.run`. [Grand-total baseline](lab/benchmark.json). This is a designed test set, not a real-world detection-rate claim.
 
 ## Try it on your own data
@@ -349,12 +385,16 @@ Run a first check on two local files you control. If Rowfox helped you make
 a decision, or something blocked your first run, [share a sanitized trial result](https://github.com/danielfullsite/rowfox/issues/new?template=try-rowfox.yml).
 No data upload, star, account with Rowfox, or endorsement required.
 
+If Rowfox caught a mistake in your export, **star this repo** so you can find it next time. [Report a missed case](https://github.com/danielfullsite/rowfox/issues/new) with synthetic data.
+
 ## Reproduce / contribute
 
 ```sh
 python -m unittest discover -s tests -v
 node web/test.cjs
 node web/ui-test.cjs
+node web/cases.cjs
+python examples/swap/verify.py
 python -m rowfox demo
 ```
 

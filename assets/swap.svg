@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="492" viewBox="0 0 1080 492" font-family="Arial, sans-serif">
+<title>Rowfox · Three orders, two swapped amounts</title>
+<desc>Each file totals 200. Order A stays at 100. B changes from 90 to 10. C changes from 10 to 90.</desc>
+<defs>
+<radialGradient id="glow"><stop stop-color="#512714"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#fff" opacity=".11"/></pattern>
+<linearGradient id="hot"><stop stop-color="#ff4800"/><stop offset=".5" stop-color="#ffba6d"/><stop offset="1" stop-color="#ff4800"/></linearGradient>
+</defs>
+<rect width="1080" height="492" rx="22" fill="#0b0c0e"/>
+<ellipse cx="540" cy="322" rx="480" ry="170" fill="url(#glow)"/>
+<rect x="225" y="120" width="630" height="338" fill="url(#grid)"/>
+<g transform="translate(348 8) scale(.22)"><g transform="translate(26 113) scale(0.7876712328767124)"><path fill="#ff4b0b" d="M0 332L26 288H265L278 258H66L92 214H298L311 184H135L161 140H293L338 0L408 86L447 10L477 149L514 193L584 226Q566 270 526 270H478Q392 270 351 363Q328 332 272 332Z"/><path fill="#121315" d="M455 172l25 25-25 25-25-25Z"/></g></g>
+<text x="474" y="88" font-size="76" font-weight="bold" fill="#faf8f4" letter-spacing="-4">Rowfox</text>
+<g font-family="monospace" font-size="23" fill="#aaaeb7" letter-spacing="3">
+<text x="58" y="163">SOURCE</text><text x="1018" y="163" text-anchor="end">EXPORT</text></g>
+<path d="M230 217H850" stroke="#717982" stroke-width="2"/>
+<path d="M230 386 C530 376 550 286 850 296" stroke="url(#hot)" opacity="0.35" stroke-width="1.5" fill="none"/>
+<path d="M230 388 C530 380 550 290 850 298" stroke="url(#hot)" opacity="0.48" stroke-width="1.5" fill="none"/>
+<path d="M230 390 C530 384 550 294 850 300" stroke="url(#hot)" opacity="0.61" stroke-width="1.5" fill="none"/>
+<path d="M230 392 C530 388 550 298 850 302" stroke="url(#hot)" opacity="0.74" stroke-width="1.5" fill="none"/>
+<path d="M230 394 C530 392 550 302 850 304" stroke="url(#hot)" opacity="0.87" stroke-width="1.5" fill="none"/>
+<path d="M230 396 C530 396 550 306 850 306" stroke="url(#hot)" opacity="1.00" stroke-width="1.5" fill="none"/>
+<path d="M230 398 C530 400 550 310 850 308" stroke="url(#hot)" opacity="0.87" stroke-width="1.5" fill="none"/>
+<path d="M230 400 C530 404 550 314 850 310" stroke="url(#hot)" opacity="0.74" stroke-width="1.5" fill="none"/>
+<path d="M230 402 C530 408 550 318 850 312" stroke="url(#hot)" opacity="0.61" stroke-width="1.5" fill="none"/>
+<path d="M230 404 C530 412 550 322 850 314" stroke="url(#hot)" opacity="0.48" stroke-width="1.5" fill="none"/>
+<path d="M230 406 C530 416 550 326 850 316" stroke="url(#hot)" opacity="0.35" stroke-width="1.5" fill="none"/>
+<path d="M455 330 L625 372" stroke="#170f0a" stroke-width="48" fill="none"/><path d="M230 296 C530 286 550 376 850 386" stroke="url(#hot)" opacity="0.35" stroke-width="1.5" fill="none"/>
+<path d="M230 298 C530 290 550 380 850 388" stroke="url(#hot)" opacity="0.48" stroke-width="1.5" fill="none"/>
+<path d="M230 300 C530 294 550 384 850 390" stroke="url(#hot)" opacity="0.61" stroke-width="1.5" fill="none"/>
+<path d="M230 302 C530 298 550 388 850 392" stroke="url(#hot)" opacity="0.74" stroke-width="1.5" fill="none"/>
+<path d="M230 304 C530 302 550 392 850 394" stroke="url(#hot)" opacity="0.87" stroke-width="1.5" fill="none"/>
+<path d="M230 306 C530 306 550 396 850 396" stroke="url(#hot)" opacity="1.00" stroke-width="1.5" fill="none"/>
+<path d="M230 308 C530 310 550 400 850 398" stroke="url(#hot)" opacity="0.87" stroke-width="1.5" fill="none"/>
+<path d="M230 310 C530 314 550 404 850 400" stroke="url(#hot)" opacity="0.74" stroke-width="1.5" fill="none"/>
+<path d="M230 312 C530 318 550 408 850 402" stroke="url(#hot)" opacity="0.61" stroke-width="1.5" fill="none"/>
+<path d="M230 314 C530 322 550 412 850 404" stroke="url(#hot)" opacity="0.48" stroke-width="1.5" fill="none"/>
+<path d="M230 316 C530 326 550 416 850 406" stroke="url(#hot)" opacity="0.35" stroke-width="1.5" fill="none"/>
+<circle cx="230" cy="217" r="8" fill="#a5adb4"/><text x="77" y="230" font-size="38" font-family="monospace" text-anchor="middle" fill="#a5adb4">A</text><text x="158" y="231" fill="#fffaf4" font-weight="bold" font-size="40" text-anchor="middle">100</text>
+<circle cx="850" cy="217" r="8" fill="#a5adb4"/><text x="1003" y="230" font-size="38" font-family="monospace" text-anchor="middle" fill="#a5adb4">A</text><text x="922" y="231" fill="#fffaf4" font-weight="bold" font-size="40" text-anchor="middle">100</text>
+<circle cx="230" cy="306" r="8" fill="#ff6729"/><text x="77" y="319" font-size="38" font-family="monospace" text-anchor="middle" fill="#ff6729">B</text><text x="158" y="320" fill="#fffaf4" font-weight="bold" font-size="40" text-anchor="middle">90</text>
+<circle cx="850" cy="306" r="8" fill="#ff6729"/><text x="1003" y="319" font-size="38" font-family="monospace" text-anchor="middle" fill="#ff6729">B</text><text x="922" y="320" fill="#fffaf4" font-weight="bold" font-size="40" text-anchor="middle">10</text>
+<circle cx="230" cy="396" r="8" fill="#ff6729"/><text x="77" y="409" font-size="38" font-family="monospace" text-anchor="middle" fill="#ff6729">C</text><text x="158" y="410" fill="#fffaf4" font-weight="bold" font-size="40" text-anchor="middle">10</text>
+<circle cx="850" cy="396" r="8" fill="#ff6729"/><text x="1003" y="409" font-size="38" font-family="monospace" text-anchor="middle" fill="#ff6729">C</text><text x="922" y="410" fill="#fffaf4" font-weight="bold" font-size="40" text-anchor="middle">90</text>
+</svg>

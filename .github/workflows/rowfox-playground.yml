@@ -1,0 +1,25 @@
+name: Rowfox playground
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'rowfox/**', 'docs/playground.html', 'examples/swap/**', '.github/workflows/rowfox-playground.yml']
+  pull_request:
+    paths: ['web/**', 'rowfox/**', 'docs/playground.html', 'examples/swap/**', '.github/workflows/rowfox-playground.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the standalone page, CSV engines and examples
+        run: |
+          python web/build.py
+          git diff --exit-code -- docs/playground.html
+          node web/test.cjs
+          node web/ui-test.cjs
+          node web/cases.cjs
+          python examples/swap/verify.py
