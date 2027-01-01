@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.6
+- Accelerate single-key text comparisons across unordered UTF-8 CSV exports, including doubled quotes in single-line value cells. Preserve the portable reader for unsupported layouts.
+- Add 150 seeded parity cases and reproducible comparisons across twelve historical CSV files.
+
 ## 0.7.5
 - Native gate accepts 1–8 exact ASCII key components without concatenation or floating-point coercion, including arbitrarily reordered ordinary and simple-quoted rows with UTF-8 value fields.
 - Bounded hash probing and exact tuple sorting fallback; malformed, duplicate or blank keys and incomplete checks cannot pass. Complex quotes, embedded newlines and Unicode keys/headers still delegate to the portable parser.

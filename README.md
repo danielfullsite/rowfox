@@ -55,17 +55,17 @@ python examples/swap/verify.py
 Run five local checks with [uv](https://docs.astral.sh/uv/). The built-in demo starts with a different error, a missing order masked by an increase in another.
 
 ```sh
-uvx rowfox==0.7.5 demo
+uvx rowfox==0.7.6 demo
 ```
 
 Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
 
-[PyPI](https://pypi.org/project/rowfox/0.7.5/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
+[PyPI](https://pypi.org/project/rowfox/0.7.6/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 <details>
 <summary>More ways to run Rowfox</summary>
 
-Install in a dedicated Python environment with `python -m pip install rowfox==0.7.5`. The portable pure-Python fallback remains available; choose a native platform wheel when available. Check your installation with `uvx rowfox==0.7.5 doctor`; `File gate: native + python` confirms the compiled engine. The benchmark uses the native extension.
+Install in a dedicated Python environment with `python -m pip install rowfox==0.7.6`. The portable pure-Python fallback remains available; choose a native platform wheel when available. Check your installation with `uvx rowfox==0.7.6 doctor`; `File gate: native + python` confirms the compiled engine. The benchmark uses the native extension.
 
 For a reviewed Git commit, use `uvx --from git+https://github.com/danielfullsite/rowfox@<reviewed-commit-SHA> rowfox demo`.
 
@@ -224,8 +224,8 @@ npx --yes skills@1.12.2 add danielfullsite/rowfox --skill rowfox --agent codex c
 
 This copies the skill, not the CLI. Review its contents and install Rowfox separately, or use the bundled installer below. Actual model invocation in both clients is not yet certified.
 
-1. Install `python -m pip install rowfox==0.7.5` in a dedicated environment, or `python -m pip install .` from a reviewed checkout.
-2. For Excel value-only support: `python -m pip install "rowfox[xlsx]==0.7.5"`.
+1. Install `python -m pip install rowfox==0.7.6` in a dedicated environment, or `python -m pip install .` from a reviewed checkout.
+2. For Excel value-only support: `python -m pip install "rowfox[xlsx]==0.7.6"`.
 3. Install the bundled skill into a specific existing project (no global changes, never overwrites):
    ```sh
    rowfox install-skill --client codex --project .
@@ -242,7 +242,7 @@ This skill is plain Markdown plus a CLI. It works in agents capable of executing
 An official-SDK stdio adapter exposes five read-only tools for local clients, with a required explicit project root and redacted results. [Official registry entry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [MCP configuration and tested protocol](docs/mcp.md).
 
 ```sh
-uvx --with 'rowfox[mcp]==0.7.5' rowfox==0.7.5 mcp --root /absolute/path/to/authorized/project
+uvx --with 'rowfox[mcp]==0.7.6' rowfox==0.7.6 mcp --root /absolute/path/to/authorized/project
 ```
 
 ## Designed for privacy
