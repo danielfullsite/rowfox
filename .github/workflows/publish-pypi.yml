@@ -244,6 +244,9 @@ jobs:
       # to avoid storing build artifacts or using a paid service.
       # https://docs.pypi.org/trusted-publishers/using-a-publisher/
       - name: Upload only the new tested native files with short-lived OIDC
+        # Twine parses the signed JSON as bytes. Avoid the Windows ANSI code page.
+        env:
+          PYTHONUTF8: "1"
         shell: bash
         run: |
           set -euo pipefail
@@ -264,7 +267,7 @@ jobs:
           attestations = [str(pathlib.Path(p + ".publish.attestation")) for p in fresh]
           for a in attestations:
               assert pathlib.Path(a).is_file(), f"Missing signed sidecar: {a}"
-              assert "envelope" in json.loads(pathlib.Path(a).read_text()), f"Invalid attestation: {a}"
+              assert "envelope" in json.loads(pathlib.Path(a).read_bytes()), f"Invalid attestation: {a}"
           endpoint = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
           request = urllib.request.Request(endpoint + ("&" if "?" in endpoint else "?") + "audience=pypi", headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
           oidc = json.load(urllib.request.urlopen(request, timeout=30))["value"]
