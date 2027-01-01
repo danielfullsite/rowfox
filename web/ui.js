@@ -29,7 +29,8 @@ function run(){
     if(f.expected!==undefined||f.actual!==undefined)parts.push(String(f.expected)+" → "+String(f.actual));
     li.append(make("code",f.code),make("span",parts.join(" · ")));$("findings").append(li);
   }
-  if(r.findings.length>shown.length)$("findings").append(make("li","Showing first "+shown.length+" findings. Full result is available in JSON."));
+  if(r.findings_truncated)$("findings").append(make("li","Showing first "+shown.length+" of "+r.findings_total+" findings; JSON contains the first "+r.findings.length+" and exact counts."));
+  else if(r.findings.length>shown.length)$("findings").append(make("li","Showing first "+shown.length+" findings. Full result is available in JSON."));
   $("download").disabled=false;
  }catch(e){$("status").className="status invalid";$("status").textContent="INVALID";$("message").textContent=e.message;}
 }

@@ -54,6 +54,15 @@ Rowfox compares the records themselves, recomputes explicit report claims from t
 
 ## Your data, your rules
 
+Not sure which column should be the key? Inspect your own file locally:
+```sh
+python -m rowfox inspect examples/source.csv
+```
+It suggests nonempty unique columns and plain decimal candidates without exposing
+cell values. Review them before choosing a key or numeric field; numeric-looking
+identifiers should stay literal. No policy is approved automatically.
+
+
 | Input or check | What it can do today |
 |---|---|
 | CSV / TSV / flat JSON | Compare rows by explicit unique ID across formats, check column sets and values |
@@ -172,6 +181,28 @@ The source and output are yours. We only read paths you explicitly pass, never s
 
 This is not a correctness proof for the AI, a secure execution environment, a financial audit, an OCR tool, or formula calculator. Wrong source data can produce a matching report. XLSX formulas are deliberately rejected (export reviewed values first). Locale-specific/grouped/currency numbers require explicit conversion to plain decimals. Artifacts outside the declared checks still need human review.
 
+## Competitive benchmark
+
+**32/32 designed acceptance decisions**, zero unsafe passes, with a strict
+policy. Competent custom pandas, DataComPy, daff and DuckDB adapters also
+score 32/32. We measured file-to-decision time on 45,000 rows, five warm
+runs, one machine.
+
+| Exact-policy implementation | Repeated values | High-cardinality values |
+|---|---:|---:|
+| Rowfox 0.5 | **316 ms** | **535 ms** |
+| pandas | 644 ms | 635 ms |
+| DataComPy | 1,086 ms | 1,114 ms |
+| daff | 1,599 ms | 1,919 ms |
+| DuckDB | 867 ms | 877 ms |
+
+Same declared exact policy and source/candidate; custom adapters, not
+unmodified competitor CLI claims. Rowfox returns findings and totals,
+baselines return a gate decision. These are one-machine descriptive outputs,
+not a universal speed or quality claim. Raw tool outcomes, all samples, source
+data, high-cardinality caveat and reproduction commands:
+[benchmark](lab/COMPETITIVE.md) · [competitor scope](docs/competition.md).
+
 ## The benchmark that matters
 
 ![18 gate decisions over 1,461 real NOAA-derived observations. Rowfox 18/18, csv-diff 1.2 13/18, pandas 2.2.3 with custom validator 18/18.](./assets/real-benchmark.png)
@@ -242,6 +273,8 @@ python -m rowfox demo
 Thanks to the open-source ecosystem. Agent Reach inspired the distribution pattern (one CLI, one skill, immediate demo); data reconciliation and deterministic testing are well-established ideas. Rowfox is an independent implementation, not a fork or a claim to invent them.
 
 [100k earned-star roadmap and launch research](docs/100k-launch.md).
+
+[Private pilot and independent human benchmark](lab/PILOT.md).
 
 MIT license.
 

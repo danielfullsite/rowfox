@@ -1,0 +1,64 @@
+{
+  "versions": {
+    "pandas": "3.1.2",
+    "pandera": "0.37.1",
+    "frictionless": "5.21.0"
+  },
+  "scope": "Schema and paired-source policies are different. Valid schema can contain incorrect values for a specific prior source; no ranking or alleged validator bug.",
+  "cases": [
+    {
+      "case": "identical",
+      "source_fidelity": "PASS",
+      "pandera_schema": "SCHEMA_VALID",
+      "frictionless_schema": "SCHEMA_VALID"
+    },
+    {
+      "case": "row_reorder",
+      "source_fidelity": "PASS",
+      "pandera_schema": "SCHEMA_VALID",
+      "frictionless_schema": "SCHEMA_VALID"
+    },
+    {
+      "case": "equal_total_transfer",
+      "source_fidelity": "FAIL",
+      "pandera_schema": "SCHEMA_VALID",
+      "frictionless_schema": "SCHEMA_VALID"
+    },
+    {
+      "case": "wrong_category",
+      "source_fidelity": "FAIL",
+      "pandera_schema": "SCHEMA_VALID",
+      "frictionless_schema": "SCHEMA_VALID"
+    },
+    {
+      "case": "drop_zero_precipitation",
+      "source_fidelity": "FAIL",
+      "pandera_schema": "SCHEMA_VALID",
+      "frictionless_schema": "SCHEMA_VALID"
+    },
+    {
+      "case": "duplicate_identical_key",
+      "source_fidelity": "INVALID",
+      "pandera_schema": "SCHEMA_INVALID",
+      "frictionless_schema": "SCHEMA_INVALID"
+    },
+    {
+      "case": "invalid_decimal",
+      "source_fidelity": "INVALID",
+      "pandera_schema": "SCHEMA_INVALID",
+      "frictionless_schema": "SCHEMA_INVALID"
+    },
+    {
+      "case": "extra_cell",
+      "source_fidelity": "INVALID",
+      "pandera_schema": "SCHEMA_INVALID",
+      "frictionless_schema": "SCHEMA_INVALID"
+    },
+    {
+      "case": "duplicate_header",
+      "source_fidelity": "INVALID",
+      "pandera_schema": "SCHEMA_INVALID",
+      "frictionless_schema": "SCHEMA_INVALID"
+    }
+  ]
+}

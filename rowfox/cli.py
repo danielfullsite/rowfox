@@ -17,6 +17,8 @@ def text_report(r):
     if r["schema"].endswith("compare.v1"):
         lines.append(f"Rows: source {r['source_rows']} | candidate {r['candidate_rows']} | matched {r['matched_rows']}")
         lines.append(f"Missing: {r['missing_rows']} | added: {r['added_rows']} | changed: {r['changed_rows']}")
+        if r.get("findings_truncated"):
+            lines.append(f"Findings: {r['findings_total']} total; first {len(r['findings'])} shown.")
         for t in r["totals"]:
             lines.append(f"Total {printable(t['field'])}: {t['source']} -> {t['candidate']} ({'same' if t['equal'] else 'different'})")
         for f in r["findings"]:
@@ -166,6 +168,11 @@ def parser():
         if c is not replay: c.add_argument("--redact",action="store_true",help="Redact keys, values and column names in output; hashes and counts remain.")
     sub.add_parser("demo",help="Run five synthetic, offline demonstrations")
     sub.add_parser("doctor",help="Report available file adapters without changing anything")
+    inspect_cmd=sub.add_parser("inspect",help="Suggest candidate key/numeric columns without exposing data values")
+    inspect_cmd.add_argument("source")
+    inspect_cmd.add_argument("--source-sheet")
+    inspect_cmd.add_argument("--redact",action="store_true")
+    inspect_cmd.add_argument("--json",action="store_true")
     skill=sub.add_parser("install-skill",help="Install the bundled skill in an explicit project; no overwrite")
     skill.add_argument("--client",choices=["codex","claude"],required=True)
     skill.add_argument("--project",required=True)
@@ -176,6 +183,16 @@ def main(argv=None):
     args=parser().parse_args(argv)
     try:
         if args.cmd=="demo": return demo()
+        if args.cmd=="inspect":
+            from .inspect_table import inspect_table
+            r=inspect_table(read_table(Path(args.source),args.source_sheet),args.redact)
+            if args.json:print(json.dumps(r,indent=2,ensure_ascii=True))
+            else:
+                print(f"Rows: {r['rows']} | candidate columns (review before use):")
+                for c in r["columns"]:
+                    print(f"  {printable(c['name'])}: unique={c['unique_nonempty']} decimal={c['plain_decimal_candidate']} empty={c['missing_or_empty']}")
+                print(r["scope"])
+            return 0
         if args.cmd=="install-skill":
             from .skill_install import install_skill
             result=install_skill(Path(args.project),args.client)

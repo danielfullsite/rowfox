@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — private release candidate
+- Streaming decimal totals, bounded numeric cache and 5,000-diagnostic cap with exact total findings and changed-row counts.
+- 32/32 whole-result regression against 0.4, separate 12,000-finding stress control.
+- Actual comparative benchmark across pandas, DataComPy, daff, DuckDB and csv-diff, including repeated and high-cardinality 45k profiles.
+- Local read-only inspect command, schema scope examples and private pilot protocol.
+- Ordinary 0.4 receipts replay with the original 0.4 engine; version pin remains strict.
+
 ## Unreleased
 - ReportRift is now Rowfox. The old commands remain available. Receipt schemas are unchanged.
 

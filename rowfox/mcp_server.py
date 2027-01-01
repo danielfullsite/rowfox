@@ -27,7 +27,7 @@ def create_server(root: Path):
         if isinstance(value,dict):
             out={k:bounded(v) for k,v in value.items()}
             if isinstance(value.get("findings"),list) and len(value["findings"])>50:
-                out["findings_total"]=len(value["findings"])
+                out["findings_total"]=value.get("findings_total",len(value["findings"]))
                 out["findings"]=out["findings"][:50]
                 out["findings_truncated"]=True
             return out

@@ -1,0 +1,316 @@
+{
+  "machine": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.16"
+  },
+  "protocol": "Five measured warm iterations following one verified warm-up, one separate process per tool/size. Each pair has one injected changed numeric cell; repeated NOAA-derived rows have unique synthetic keys. No concurrency from this harness. Peak process RSS includes imports and fixtures. Descriptive one-machine measurements, no universal speed claim.",
+  "results": [
+    {
+      "label": "old",
+      "engine": "0.4.0",
+      "tool": "rowfox",
+      "rows": 5000,
+      "repeats": 5,
+      "median_ms": 60.546,
+      "samples_ms": [
+        55.139,
+        70.721,
+        70.033,
+        60.546,
+        60.504
+      ],
+      "peak_process_rss_kib": 32160,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "new",
+      "engine": "0.5.0",
+      "tool": "rowfox",
+      "rows": 5000,
+      "repeats": 5,
+      "median_ms": 26.789,
+      "samples_ms": [
+        26.789,
+        24.397,
+        25.729,
+        31.868,
+        37.538
+      ],
+      "peak_process_rss_kib": 25384,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "pandas_exact",
+      "rows": 5000,
+      "repeats": 5,
+      "median_ms": 63.333,
+      "samples_ms": [
+        63.333,
+        65.262,
+        64.158,
+        57.124,
+        61.699
+      ],
+      "peak_process_rss_kib": 106872,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "datacompy_strict",
+      "rows": 5000,
+      "repeats": 5,
+      "median_ms": 117.005,
+      "samples_ms": [
+        117.005,
+        119.994,
+        151.363,
+        107.608,
+        94.975
+      ],
+      "peak_process_rss_kib": 140776,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "daff_strict",
+      "rows": 5000,
+      "repeats": 5,
+      "median_ms": 151.72,
+      "samples_ms": [
+        136.69,
+        131.05,
+        165.577,
+        189.765,
+        151.72
+      ],
+      "peak_process_rss_kib": 36916,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "duckdb_strict",
+      "rows": 5000,
+      "repeats": 5,
+      "median_ms": 145.289,
+      "samples_ms": [
+        126.965,
+        130.142,
+        164.548,
+        165.189,
+        145.289
+      ],
+      "peak_process_rss_kib": 164532,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "duckdb_strict",
+      "rows": 20000,
+      "repeats": 5,
+      "median_ms": 440.839,
+      "samples_ms": [
+        446.667,
+        420.914,
+        443.727,
+        399.466,
+        440.839
+      ],
+      "peak_process_rss_kib": 190160,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "daff_strict",
+      "rows": 20000,
+      "repeats": 5,
+      "median_ms": 762.491,
+      "samples_ms": [
+        751.348,
+        762.491,
+        861.506,
+        615.557,
+        786.568
+      ],
+      "peak_process_rss_kib": 64020,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "datacompy_strict",
+      "rows": 20000,
+      "repeats": 5,
+      "median_ms": 491.819,
+      "samples_ms": [
+        487.691,
+        566.573,
+        491.819,
+        590.84,
+        491.108
+      ],
+      "peak_process_rss_kib": 161896,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "pandas_exact",
+      "rows": 20000,
+      "repeats": 5,
+      "median_ms": 310.248,
+      "samples_ms": [
+        310.248,
+        281.344,
+        334.825,
+        304.035,
+        357.534
+      ],
+      "peak_process_rss_kib": 118800,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "new",
+      "engine": "0.5.0",
+      "tool": "rowfox",
+      "rows": 20000,
+      "repeats": 5,
+      "median_ms": 134.255,
+      "samples_ms": [
+        112.123,
+        138.0,
+        140.747,
+        134.255,
+        129.81
+      ],
+      "peak_process_rss_kib": 47544,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "old",
+      "engine": "0.4.0",
+      "tool": "rowfox",
+      "rows": 20000,
+      "repeats": 5,
+      "median_ms": 305.307,
+      "samples_ms": [
+        319.886,
+        381.735,
+        281.245,
+        305.307,
+        277.508
+      ],
+      "peak_process_rss_kib": 74748,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "old",
+      "engine": "0.4.0",
+      "tool": "rowfox",
+      "rows": 45000,
+      "repeats": 5,
+      "median_ms": 764.167,
+      "samples_ms": [
+        780.022,
+        731.196,
+        798.051,
+        752.602,
+        764.167
+      ],
+      "peak_process_rss_kib": 149096,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "new",
+      "engine": "0.5.0",
+      "tool": "rowfox",
+      "rows": 45000,
+      "repeats": 5,
+      "median_ms": 315.783,
+      "samples_ms": [
+        304.912,
+        309.041,
+        315.783,
+        327.739,
+        334.376
+      ],
+      "peak_process_rss_kib": 83444,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "pandas_exact",
+      "rows": 45000,
+      "repeats": 5,
+      "median_ms": 643.863,
+      "samples_ms": [
+        672.711,
+        550.293,
+        643.863,
+        658.815,
+        632.561
+      ],
+      "peak_process_rss_kib": 137440,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "datacompy_strict",
+      "rows": 45000,
+      "repeats": 5,
+      "median_ms": 1085.896,
+      "samples_ms": [
+        1010.702,
+        1021.987,
+        1235.629,
+        1240.291,
+        1085.896
+      ],
+      "peak_process_rss_kib": 192772,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "daff_strict",
+      "rows": 45000,
+      "repeats": 5,
+      "median_ms": 1598.858,
+      "samples_ms": [
+        1586.074,
+        1606.642,
+        1587.008,
+        1755.233,
+        1598.858
+      ],
+      "peak_process_rss_kib": 118340,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "duckdb_strict",
+      "rows": 45000,
+      "repeats": 5,
+      "median_ms": 866.881,
+      "samples_ms": [
+        882.145,
+        866.881,
+        979.431,
+        764.299,
+        832.14
+      ],
+      "peak_process_rss_kib": 228576,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    }
+  ]
+}

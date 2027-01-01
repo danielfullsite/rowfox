@@ -1,0 +1,119 @@
+{
+  "profile": "unique",
+  "machine": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.16"
+  },
+  "protocol": "Five measured warm iterations following one verified warm-up, one separate process per tool/size. Each pair has one injected changed numeric cell; NOAA-derived rows have unique synthetic keys. Unique profile replaces numeric fields with high-cardinality deterministic decimals. No concurrency from this harness. Peak process RSS includes imports and fixtures. Descriptive one-machine measurements, no universal speed claim.",
+  "results": [
+    {
+      "label": "old",
+      "engine": "0.4.0",
+      "tool": "rowfox",
+      "rows": 45000,
+      "profile": "unique",
+      "repeats": 5,
+      "median_ms": 817.333,
+      "samples_ms": [
+        929.29,
+        778.482,
+        877.534,
+        781.22,
+        817.333
+      ],
+      "peak_process_rss_kib": 158480,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "new",
+      "engine": "0.5.0",
+      "tool": "rowfox",
+      "rows": 45000,
+      "profile": "unique",
+      "repeats": 5,
+      "median_ms": 534.892,
+      "samples_ms": [
+        554.638,
+        543.587,
+        507.828,
+        501.849,
+        534.892
+      ],
+      "peak_process_rss_kib": 100416,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "pandas_exact",
+      "rows": 45000,
+      "profile": "unique",
+      "repeats": 5,
+      "median_ms": 634.895,
+      "samples_ms": [
+        651.9,
+        599.285,
+        633.224,
+        679.666,
+        634.895
+      ],
+      "peak_process_rss_kib": 148464,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "datacompy_strict",
+      "rows": 45000,
+      "profile": "unique",
+      "repeats": 5,
+      "median_ms": 1113.822,
+      "samples_ms": [
+        916.619,
+        1113.822,
+        1224.855,
+        1276.808,
+        1103.47
+      ],
+      "peak_process_rss_kib": 200328,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "daff_strict",
+      "rows": 45000,
+      "profile": "unique",
+      "repeats": 5,
+      "median_ms": 1918.744,
+      "samples_ms": [
+        1913.029,
+        1804.407,
+        2049.21,
+        2043.644,
+        1918.744
+      ],
+      "peak_process_rss_kib": 136160,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    },
+    {
+      "label": "competitor",
+      "engine": "0.5.0",
+      "tool": "duckdb_strict",
+      "rows": 45000,
+      "profile": "unique",
+      "repeats": 5,
+      "median_ms": 877.395,
+      "samples_ms": [
+        845.547,
+        982.365,
+        877.395,
+        788.426,
+        892.83
+      ],
+      "peak_process_rss_kib": 242920,
+      "scope": "Linux process peak RSS includes imports, fixture construction and comparator; timings include parsing and comparison, not process startup. Rowfox returns detailed findings and totals, some baselines boolean only."
+    }
+  ]
+}

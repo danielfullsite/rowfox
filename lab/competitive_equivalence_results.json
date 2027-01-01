@@ -1,0 +1,10 @@
+{
+  "cases": 32,
+  "baseline_commit": "a2d17aef38db614682bcf2b7e0908c682285b04a",
+  "old_engine": "0.4.0",
+  "new_engine": "0.5.0",
+  "old_sha256": "566388934404652751b19d01a1c10f7bb2229aaa901aef7ad4ca39501d378d3e",
+  "new_sha256": "566388934404652751b19d01a1c10f7bb2229aaa901aef7ad4ca39501d378d3e",
+  "byte_identical": true,
+  "scope": "Entire result payload or INVALID reason on each of the 32 ordinary cases; separate dense controls exercise new bounded diagnostic fields."
+}

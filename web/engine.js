@@ -55,20 +55,23 @@
       let x=0n,y=0n;for(let r of left.values())x+=decimal(r.get(f));for(let r of right.values())y+=decimal(r.get(f));
       return {field:f,source:format(x),candidate:format(y),equal:x===y};
     });
-    let findings=[],changed=new Set(),missing=0,added=0,matched=0;
-    for(let c of a.cols)if(!b.cols.includes(c))findings.push({code:"MISSING_COLUMN",field:c});
-    for(let c of b.cols)if(!a.cols.includes(c))findings.push({code:"ADDED_COLUMN",field:c});
-    for(let k of Array.from(left.keys()).sort())if(!right.has(k)){missing++;findings.push({code:"MISSING_ROW",row:k});}
-    for(let k of Array.from(right.keys()).sort())if(!left.has(k)){added++;findings.push({code:"ADDED_ROW",row:k});}
+    let findings=[],findingCount=0,changed=new Set(),missing=0,added=0,matched=0;
+    const emit=f=>{findingCount++;if(findings.length<5000)findings.push(f);};
+    for(let c of a.cols)if(!b.cols.includes(c))emit({code:"MISSING_COLUMN",field:c});
+    for(let c of b.cols)if(!a.cols.includes(c))emit({code:"ADDED_COLUMN",field:c});
+    for(let k of Array.from(left.keys()).sort())if(!right.has(k)){missing++;emit({code:"MISSING_ROW",row:k});}
+    for(let k of Array.from(right.keys()).sort())if(!left.has(k)){added++;emit({code:"ADDED_ROW",row:k});}
     for(let k of Array.from(left.keys()).sort()){
       if(!right.has(k))continue;
       matched++;
       for(let c of columns){
         let x=left.get(k).get(c),y=right.get(k).get(c);
-        if(numeric.includes(c)?decimal(x)!==decimal(y):x!==y){changed.add(k);findings.push({code:"CHANGED_CELL",row:k,field:c,expected:x,actual:y});}
+        if(numeric.includes(c)?decimal(x)!==decimal(y):x!==y){changed.add(k);emit({code:"CHANGED_CELL",row:k,field:c,expected:x,actual:y});}
       }
     }
-    return {schema:"reportrift.browser.csv.v1",status:findings.length?"FAIL":"PASS",source_rows:left.size,candidate_rows:right.size,matched_rows:matched,missing_rows:missing,added_rows:added,changed_rows:changed.size,totals,findings,scope:"Exact CSV row comparison; numeric columns exact decimals. No source authentication, semantic review or contract receipt."};
+    const result={schema:"reportrift.browser.csv.v1",status:findingCount?"FAIL":"PASS",source_rows:left.size,candidate_rows:right.size,matched_rows:matched,missing_rows:missing,added_rows:added,changed_rows:changed.size,totals,findings,scope:"Exact CSV row comparison; numeric columns exact decimals. No source authentication, semantic review or contract receipt."};
+    if(findingCount>findings.length){result.findings_total=findingCount;result.findings_truncated=true;}
+    return result;
   }
   const api={parseCSV,compareCSV,format,decimal};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;

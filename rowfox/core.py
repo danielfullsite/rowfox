@@ -209,21 +209,30 @@ def index_rows(table: Table, key: str):
     return result
 
 def compare(source: Table, candidate: Table, key: str, numeric: list[str], tolerance: str="0", redact=False):
+    """Exact keyed comparison with bounded diagnostics and streaming decimal totals."""
+    from functools import lru_cache
     if not key or key in numeric: raise InvalidInput("Key must be nonnumeric and compared exactly.")
     if len(set(numeric)) != len(numeric): raise InvalidInput("Duplicate numeric column option.")
     tol = decimal(tolerance)
     if tol < 0: raise InvalidInput("Tolerance must be nonnegative.")
     a,b = index_rows(source,key),index_rows(candidate,key)
-    if any(k not in source.columns or k not in candidate.columns for k in numeric):
+    source_cols=set(source.columns);candidate_cols=set(candidate.columns);numeric_cols=set(numeric)
+    if not numeric_cols<=source_cols or not numeric_cols<=candidate_cols:
         raise InvalidInput("Numeric column must exist in both datasets.")
-    common = [x for x in source.columns if x in candidate.columns and x!=key]
+    common = [x for x in source.columns if x in candidate_cols and x!=key]
     if not common: raise InvalidInput("No shared value columns; only matching keys would be misleading.")
-    # Validate all declared numeric cells, including missing/added rows.
-    numeric_a={k:{f:decimal(r[f]) for f in numeric} for k,r in a.items()}
-    numeric_b={k:{f:decimal(r[f]) for f in numeric} for k,r in b.items()}
-    findings=[]
-    labels = {k:f"row-{i+1}" for i,k in enumerate(sorted(set(a)|set(b)))}
+    # Bounded per-call cache accelerates repeated decimal strings without retaining
+    # entire secondary copies of both tables. A unique-value table still has
+    # bounded auxiliary decimal memory. All numeric cells are validated.
+    parse=lru_cache(maxsize=8192)(decimal)
+    akeys,bkeys=set(a),set(b)
+    missing=sorted(akeys-bkeys);added=sorted(bkeys-akeys);matched=sorted(akeys&bkeys)
+    labels = {k:f"row-{i+1}" for i,k in enumerate(sorted(akeys|bkeys))} if redact else None
+    findings=[];finding_count=0;limit=5000
     def emit(code, row=None, field=None, expected=None, actual=None):
+        nonlocal finding_count
+        finding_count+=1
+        if len(findings)>=limit:return
         entry={"code":code}
         if row is not None: entry["row"]=labels[row] if redact else row
         if field is not None: entry["field"]="redacted-column" if redact else field
@@ -231,31 +240,42 @@ def compare(source: Table, candidate: Table, key: str, numeric: list[str], toler
             entry.update(expected="<redacted>" if redact else expected,actual="<redacted>" if redact else actual)
         findings.append(entry)
     for f in source.columns:
-        if f not in candidate.columns: emit("MISSING_COLUMN",field=f)
+        if f not in candidate_cols: emit("MISSING_COLUMN",field=f)
     for f in candidate.columns:
-        if f not in source.columns: emit("ADDED_COLUMN",field=f)
-    for k in sorted(set(a)-set(b)): emit("MISSING_ROW",row=k)
-    for k in sorted(set(b)-set(a)): emit("ADDED_ROW",row=k)
-    changed=set()
+        if f not in source_cols: emit("ADDED_COLUMN",field=f)
+    for k in missing: emit("MISSING_ROW",row=k)
+    for k in added: emit("ADDED_ROW",row=k)
+    changed_count=0
+    sum_a={f:Decimal(0) for f in numeric};sum_b={f:Decimal(0) for f in numeric}
     with localcontext() as ctx:
         ctx.prec=110
-        for k in sorted(set(a)&set(b)):
+        for k in missing:
+            for f in numeric:sum_a[f]+=parse(a[k][f])
+        for k in added:
+            for f in numeric:sum_b[f]+=parse(b[k][f])
+        for k in matched:
+            left,right=a[k],b[k];changed=False
             for f in common:
-                if f in numeric:
-                    bad=abs(numeric_a[k][f]-numeric_b[k][f])>tol
-                else: bad=a[k][f]!=b[k][f]
+                va,vb=left[f],right[f]
+                if f in numeric_cols:
+                    da=parse(va);db=da if va==vb else parse(vb)
+                    sum_a[f]+=da;sum_b[f]+=db
+                    bad=(da!=db) if tol==0 else abs(da-db)>tol
+                else:bad=va!=vb
                 if bad:
-                    changed.add(k);emit("CHANGED_CELL",k,f,a[k][f],b[k][f])
-        totals=[]
-        for f in numeric:
-            va=sum((r[f] for r in numeric_a.values()),Decimal(0))
-            vb=sum((r[f] for r in numeric_b.values()),Decimal(0))
-            totals.append({"field": "redacted-column" if redact else f, "source": "<redacted>" if redact else str(va),"candidate":"<redacted>" if redact else str(vb),"equal":va==vb})
-    return {"schema":"reportrift.compare.v1","status":"FAIL" if findings else "PASS","source_sha256":source.sha256,"candidate_sha256":candidate.sha256,
-            "source_rows":len(a),"candidate_rows":len(b),"matched_rows":len(set(a)&set(b)),
-            "missing_rows":len(set(a)-set(b)),"added_rows":len(set(b)-set(a)),"changed_rows":len(changed),
+                    changed=True;emit("CHANGED_CELL",k,f,va,vb)
+            if changed:changed_count+=1
+        totals=[{"field":"redacted-column" if redact else f,
+            "source":"<redacted>" if redact else str(sum_a[f]),"candidate":"<redacted>" if redact else str(sum_b[f]),
+            "equal":sum_a[f]==sum_b[f]} for f in numeric]
+    result={"schema":"reportrift.compare.v1","status":"FAIL" if finding_count else "PASS","source_sha256":source.sha256,"candidate_sha256":candidate.sha256,
+            "source_rows":len(a),"candidate_rows":len(b),"matched_rows":len(matched),
+            "missing_rows":len(missing),"added_rows":len(added),"changed_rows":changed_count,
             "findings":findings,"totals":totals,"tolerance":str(tol),
             "scope":"Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."}
+    if finding_count>len(findings):
+        result.update(findings_total=finding_count,findings_truncated=True)
+    return result
 
 def verify_claims(source: Table, report: bytes, spec: bytes, redact=False):
     config=load_json(spec)

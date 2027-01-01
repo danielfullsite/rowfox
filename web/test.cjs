@@ -28,5 +28,9 @@ try{
  }
  const invalid=["id,id\nA,B\n","id,amount\nA\n","id,amount\nA,\"10\n","id,amount\nA,10\nA,20\n"];
  for(const bad of invalid)assert.throws(()=>compareCSV(A,bad,"id",["amount"]));
- console.log("8 Python/JS parity cases + 4 invalid controls PASS");
+ let denseA="id,amount,region\n",denseB="id,amount,region\n";
+ for(let i=0;i<3000;i++){const k=String(i).padStart(5,"0");denseA+=k+",1,old\n";denseB+=k+",2,new\n";}
+ let dense=compareCSV(denseA,denseB,"id",["amount"]);
+ assert.equal(dense.status,"FAIL");assert.equal(dense.changed_rows,3000);assert.equal(dense.findings_total,6000);assert.equal(dense.findings.length,5000);assert.equal(dense.findings_truncated,true);
+ console.log("8 Python/JS parity cases + 4 invalid controls + bounded dense mismatch PASS");
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}

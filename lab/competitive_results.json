@@ -1,0 +1,612 @@
+{
+  "engine": "0.5.0",
+  "dependencies": {
+    "pandas": "3.1.2",
+    "datacompy": "1.3.0",
+    "daff": "1.4.2",
+    "duckdb": "2.0.1",
+    "csv-diff": "1.2"
+  },
+  "scope": "18 authored cases on 1461 real NOAA observations, 14 authored high-precision/literal cases. Raw comparison modes are not policy validators. Strong adapters use independent strict parsing and exact numeric canonicalization; no generalized accuracy claims.",
+  "summary": {
+    "rowfox": {
+      "correct_decisions": 32,
+      "exact_status": 32,
+      "unsafe_passes": 0,
+      "false_alarms": 0,
+      "operational_errors": 0
+    },
+    "pandas_exact": {
+      "correct_decisions": 32,
+      "exact_status": 32,
+      "unsafe_passes": 0,
+      "false_alarms": 0,
+      "operational_errors": 0
+    },
+    "datacompy_raw": {
+      "correct_decisions": 28,
+      "exact_status": 18,
+      "unsafe_passes": 4,
+      "false_alarms": 0,
+      "operational_errors": 1
+    },
+    "datacompy_strict": {
+      "correct_decisions": 32,
+      "exact_status": 32,
+      "unsafe_passes": 0,
+      "false_alarms": 0,
+      "operational_errors": 0
+    },
+    "daff_raw": {
+      "correct_decisions": 28,
+      "exact_status": 19,
+      "unsafe_passes": 1,
+      "false_alarms": 3,
+      "operational_errors": 0
+    },
+    "daff_strict": {
+      "correct_decisions": 32,
+      "exact_status": 32,
+      "unsafe_passes": 0,
+      "false_alarms": 0,
+      "operational_errors": 0
+    },
+    "duckdb_strict": {
+      "correct_decisions": 32,
+      "exact_status": 32,
+      "unsafe_passes": 0,
+      "false_alarms": 0,
+      "operational_errors": 0
+    },
+    "csvdiff_raw": {
+      "correct_decisions": 24,
+      "exact_status": 19,
+      "unsafe_passes": 5,
+      "false_alarms": 3,
+      "operational_errors": 0
+    }
+  },
+  "cases": [
+    {
+      "case": "NOAA-identical",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "PASS",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-row_reorder",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "PASS",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-column_reorder",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "PASS",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-decimal_spelling",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "FAIL",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-equal_total_transfer",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-drop_zero_precipitation",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-add_fake_day",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-wrong_category",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-max_temp_error",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-wind_error",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-missing_column",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "NOAA-extra_column",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "NOAA-duplicate_identical_key",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "NOAA-duplicate_conflicting_key",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "NOAA-empty_key",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "NOAA-invalid_decimal",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "NOAA-extra_cell",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "ERROR",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "PASS",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_raw": "ValueError",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "NOAA-duplicate_header",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "PRECISION-identity",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "PASS",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-reverse",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "PASS",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-equivalent_decimal",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "FAIL",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-add_zero",
+      "expected": "PASS",
+      "outcomes": {
+        "rowfox": "PASS",
+        "pandas_exact": "PASS",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "PASS",
+        "daff_raw": "FAIL",
+        "daff_strict": "PASS",
+        "duckdb_strict": "PASS",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-high_precision_integer",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-fractional_precision",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-literal_na_to_blank",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-code_leading_zero",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-key_leading_zero",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "PASS",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-missing_row",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-unapproved_addition",
+      "expected": "FAIL",
+      "outcomes": {
+        "rowfox": "FAIL",
+        "pandas_exact": "FAIL",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "FAIL",
+        "daff_raw": "FAIL",
+        "daff_strict": "FAIL",
+        "duckdb_strict": "FAIL",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-duplicate_key",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "PASS"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "PRECISION-invalid_exponent",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    },
+    {
+      "case": "PRECISION-blank_key",
+      "expected": "INVALID",
+      "outcomes": {
+        "rowfox": "INVALID",
+        "pandas_exact": "INVALID",
+        "datacompy_raw": "FAIL",
+        "datacompy_strict": "INVALID",
+        "daff_raw": "FAIL",
+        "daff_strict": "INVALID",
+        "duckdb_strict": "INVALID",
+        "csvdiff_raw": "FAIL"
+      },
+      "errors": {
+        "rowfox": "InvalidInput",
+        "pandas_exact": "PolicyInvalid",
+        "datacompy_strict": "PolicyInvalid",
+        "daff_strict": "PolicyInvalid",
+        "duckdb_strict": "PolicyInvalid"
+      }
+    }
+  ]
+}
