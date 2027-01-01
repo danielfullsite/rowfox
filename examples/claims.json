@@ -1,0 +1,4 @@
+[
+  {"label":"Revenue","op":"sum","column":"amount"},
+  {"label":"Orders","op":"count"}
+]

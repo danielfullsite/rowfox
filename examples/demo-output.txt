@@ -1,0 +1,21 @@
+DEMO 1/3 • Same total, different truth
+ReportRift FAIL
+Rows: source 3 | candidate 2 | matched 2
+Missing: 1 | added: 0 | changed: 1
+Total "amount": 200.00 -> 200.00 (same)
+  MISSING_ROW row="C"
+  CHANGED_CELL row="B" field="amount" expected="90.00" actual="100.00"
+Scope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.
+
+DEMO 2/3 • Reconcile the corrected file
+ReportRift PASS
+Rows: source 3 | candidate 3 | matched 3
+Missing: 0 | added: 0 | changed: 0
+Total "amount": 200.00 -> 200 (same)
+Scope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.
+
+DEMO 3/3 • Check the report's stated numbers
+ReportRift FAIL
+  PASS "Revenue": source "200.00" / report "200"
+  MISMATCH "Orders": source "3" / report "2"
+Scope: Exact label: decimal lines only. Recomputes declared sums/counts; no claim extraction, prose verification, OCR, or semantic validation.

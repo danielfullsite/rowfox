@@ -1,0 +1,73 @@
+{
+  "schema": "reportrift.contract.v1",
+  "status": "FAIL",
+  "contract_sha256": "77d11ae4477c4f67ed2a332bd8bf03591fb503215d8f5c9cf18d1c7c6927b608",
+  "contract_pin_verified": false,
+  "checks": [
+    {
+      "id": "row-preservation",
+      "result": {
+        "schema": "reportrift.compare.v1",
+        "status": "FAIL",
+        "source_sha256": "908b1817c56cbfb650bd9a1098e5ce6f711e9129b967430c76b48172db87ba72",
+        "candidate_sha256": "e39fa4549b7fa8c79614df315ae511872db1b616ad90f42c298ed2c5a0496398",
+        "source_rows": 3,
+        "candidate_rows": 2,
+        "matched_rows": 2,
+        "missing_rows": 1,
+        "added_rows": 0,
+        "changed_rows": 1,
+        "findings": [
+          {
+            "code": "MISSING_ROW",
+            "row": "C"
+          },
+          {
+            "code": "CHANGED_CELL",
+            "row": "B",
+            "field": "amount",
+            "expected": "90.00",
+            "actual": "100.00"
+          }
+        ],
+        "totals": [
+          {
+            "field": "amount",
+            "source": "200.00",
+            "candidate": "200.00",
+            "equal": true
+          }
+        ],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      }
+    },
+    {
+      "id": "reported-totals",
+      "result": {
+        "schema": "reportrift.claims.v1",
+        "status": "FAIL",
+        "source_sha256": "908b1817c56cbfb650bd9a1098e5ce6f711e9129b967430c76b48172db87ba72",
+        "report_sha256": "9b4afc8f189df2ee4d6da7dd969f454efca3b285d7437a537d651297d6088644",
+        "spec_sha256": "d5563961b0c6df235f1fa97cf092eb47d68aea35b9c632df0ec09e6d86316d82",
+        "source_rows": 3,
+        "claims": [
+          {
+            "label": "Revenue",
+            "status": "PASS",
+            "expected": "200.00",
+            "actual": "200"
+          },
+          {
+            "label": "Orders",
+            "status": "MISMATCH",
+            "expected": "3",
+            "actual": "2"
+          }
+        ],
+        "scope": "Exact label: decimal lines only. Recomputes declared sums/counts; no claim extraction, prose verification, OCR, or semantic validation."
+      }
+    }
+  ],
+  "scope": "Only reviewed manifest checks and pinned source bytes. A contract hash is meaningful only when independently trusted; this is not an attestation, semantic review or sandbox."
+}

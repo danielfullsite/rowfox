@@ -1,0 +1,5 @@
+[
+  {"id":"A","amount":"100","region":"North"},
+  {"id":"B","amount":"90","region":"South"},
+  {"id":"C","amount":"10","region":"West"}
+]
