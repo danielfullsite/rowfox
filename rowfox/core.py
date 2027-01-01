@@ -215,6 +215,22 @@ def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
             and source_sheet is None and candidate_sheet is None and _text_table):
         from . import _scan
         a, b = read_bytes(source), read_bytes(candidate)
+        if (hasattr(_scan, "json_changes") and not redact and type(key) is str
+                and key.strip() and not numeric and tolerance == "0"):
+            delta = _scan.json_changes(a, b, key.encode("utf8", "surrogatepass"))
+            if delta is not None:
+                header, na, nb, missing, added, cells, changed, count = delta
+                names(header)
+                findings = []
+                for code, rows in (("MISSING_ROW", missing), ("ADDED_ROW", added)):
+                    findings.extend({"code": code, "row": k} for k in rows[:5000-len(findings)])
+                findings.extend(
+                    {"code": "CHANGED_CELL", "row": k, "field": f, "expected": u, "actual": v}
+                    for k, f, u, v in cells[:5000-len(findings)]
+                )
+                return _report(hashlib.sha256(a).hexdigest(), hashlib.sha256(b).hexdigest(),
+                               na, nb, missing, added, changed, findings,
+                               count + len(missing) + len(added), [], "0", [key], False)
         pair = _scan.json_pair(a,b) if hasattr(_scan, "json_pair") else None
         if pair is not None:
             left, right = (Table(names(cols), rows, hashlib.sha256(raw).hexdigest(), "json")
@@ -421,8 +437,15 @@ def compare(source: Table, candidate: Table, key: str | list[str], numeric: list
         totals=[{"field":"redacted-column" if redact else f,
             "source":"<redacted>" if redact else str(sum_a[f]),"candidate":"<redacted>" if redact else str(sum_b[f]),
             "equal":sum_a[f]==sum_b[f]} for f in numeric]
-    result={"schema":"reportrift.compare.v1","status":"FAIL" if finding_count else "PASS","source_sha256":source.sha256,"candidate_sha256":candidate.sha256,
-            "source_rows":len(a),"candidate_rows":len(b),"matched_rows":len(a)-len(missing),
+    return _report(source.sha256, candidate.sha256, len(a), len(b), missing, added,
+                   changed_count, findings, finding_count, totals, tol, keys, redact)
+
+
+def _report(source_hash, candidate_hash, na, nb, missing, added, changed_count,
+            findings, finding_count, totals, tol, keys, redact):
+    limit = 5000
+    result={"schema":"reportrift.compare.v1","status":"FAIL" if finding_count else "PASS","source_sha256":source_hash,"candidate_sha256":candidate_hash,
+            "source_rows":na,"candidate_rows":nb,"matched_rows":na-len(missing),
             "missing_rows":len(missing),"added_rows":len(added),"changed_rows":changed_count,
             "findings":findings,"totals":totals,"tolerance":str(tol),
             "scope":"Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."}

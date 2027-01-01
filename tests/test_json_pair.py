@@ -96,3 +96,49 @@ class PairedJson(unittest.TestCase):
         left, right = _scan.json_pair(a, b)
         self.assertIs(left[1][1], right[1][1])
         self.assertIsNot(left[1][2], right[1][2])
+
+    def test_exact_shuffle_and_changes(self):
+        rng = random.Random(118)
+        for _ in range(200):
+            keys = [f"{i} 東京" for i in range(rng.randrange(2, 45))]
+            left = [{"value": "á", "id": k, "β": str(i)} for i, k in enumerate(keys)]
+            right = [dict(row) for row in left if rng.random() > 0.2]
+            right.append({"value": "", "id": "new", "β": "two"})
+            for row in right:
+                if rng.random() < 0.6:
+                    row["value"] = "changed"
+                    row["β"] = ""
+            rng.shuffle(left)
+            rng.shuffle(right)
+            self.check(
+                json.dumps(left, ensure_ascii=False).encode(),
+                json.dumps(right, ensure_ascii=False).encode(),
+                key="id",
+                numeric=[],
+            )
+
+    def test_limit_and_final_invalid_cell(self):
+        rows = [{"id": str(i), "x": "a", "y": "b"} for i in range(2600)]
+        a = json.dumps(rows).encode()
+        b = json.dumps([dict(r, x="b", y="c") for r in rows[1:]]).encode()
+        self.check(a, b, key="id", numeric=[])
+        self.check(a, b[:-4] + b'\xff"}]', key="id", numeric=[])
+
+    def test_bad_keys_and_partial_records(self):
+        a = b'[{"id":"1","v":"x"},{"id":"2","v":"y"}]'
+        for key in ("", " ", "\u2003", "1", "3", "3\n"):
+            self.check(
+                a,
+                a.replace(b'"2"', json.dumps(key, ensure_ascii=False).encode()),
+                key="id",
+                numeric=[],
+            )
+        for i in range(len(a)):
+            self.check(a, a[:i], key="id", numeric=[])
+
+    @unittest.skipUnless(core._text_table, "native only")
+    def test_exact_path_does_not_materialize_tables(self):
+        a = b'[{"id":"1","v":"x"},{"id":"2","v":"y"}]'
+        b = b'[{"id":"2","v":"z"},{"id":"1","v":"x"}]'
+        with patch("rowfox._scan.json_pair", side_effect=AssertionError):
+            self.check(a, b, key="id", numeric=[])

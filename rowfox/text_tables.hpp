@@ -9,6 +9,7 @@ struct Owned {
 
 struct TextInput {
     View v;
+    bool non_ascii=false;
     bool take(View token) {
         if (v.substr(0,token.size())!=token) return false;
         v.remove_prefix(token.size());
@@ -20,10 +21,12 @@ struct TextInput {
             v.remove_prefix(1);
     }
     View text(bool xml) {
+        non_ascii=false;
         if (!xml) { space(); expect("\""); }
         size_t i=0;
         while (i<v.size() && v[i]!=(xml?'<':'"')) {
             unsigned char c=v[i++];
+            non_ascii |= c>=128;
             if (c<32 || (xml ? (c==']' && v.substr(i-1,3)=="]]>") : c=='\\'))
                 throw Unsupported{};
         }
@@ -186,4 +189,120 @@ static PyObject* json_pair(PyObject*, PyObject* args) {
     if (!right || right==Py_None) return right;
     Owned candidate(right);
     return PyTuple_Pack(2,left,right);
+}
+
+// Exact, single-key comparisons can keep string views into both immutable
+// inputs. Decode only the header, non-ASCII strings and reported differences.
+struct JsonViews {
+    struct Record { View key; size_t offset; };
+    Fields keys, prefixes, cells;
+    std::vector<Record> records;
+
+    void parse(View input, View id) {
+        TextInput in{input};
+        in.space(); in.expect("["); in.space();
+        size_t key_col=1000;
+        bool sorted=true;
+        for (;;) {
+            if (records.size()>=50000) throw Unsupported{};
+            in.expect("{"); in.space();
+            const size_t offset=cells.size();
+            for (size_t col=0;;++col) {
+                if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
+                if (records.empty()) {
+                    const char* start=in.v.data();
+                    View field=in.text(false);
+                    if (std::find(keys.begin(),keys.end(),field)!=keys.end()) throw Unsupported{};
+                    if (field==id) key_col=col;
+                    keys.push_back(field);
+                    in.expect(":");
+                    prefixes.emplace_back(start,in.v.data()-start);
+                } else {
+                    if (col>=prefixes.size()) throw Unsupported{};
+                    in.expect(prefixes[col]);
+                }
+                View cell=in.text(false);
+                // text() rejects raw controls and escapes. Python validates
+                // non-ASCII UTF-8, including strings outside the finding cap.
+                if (in.non_ascii) {
+                    Owned checked(text_value(cell,false));
+                    if (col==key_col) {
+                        Owned stripped(PyObject_CallMethod(checked.p,"strip",nullptr));
+                        if (!PyUnicode_GET_LENGTH(stripped.p)) throw Unsupported{};
+                    }
+                }
+                cells.push_back(cell);
+                if (in.take("}")) break;
+                in.expect(",");
+            }
+            if (cells.size()-offset!=keys.size() || keys.size()<2 || key_col>=keys.size())
+                throw Unsupported{};
+            if (records.empty()) {
+                size_t first_size=input.size()-in.v.size();
+                size_t estimate=std::min<size_t>(50000,1+input.size()/first_size);
+                records.reserve(estimate);
+                cells.reserve(std::min<size_t>(1000000,estimate*keys.size()));
+            }
+            View key=cells[offset+key_col];
+            if (key.empty() || (key.front()==' ' && blank(key))) throw Unsupported{};
+            if (!records.empty() && key<=records.back().key) sorted=false;
+            records.push_back({key,offset});
+            in.space();
+            if (in.take("]")) break;
+            in.expect(","); in.space();
+        }
+        in.space();
+        if (!in.v.empty()) throw Unsupported{};
+        if (!sorted) {
+            std::sort(records.begin(),records.end(),[](Record x,Record y){return x.key<y.key;});
+            for (size_t i=1;i<records.size();++i)
+                if (records[i-1].key==records[i].key) throw Unsupported{};
+        }
+    }
+};
+
+static PyObject* json_changes(PyObject*,PyObject* args) {
+    const char *a,*b,*id;
+    Py_ssize_t na,nb,nid;
+    if (!PyArg_ParseTuple(args,"y#y#y#",&a,&na,&b,&nb,&id,&nid)) return nullptr;
+    try {
+        JsonViews left,right;
+        left.parse(View(a,na),View(id,nid));
+        right.parse(View(b,nb),View(id,nid));
+        if (left.keys!=right.keys) throw Unsupported{};
+        Owned header(PyList_New(0)), missing(PyList_New(0)), added(PyList_New(0)), changes(PyList_New(0));
+        auto append=[](PyObject* list,View v) {
+            Owned value(text_value(v,false));
+            if (PyList_Append(list,value.p)<0) throw std::bad_alloc();
+        };
+        for (View k:left.keys) append(header.p,k);
+        size_t i=0,j=0,changed=0,total=0;
+        while (i<left.records.size() || j<right.records.size()) {
+            if (j==right.records.size() ||
+                (i<left.records.size() && left.records[i].key<right.records[j].key)) {
+                append(missing.p,left.records[i++].key);
+                continue;
+            }
+            if (i==left.records.size() || right.records[j].key<left.records[i].key) {
+                append(added.p,right.records[j++].key);
+                continue;
+            }
+            auto x=left.records[i++],y=right.records[j++];
+            bool different=false;
+            for (size_t c=0;c<left.keys.size();++c) {
+                View u=left.cells[x.offset+c],v=right.cells[y.offset+c];
+                if (u==v) continue;
+                different=true;
+                if (++total>5000) continue;
+                Owned key(text_value(x.key,false)), before(text_value(u,false)), after(text_value(v,false));
+                Owned item(PyTuple_Pack(4,key.p,PyList_GET_ITEM(header.p,c),before.p,after.p));
+                if (PyList_Append(changes.p,item.p)<0) throw std::bad_alloc();
+            }
+            changed+=different;
+        }
+        return Py_BuildValue("(OnnOOOnn)", header.p,Py_ssize_t(i),Py_ssize_t(j),missing.p,
+                             added.p,changes.p,Py_ssize_t(changed),Py_ssize_t(total));
+    } catch (Unsupported&) { Py_RETURN_NONE; }
+      catch (const std::bad_alloc&) { return PyErr_NoMemory(); }
+      catch (...) { return PyErr_Format(PyExc_RuntimeError,"JSON comparison failed"); }
 }
