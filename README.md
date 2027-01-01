@@ -43,7 +43,7 @@ python -m rowfox gate examples/source.csv examples/equivalent.csv --key id --num
 The **gate** returns exact counts by key. The **compare** command gives
 detailed findings and totals on smaller files. Only **check** verifies a
 reviewed contract. [Build the optional C++17 engine](docs/gate.md) for
-large, unquoted ASCII inputs. Quoted and Unicode CSVs use Python.
+large ASCII inputs and aligned simple quoted/UTF-8 files. Complex CSV syntax or Unicode keys use Python.
 
 ### Two million rows per file
 
@@ -54,6 +54,8 @@ large, unquoted ASCII inputs. Quoted and Unicode CSVs use Python.
 Median of three alternating warm runs, including file reads. We repeated 1,461 weather observations with generated IDs and changed decimal formatting. This measures one validation task. Different ordering, quoting, hardware or a different pandas implementation can change the result.
 
 [Reproduce the run](lab/LAUNCH.md) · [Raw samples and hashes](lab/launch-duel.json) · [Earlier scale tests](lab/SCALE.md) · [Excel → Markdown example](lab/MARKITDOWN.md)
+
+[Additional DuckDB and quoted/Unicode benchmark](lab/DUCKDB.md) · [Andon delivery-control comparison](lab/ANDON.md).
 
 ## From an AI promise to reproducible work
 

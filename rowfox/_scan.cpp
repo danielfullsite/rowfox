@@ -175,6 +175,106 @@ bool lockstep(View a, View b, char sep, View key, const Fields& numeric,
     }
     return rows && a.empty() && b.empty();
 }
+// Conservative aligned simple-quoted/UTF-8 path. Unsupported syntax is
+// delegated to Python's strict CSV reader; never guess at CSV dialects.
+bool simple_utf8_lockstep(View a, View b, char sep, View key, const Fields& numeric,
+                          size_t& rows, size_t& changed) {
+    auto validate=[](View v) {
+        // Strict scalar UTF-8 validation without allocating a decoded copy.
+        // Invalid sequences fall through to the Python decoder and fail closed.
+        size_t i=0;
+        auto continuation=[](unsigned char c){return c>=0x80&&c<=0xbf;};
+        while(i<v.size()) {
+            unsigned char c=v[i++];
+            if(c<=0x7f)continue;
+            size_t extra=0;unsigned char low=0x80,high=0xbf;
+            if(c>=0xc2&&c<=0xdf)extra=1;
+            else if(c>=0xe0&&c<=0xef) {
+                extra=2;
+                if(c==0xe0)low=0xa0;
+                if(c==0xed)high=0x9f;
+            } else if(c>=0xf0&&c<=0xf4) {
+                extra=3;
+                if(c==0xf0)low=0x90;
+                if(c==0xf4)high=0x8f;
+            } else throw Unsupported{};
+            if(v.size()-i<extra)throw Unsupported{};
+            unsigned char first=v[i++];
+            if(first<low||first>high)throw Unsupported{};
+            for(size_t j=1;j<extra;++j)
+                if(!continuation(static_cast<unsigned char>(v[i++])))throw Unsupported{};
+        }
+    };
+    validate(a);validate(b);
+    if (a.substr(0,3)=="\xef\xbb\xbf") a.remove_prefix(3);
+    if (b.substr(0,3)=="\xef\xbb\xbf") b.remove_prefix(3);
+    auto next=[](View& rest) {
+        auto n=rest.find('\n');View line=rest.substr(0,n);
+        rest.remove_prefix(n==View::npos?rest.size():n+1);
+        if (!line.empty() && line.back()=='\r')line.remove_suffix(1);
+        if (line.empty() || line.find('\r')!=View::npos)throw Unsupported{};
+        return line;
+    };
+    auto fields=[sep](View line, Fields& out) {
+        out.clear();
+        for (;;) {
+            View field;
+            size_t end;
+            if (!line.empty() && line.front()=='"') {
+                auto close=line.find('"',1);
+                if (close==View::npos || (close+1<line.size() && line[close+1]!=sep))throw Unsupported{};
+                field=line.substr(1,close-1);end=close+1;
+            } else {
+                end=line.find(sep);
+                field=line.substr(0,end);
+                if (field.find('"')!=View::npos)throw Unsupported{};
+            }
+            if (field.size()>131072 || out.size()>=1000)throw Unsupported{};
+            out.push_back(field);
+            if (end==View::npos || end==line.size())return;
+            line.remove_prefix(end+1);
+        }
+    };
+    auto ascii=[](View v){for(unsigned char c:v)if(c>=128)return false;return true;};
+    if(a.empty()||b.empty())return false;
+    View ah=next(a),bh=next(b);
+    if(ah!=bh)return false;
+    Fields names,x,y;
+    fields(ah,names);
+    if(names.size()<2)return false;
+    size_t id=names.size();
+    std::vector<unsigned char> number(names.size());
+    for(size_t j=0;j<names.size();++j) {
+        if(!ascii(names[j])||blank(names[j])||std::find(names.begin(),names.begin()+j,names[j])!=names.begin()+j)return false;
+        if(names[j]==key)id=j;
+    }
+    if(id==names.size())return false;
+    for(auto n:numeric) {
+        auto it=std::find(names.begin(),names.end(),n);
+        if(it==names.end()||n==key)return false;
+        number[it-names.begin()]=1;
+    }
+    View previous;
+    while(!a.empty()&&!b.empty()) {
+        auto left=next(a),right=next(b);
+        fields(left,x);
+        if(x.size()!=names.size()||!ascii(x[id])||blank(x[id])||previous>=x[id])return false;
+        previous=x[id];
+        // Preserve the portable cell limit in this new pathway.
+        if(++rows>10000000 || rows*names.size()>8000000)return false;
+        if(left==right) {
+            for(size_t j=0;j<x.size();++j)if(number[j])canonical(x[j]);
+        } else {
+            fields(right,y);
+            if(y.size()!=names.size()||x[id]!=y[id])return false;
+            bool difference=false;
+            for(size_t j=0;j<x.size();++j)
+                difference|=!(number[j]?equal_decimal(x[j],y[j]):x[j]==y[j]);
+            changed+=difference;
+        }
+    }
+    return rows && a.empty()&&b.empty();
+}
 PyObject* run(PyObject*, PyObject* args) {
     const char *left,*right,*id;
     Py_ssize_t la,lb,li;
@@ -191,8 +291,15 @@ PyObject* run(PyObject*, PyObject* args) {
             nums.emplace_back(p,n);
         }
         size_t count=0,diff=0;
-        if (sa==sb && lockstep(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff))
-            return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
+        try {
+            if (sa==sb && lockstep(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff))
+                return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
+        } catch (Unsupported&) {
+            count=diff=0;
+            if (sa==sb && simple_utf8_lockstep(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff))
+                return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
+            throw;
+        }
         Table a(View(left,la),char(sa),View(id,li),nums);
         Table b(View(right,lb),char(sb),View(id,li),nums);
         std::vector<std::pair<size_t,size_t>> common;

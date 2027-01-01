@@ -1,0 +1,4193 @@
+{
+  "python": "3.12.16",
+  "andon_git_commit": "d6615790343e07dc4c5b28163a3d298e9e0c1608",
+  "andon_source_version": "0.7.0 (pyproject; uninstalled source-tree public API)",
+  "rowfox_version": "0.7.1",
+  "pandas": "2.2.3",
+  "openpyxl": "3.1.5",
+  "data_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+  "dataset_rows": 1461,
+  "categories": [
+    "drizzle",
+    "fog",
+    "rain",
+    "snow",
+    "sun"
+  ],
+  "shared_table_spec_checks": [
+    {
+      "schema.columns": {
+        "source": "candidate",
+        "required": [
+          "date",
+          "precipitation",
+          "temp_max",
+          "temp_min",
+          "wind",
+          "weather"
+        ],
+        "forbid_extra": true
+      }
+    },
+    {
+      "schema.unique": {
+        "source": "source",
+        "column": "date"
+      }
+    },
+    {
+      "schema.unique": {
+        "source": "candidate",
+        "column": "date"
+      }
+    },
+    {
+      "schema.not_null": {
+        "source": "source",
+        "columns": [
+          "date",
+          "precipitation",
+          "temp_max",
+          "temp_min",
+          "wind",
+          "weather"
+        ]
+      }
+    },
+    {
+      "schema.not_null": {
+        "source": "candidate",
+        "columns": [
+          "date",
+          "precipitation",
+          "temp_max",
+          "temp_min",
+          "wind",
+          "weather"
+        ]
+      }
+    },
+    {
+      "schema.allowed_values": {
+        "source": "candidate",
+        "column": "weather",
+        "allowed": [
+          "drizzle",
+          "fog",
+          "rain",
+          "snow",
+          "sun"
+        ]
+      }
+    },
+    {
+      "reconcile.row_count": {
+        "left": {
+          "source": "source"
+        },
+        "right": {
+          "source": "candidate"
+        },
+        "tolerance": 0
+      }
+    },
+    {
+      "reconcile.keys": {
+        "left": {
+          "source": "source"
+        },
+        "right": {
+          "source": "candidate"
+        },
+        "column": "date",
+        "mode": "equal"
+      }
+    },
+    {
+      "name": "precipitation per-key numeric compare",
+      "reconcile.group_sum": {
+        "left": {
+          "source": "source"
+        },
+        "right": {
+          "source": "candidate"
+        },
+        "column": "precipitation",
+        "by": "date",
+        "tolerance": 0
+      }
+    },
+    {
+      "name": "temp_max per-key numeric compare",
+      "reconcile.group_sum": {
+        "left": {
+          "source": "source"
+        },
+        "right": {
+          "source": "candidate"
+        },
+        "column": "temp_max",
+        "by": "date",
+        "tolerance": 0
+      }
+    },
+    {
+      "name": "temp_min per-key numeric compare",
+      "reconcile.group_sum": {
+        "left": {
+          "source": "source"
+        },
+        "right": {
+          "source": "candidate"
+        },
+        "column": "temp_min",
+        "by": "date",
+        "tolerance": 0
+      }
+    },
+    {
+      "name": "wind per-key numeric compare",
+      "reconcile.group_sum": {
+        "left": {
+          "source": "source"
+        },
+        "right": {
+          "source": "candidate"
+        },
+        "column": "wind",
+        "by": "date",
+        "tolerance": 0
+      }
+    },
+    {
+      "name": "drizzle key set",
+      "reconcile.keys": {
+        "left": {
+          "source": "source",
+          "where": "weather == 'drizzle'"
+        },
+        "right": {
+          "source": "candidate",
+          "where": "weather == 'drizzle'"
+        },
+        "column": "date",
+        "mode": "equal"
+      }
+    },
+    {
+      "name": "fog key set",
+      "reconcile.keys": {
+        "left": {
+          "source": "source",
+          "where": "weather == 'fog'"
+        },
+        "right": {
+          "source": "candidate",
+          "where": "weather == 'fog'"
+        },
+        "column": "date",
+        "mode": "equal"
+      }
+    },
+    {
+      "name": "rain key set",
+      "reconcile.keys": {
+        "left": {
+          "source": "source",
+          "where": "weather == 'rain'"
+        },
+        "right": {
+          "source": "candidate",
+          "where": "weather == 'rain'"
+        },
+        "column": "date",
+        "mode": "equal"
+      }
+    },
+    {
+      "name": "snow key set",
+      "reconcile.keys": {
+        "left": {
+          "source": "source",
+          "where": "weather == 'snow'"
+        },
+        "right": {
+          "source": "candidate",
+          "where": "weather == 'snow'"
+        },
+        "column": "date",
+        "mode": "equal"
+      }
+    },
+    {
+      "name": "sun key set",
+      "reconcile.keys": {
+        "left": {
+          "source": "source",
+          "where": "weather == 'sun'"
+        },
+        "right": {
+          "source": "candidate",
+          "where": "weather == 'sun'"
+        },
+        "column": "date",
+        "mode": "equal"
+      }
+    }
+  ],
+  "shared_table_cases": [
+    {
+      "case": "identical",
+      "expected": "PASS",
+      "rowfox": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "row_reorder",
+      "expected": "PASS",
+      "rowfox": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "column_reorder",
+      "expected": "PASS",
+      "rowfox": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "decimal_spelling",
+      "expected": "PASS",
+      "rowfox": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "equal_total_transfer",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "2 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "drop_zero_precipitation",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1460 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "fail",
+            "summary": "row counts disagree: 1461 in data vs 1460 claimed (+1)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "fail",
+            "summary": "key sets differ: 1 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "fail",
+            "summary": "key sets differ: 1 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "add_fake_day",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1462 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "fail",
+            "summary": "row counts disagree: 1461 in data vs 1462 claimed (-1)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "fail",
+            "summary": "key sets differ: 0 only in data, 1 only in claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "fail",
+            "summary": "key sets differ: 0 only in data, 1 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "wrong_category",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "fail",
+            "summary": "key sets differ: 1 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "fail",
+            "summary": "key sets differ: 0 only in data, 1 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "max_temp_error",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "wind_error",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "missing_column",
+      "expected": "INVALID",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Numeric column must exist in both datasets."
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "fail",
+            "summary": "missing column(s): wind"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "error",
+            "summary": "schema.not_null: column(s) not found: wind. Columns are: date, precipitation, temp_max, temp_min, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "error",
+            "summary": "right: column 'wind' not found. Columns are: date, precipitation, temp_max, temp_min, weather"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "extra_column",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "fail",
+            "summary": "unexpected column(s): new"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "duplicate_identical_key",
+      "expected": "INVALID",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Duplicate row key; choose a unique identifier."
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "fail",
+            "summary": "2 row(s) share a supposedly unique key date"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "fail",
+            "summary": "row counts disagree: 1461 in data vs 1462 claimed (-1)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "duplicate_conflicting_key",
+      "expected": "INVALID",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Duplicate row key; choose a unique identifier."
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "fail",
+            "summary": "2 row(s) share a supposedly unique key date"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "fail",
+            "summary": "row counts disagree: 1461 in data vs 1462 claimed (-1)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "fail",
+            "summary": "key sets differ: 0 only in data, 1 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "empty_key",
+      "expected": "INVALID",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Blank row key."
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "fail",
+            "summary": "null values found: date (1)"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "fail",
+            "summary": "key sets differ: 1 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim; 1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim; 1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim; 1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim; 1 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "fail",
+            "summary": "key sets differ: 1 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "invalid_decimal",
+      "expected": "INVALID",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Use plain decimal values, up to 60 integer and 30 fractional digits (no currency, grouping, exponent or NaN)."
+      },
+      "andon": {
+        "status": "INCOMPLETE",
+        "exit": 3,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "error",
+            "summary": "right: column 'wind' has 1 non-numeric value(s). andon does not coerce text to numbers; clean the column or check it with schema.allowed_values first."
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "extra_cell",
+      "expected": "INVALID",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "CSV/TSV row width differs from header."
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "fail",
+            "summary": "1425 row(s) share a supposedly unique key date"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "fail",
+            "summary": "null values found: weather (1460)"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "fail",
+            "summary": "1 row(s) carry values outside the allowed set for weather"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "fail",
+            "summary": "key sets differ: 1461 only in data, 111 only in claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "1461 group(s) missing from the claim; 111 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1461 group(s) missing from the claim; 111 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1461 group(s) missing from the claim; 111 claimed group(s) not in the data"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "error",
+            "summary": "right: column 'wind' has 1461 non-numeric value(s). andon does not coerce text to numbers; clean the column or check it with schema.allowed_values first."
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "fail",
+            "summary": "key sets differ: 53 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "fail",
+            "summary": "key sets differ: 101 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "fail",
+            "summary": "key sets differ: 641 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "fail",
+            "summary": "key sets differ: 26 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "fail",
+            "summary": "key sets differ: 640 only in data, 0 only in claim"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "duplicate_header",
+      "expected": "INVALID",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Duplicate column names."
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "fail",
+            "summary": "unexpected column(s): wind.1"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    }
+  ],
+  "shared_table_summary": {
+    "rowfox": {
+      "pass_block_correct": 18,
+      "unsafe_pass": 0,
+      "false_alarm": 0
+    },
+    "andon": {
+      "pass_block_correct": 18,
+      "unsafe_pass": 0,
+      "false_alarm": 0
+    }
+  },
+  "shared_delivery_checks": [
+    {
+      "schema.unique": {
+        "source": "summary",
+        "column": "weather"
+      }
+    },
+    {
+      "reconcile.group_sum": {
+        "column": "precipitation",
+        "by": "weather",
+        "left": {
+          "source": "source"
+        },
+        "right": {
+          "source": "summary"
+        },
+        "tolerance": 1e-06
+      }
+    },
+    {
+      "reconcile.group_sum": {
+        "column": "days",
+        "by": "weather",
+        "left": {
+          "source": "source_groups"
+        },
+        "right": {
+          "source": "summary"
+        },
+        "tolerance": 0
+      }
+    }
+  ],
+  "shared_delivery_cases": [
+    {
+      "case": "correct",
+      "expected": "PASS",
+      "rowfox": {
+        "status": "PASS",
+        "checks": [
+          {
+            "id": "export",
+            "status": "PASS"
+          },
+          {
+            "id": "summary",
+            "status": "PASS"
+          }
+        ]
+      },
+      "andon": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "weather unique across 5 rows"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on days"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "offsetting_export",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": [
+          {
+            "id": "export",
+            "status": "FAIL"
+          },
+          {
+            "id": "summary",
+            "status": "PASS"
+          }
+        ]
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "2 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "weather unique across 5 rows"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on days"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "offsetting_group",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": [
+          {
+            "id": "export",
+            "status": "PASS"
+          },
+          {
+            "id": "summary",
+            "status": "FAIL"
+          }
+        ]
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "weather unique across 5 rows"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "fail",
+            "summary": "2 group(s) off beyond \u00b11e-06"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on days"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "wrong_group_count",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": [
+          {
+            "id": "export",
+            "status": "PASS"
+          },
+          {
+            "id": "summary",
+            "status": "FAIL"
+          }
+        ]
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "weather unique across 5 rows"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "missing_export",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Contract path missing or escapes its folder."
+      },
+      "andon": {
+        "status": "INCOMPLETE",
+        "exit": 3,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/candidate.csv"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "weather unique across 5 rows"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "pass",
+            "summary": "all 5 groups reconcile on days"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "missing_summary",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Contract path missing or escapes its folder."
+      },
+      "andon": {
+        "status": "INCOMPLETE",
+        "exit": 3,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/summary.csv"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/summary.csv"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "reconcile.group_sum",
+            "status": "error",
+            "summary": "Source file not found: <fixture-dir>/summary.csv"
+          }
+        ],
+        "not_checked": []
+      }
+    }
+  ],
+  "shared_delivery_summary": {
+    "rowfox": {
+      "pass_block_correct": 6,
+      "unsafe_pass": 0,
+      "false_alarm": 0
+    },
+    "andon": {
+      "pass_block_correct": 6,
+      "unsafe_pass": 0,
+      "false_alarm": 0
+    }
+  },
+  "approved_edit_via_materialized_target_cases": [
+    {
+      "case": "correct",
+      "expected": "PASS",
+      "rowfox": {
+        "status": "PASS",
+        "checks": [
+          {
+            "id": "edit",
+            "status": "PASS"
+          }
+        ]
+      },
+      "andon": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "unchanged",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": [
+          {
+            "id": "edit",
+            "status": "FAIL"
+          }
+        ]
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "unapproved_cell",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": [
+          {
+            "id": "edit",
+            "status": "FAIL"
+          }
+        ]
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "missing_row",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "FAIL",
+        "checks": [
+          {
+            "id": "edit",
+            "status": "FAIL"
+          }
+        ]
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1460 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "fail",
+            "summary": "row counts disagree: 1461 in data vs 1460 claimed (+1)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "fail",
+            "summary": "key sets differ: 1 only in data, 0 only in claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) missing from the claim"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "fail",
+            "summary": "key sets differ: 1 only in data, 0 only in claim"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "duplicate_row",
+      "expected": "FAIL",
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Duplicate row key; choose a unique identifier."
+      },
+      "andon": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "fail",
+            "summary": "2 row(s) share a supposedly unique key date"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "fail",
+            "summary": "row counts disagree: 1461 in data vs 1462 claimed (-1)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "fail",
+            "summary": "1 group(s) off beyond \u00b10"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    }
+  ],
+  "approved_edit_summary": {
+    "rowfox": {
+      "pass_block_correct": 5,
+      "unsafe_pass": 0,
+      "false_alarm": 0
+    },
+    "andon": {
+      "pass_block_correct": 5,
+      "unsafe_pass": 0,
+      "false_alarm": 0
+    }
+  },
+  "source_pin_receipt_scope": {
+    "source_and_candidate_changed_consistently": {
+      "rowfox": {
+        "status": "INVALID",
+        "reason": "Source hash differs from the reviewed contract."
+      },
+      "andon": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "schema.columns",
+            "check": "schema.columns",
+            "status": "pass",
+            "summary": "all 6 required columns present"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.unique",
+            "check": "schema.unique",
+            "status": "pass",
+            "summary": "date unique across 1461 rows"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.not_null",
+            "check": "schema.not_null",
+            "status": "pass",
+            "summary": "no nulls in date, precipitation, temp_max, temp_min, wind, weather"
+          },
+          {
+            "kind": "schema.allowed_values",
+            "check": "schema.allowed_values",
+            "status": "pass",
+            "summary": "weather stays within its allowed set"
+          },
+          {
+            "kind": "reconcile.row_count",
+            "check": "reconcile.row_count",
+            "status": "pass",
+            "summary": "row counts agree at 1461"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "reconcile.keys",
+            "status": "pass",
+            "summary": "key sets identical (1461 keys)"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "precipitation per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on precipitation"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_max per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_max"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "temp_min per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on temp_min"
+          },
+          {
+            "kind": "reconcile.group_sum",
+            "check": "wind per-key numeric compare",
+            "status": "pass",
+            "summary": "all 1461 groups reconcile on wind"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "drizzle key set",
+            "status": "pass",
+            "summary": "key sets identical (53 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "fog key set",
+            "status": "pass",
+            "summary": "key sets identical (101 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "rain key set",
+            "status": "pass",
+            "summary": "key sets identical (641 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "snow key set",
+            "status": "pass",
+            "summary": "key sets identical (26 keys)"
+          },
+          {
+            "kind": "reconcile.keys",
+            "check": "sun key set",
+            "status": "pass",
+            "summary": "key sets identical (640 keys)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    "receipt_reproduced_before": true,
+    "receipt_after": {
+      "status": "INVALID",
+      "reason": "Source hash differs from the reviewed contract."
+    }
+  },
+  "excel_different_scopes": [
+    {
+      "case": "correct",
+      "rowfox_value_compare": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon_excel_integrity": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "pass",
+            "summary": "candidate.xlsx: no error cells, no hardcode/text-number/hidden findings in 1 sheet(s)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "numeric_change",
+      "rowfox_value_compare": {
+        "status": "FAIL",
+        "checks": []
+      },
+      "andon_excel_integrity": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "pass",
+            "summary": "candidate.xlsx: no error cells, no hardcode/text-number/hidden findings in 1 sheet(s)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "explicit_error",
+      "rowfox_value_compare": {
+        "status": "INVALID",
+        "reason": "Formula/error cells unsupported; export verified values without claiming formula calculation."
+      },
+      "andon_excel_integrity": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "fail",
+            "summary": "1 error cell(s) in candidate.xlsx (first: Summary!B3 (#REF!))"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "uncached_formula",
+      "rowfox_value_compare": {
+        "status": "INVALID",
+        "reason": "Formula/error cells unsupported; export verified values without claiming formula calculation."
+      },
+      "andon_excel_integrity": {
+        "status": "PASS",
+        "exit": 0,
+        "strict_exit": 0,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "pass",
+            "summary": "candidate.xlsx: no error cells, no hardcode/text-number/hidden findings in 1 sheet(s)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "hidden_row",
+      "rowfox_value_compare": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon_excel_integrity": {
+        "status": "REVIEW",
+        "exit": 2,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "review",
+            "summary": "1 hidden row(s)/col(s)"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "numeric_text",
+      "rowfox_value_compare": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon_excel_integrity": {
+        "status": "REVIEW",
+        "exit": 2,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "review",
+            "summary": "1 number(s) stored as text"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "typed_over_formula",
+      "rowfox_value_compare": {
+        "status": "INVALID",
+        "reason": "Formula/error cells unsupported; export verified values without claiming formula calculation."
+      },
+      "andon_excel_integrity": {
+        "status": "REVIEW",
+        "exit": 2,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "review",
+            "summary": "1 hardcoded value(s) in formula columns"
+          }
+        ],
+        "not_checked": []
+      }
+    },
+    {
+      "case": "unchecked_sheet_error",
+      "rowfox_value_compare": {
+        "status": "PASS",
+        "checks": []
+      },
+      "andon_excel_integrity": {
+        "status": "FAIL",
+        "exit": 1,
+        "strict_exit": 1,
+        "checks": [
+          {
+            "kind": "excel.integrity",
+            "check": "excel.integrity",
+            "status": "fail",
+            "summary": "1 error cell(s) in candidate.xlsx (first: Other!A1 (#REF!))"
+          }
+        ],
+        "not_checked": []
+      }
+    }
+  ]
+}

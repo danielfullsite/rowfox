@@ -42,15 +42,17 @@ are exact decoded strings. Negative zero equals zero. Exponents are invalid.
 Repeat `--key store --key invoice` for up to eight key columns. MCP gate_files accepts a string or a list. Composite keys use the portable engine and its cell limit.
 
 
-- Auto selects the optional C++17 path for unquoted ASCII CSV/TSV (optional
-  UTF-8 BOM, LF or CRLF). On other inputs it uses Python's strict CSV reader,
-  including quoted delimiters, embedded newlines and Unicode. Ask for
+- Auto selects optional C++17 for unquoted ASCII CSV/TSV. It also accepts
+  strictly ordered, aligned simple quoted/UTF-8 files with ASCII headers
+  and keys, validating the full UTF-8 byte stream. Embedded newlines,
+  escaped quotes, Unicode keys or a different layout fall back to Python's
+  strict CSV reader. Ask for
   `--engine native` to require native execution or `--engine python` to
   force the portable implementation. Use `ROWFOX_PURE=1` at installation
   to opt out of native compilation. Check the result's engine field.
 - Each file has a 512 MiB and 10 million record ceiling. Header limit 1,000
   fields. Default field limit 131,072 characters. The portable implementation
-  has an additional 8 million cells per file limit. These are rejection
+  and aligned simple-quoted/UTF-8 path have an additional 8 million cells per file limit. These are rejection
   thresholds, not tested capacities or guarantees that a machine has enough RAM.
 - For matching layouts with aligned, strictly increasing keys the native scanner validates both inputs in one paired scan after checking their encoding. Otherwise it indexes byte offsets and lengths,
   sorts only nonmonotone keys, rejects duplicates, and merges exact keys.
@@ -62,6 +64,8 @@ Repeat `--key store --key invoice` for up to eight key columns. MCP gate_files a
   spare capacity). Python fallback can use substantially more RAM. Use a
   resource-limited process and stable, immutable inputs. No snapshot across
   concurrent file writes is guaranteed. The native call holds the GIL.
+  The portable engine uses a paired streaming CSV-reader scan on aligned files,
+  with a bounded decimal cache; otherwise it uses an indexed comparison.
 - The CLI, Python API and MCP tool never include raw cell values in a gate
   result. Counts and digests may still be sensitive. Keep the original
   root and file permissions narrow. Existing contract limits are unchanged.

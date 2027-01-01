@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2
+- Native paired scan for simple quoted/UTF-8 files with aligned strictly ordered ASCII keys; full UTF-8 scalar validation without allocating a decoded copy. Complex syntax falls back to Python.
+- Portable paired scan and bounded decimal cache for aligned files, preserving count/status semantics and limits.
+- 32 previous comparison controls and 500 additional differential controls preserved; independent DuckDB/Andon comparisons documented.
+
 ## 0.7.1
 - Scan aligned, ordered CSV pairs without building key indexes. Fall back on reordered inputs.
 - Support repeated key columns in gate and gate_files through the Python parser.

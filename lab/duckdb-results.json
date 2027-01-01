@@ -1,0 +1,1234 @@
+{
+  "baseline_commit": "296e7e00a8b000976ad4c931013bc19a7d5cf8c6",
+  "baseline_engine": "0.7.1",
+  "candidate_engine": "0.7.2 candidate; tested before version metadata bump",
+  "python": "3.12.16",
+  "duckdb": "2.0.1",
+  "scope": "Warm same-machine alternating gate calls; includes file reads, hashes, validation and counts. One warm-up and three samples. Test setup is excluded; RSS is combined process not per-tool. DuckDB uses full exact-string normalization for 32 acceptance controls and native DECIMAL(38,12) with validated narrower decimal range on NOAA timing data. Reversed profile is labeled shuffled in old raw records; random is seeded permutation.",
+  "accuracy": {
+    "rowfox": "0.7.1",
+    "duckdb": "2.0.1",
+    "cases": [
+      {
+        "case": "NOAA-identical",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-row_reorder",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-column_reorder",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-decimal_spelling",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-equal_total_transfer",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-drop_zero_precipitation",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-add_fake_day",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-wrong_category",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-max_temp_error",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-wind_error",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-missing_column",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-extra_column",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-duplicate_identical_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-duplicate_conflicting_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-empty_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-invalid_decimal",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-extra_cell",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-duplicate_header",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "PRECISION-identity",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-reverse",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-equivalent_decimal",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-add_zero",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-high_precision_integer",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-fractional_precision",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-literal_na_to_blank",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-code_leading_zero",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-key_leading_zero",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-missing_row",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-unapproved_addition",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-duplicate_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "PRECISION-invalid_exponent",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "PRECISION-blank_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      }
+    ],
+    "summary": {
+      "rowfox": 32,
+      "duckdb": 32
+    }
+  },
+  "candidate_accuracy": {
+    "rowfox": "0.7.1",
+    "duckdb": "2.0.1",
+    "cases": [
+      {
+        "case": "NOAA-identical",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-row_reorder",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-column_reorder",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-decimal_spelling",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "NOAA-equal_total_transfer",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-drop_zero_precipitation",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-add_fake_day",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-wrong_category",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-max_temp_error",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-wind_error",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-missing_column",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-extra_column",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "NOAA-duplicate_identical_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-duplicate_conflicting_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-empty_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-invalid_decimal",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-extra_cell",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "NOAA-duplicate_header",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "PRECISION-identity",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-reverse",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-equivalent_decimal",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-add_zero",
+        "expected": "PASS",
+        "rowfox": "PASS",
+        "duckdb": "PASS"
+      },
+      {
+        "case": "PRECISION-high_precision_integer",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-fractional_precision",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-literal_na_to_blank",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-code_leading_zero",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-key_leading_zero",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-missing_row",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-unapproved_addition",
+        "expected": "FAIL",
+        "rowfox": "FAIL",
+        "duckdb": "FAIL"
+      },
+      {
+        "case": "PRECISION-duplicate_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "PRECISION-invalid_exponent",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      },
+      {
+        "case": "PRECISION-blank_key",
+        "expected": "INVALID",
+        "rowfox": "INVALID",
+        "duckdb": "INVALID"
+      }
+    ],
+    "summary": {
+      "rowfox": 32,
+      "duckdb": 32
+    }
+  },
+  "baseline": [
+    {
+      "rows": 45000,
+      "profile": "ordered",
+      "bytes": [
+        1888687,
+        1888689
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 45000,
+        "source_rows": 45000,
+        "candidate_rows": 45000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "b538e20bb282cf606148134d3e3b0dc91a7511511c088eed3ac6743c56979f2d",
+        "candidate_sha256": "2728681012ccd22f797c91f1db66f8604b56309e82702d26b7b8a1e23ff8d201"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          18.756,
+          15.053,
+          14.932
+        ],
+        "duckdb_range": [
+          230.714,
+          174.774,
+          202.947
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 15.053,
+        "duckdb_range": 202.947
+      },
+      "peak_process_rss_kib_combined": 94992
+    },
+    {
+      "rows": 45000,
+      "profile": "shuffled",
+      "bytes": [
+        1888687,
+        1888689
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 45000,
+        "source_rows": 45000,
+        "candidate_rows": 45000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "b538e20bb282cf606148134d3e3b0dc91a7511511c088eed3ac6743c56979f2d",
+        "candidate_sha256": "126651dd2769c6be0c96c774d724295e7d149fd4703331e33b4fa4171ec53748"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          41.079,
+          29.077,
+          25.01
+        ],
+        "duckdb_range": [
+          337.768,
+          239.005,
+          177.572
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 29.077,
+        "duckdb_range": 239.005
+      },
+      "peak_process_rss_kib_combined": 94688
+    },
+    {
+      "rows": 45000,
+      "profile": "quoted",
+      "bytes": [
+        2203687,
+        2203689
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 45000,
+        "source_rows": 45000,
+        "candidate_rows": 45000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "b33f83e9f0e70794bff072e932703882c41fd04cbce18853541730c6174a4e09",
+        "candidate_sha256": "c448872345ad17c7b2762e53d2f085488e154ab73bc50ea0720f5e4f48a3b376"
+      },
+      "engines": {
+        "rowfox": "python"
+      },
+      "samples_ms": {
+        "rowfox": [
+          624.833,
+          761.015,
+          626.8
+        ],
+        "duckdb_range": [
+          150.414,
+          241.109,
+          204.791
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 626.8,
+        "duckdb_range": 204.791
+      },
+      "peak_process_rss_kib_combined": 150788
+    },
+    {
+      "rows": 500000,
+      "profile": "ordered",
+      "bytes": [
+        20985070,
+        20985072
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 500000,
+        "source_rows": 500000,
+        "candidate_rows": 500000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "d1861acea6e155ddb3ce7ad2c105a81eab567412a50dcadf4d72025b1bc67ba5",
+        "candidate_sha256": "f9a4f3e72731d1cba82816d1a35b1c6eec2faaa90fdae0dccdede97f914f6193"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          164.485,
+          117.679,
+          169.39
+        ],
+        "duckdb_range": [
+          1852.048,
+          1738.277,
+          1733.784
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 164.485,
+        "duckdb_range": 1738.277
+      },
+      "peak_process_rss_kib_combined": 262504
+    },
+    {
+      "rows": 500000,
+      "profile": "shuffled",
+      "bytes": [
+        20985070,
+        20985072
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 500000,
+        "source_rows": 500000,
+        "candidate_rows": 500000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "d1861acea6e155ddb3ce7ad2c105a81eab567412a50dcadf4d72025b1bc67ba5",
+        "candidate_sha256": "09f823e11ca2f9069f792fad982cda4743f5a404dae90b29871d30bd6bb80eaa"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          292.361,
+          356.828,
+          283.847
+        ],
+        "duckdb_range": [
+          1528.051,
+          1920.891,
+          1518.327
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 292.361,
+        "duckdb_range": 1528.051
+      },
+      "peak_process_rss_kib_combined": 262312
+    },
+    {
+      "rows": 200000,
+      "profile": "quoted",
+      "bytes": [
+        9794016,
+        9794018
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 200000,
+        "source_rows": 200000,
+        "candidate_rows": 200000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "0de2275f4ba1e656f3a8557c7c10b579ef0ee68d36921bd69ec617ebf606d32d",
+        "candidate_sha256": "51956b1c76b478f4e343e9a9ea937d7a6af945a2cdfa386ed52a625ab1118511"
+      },
+      "engines": {
+        "rowfox": "python"
+      },
+      "samples_ms": {
+        "rowfox": [
+          3191.341,
+          2990.911,
+          2774.831
+        ],
+        "duckdb_range": [
+          422.671,
+          408.875,
+          450.304
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 2990.911,
+        "duckdb_range": 422.671
+      },
+      "peak_process_rss_kib_combined": 423080
+    },
+    {
+      "rows": 2000000,
+      "profile": "ordered",
+      "bytes": [
+        83939833,
+        83939834
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 2000000,
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "5ccdbfe2442f0d7449aa7c1b977b51edfe74daa97372d283d069dfec5bda9e72",
+        "candidate_sha256": "c947dee90e8791ecf1d37bc0adaeed087397fda4100e39b9232943992cb927b0"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          474.854,
+          506.192,
+          453.133
+        ],
+        "duckdb_range": [
+          6612.078,
+          6251.702,
+          6261.954
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 474.854,
+        "duckdb_range": 6261.954
+      },
+      "peak_process_rss_kib_combined": 929012
+    },
+    {
+      "rows": 2000000,
+      "profile": "shuffled",
+      "bytes": [
+        83939833,
+        83939834
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 2000000,
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "5ccdbfe2442f0d7449aa7c1b977b51edfe74daa97372d283d069dfec5bda9e72",
+        "candidate_sha256": "b4204ba153d8f51228ccee23ba9c68f9246144fe46f0b0ebbc5a58074bd3f0d9"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          1154.448,
+          1297.358,
+          910.717
+        ],
+        "duckdb_range": [
+          5914.672,
+          6923.42,
+          6624.003
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 1154.448,
+        "duckdb_range": 6624.003
+      },
+      "peak_process_rss_kib_combined": 940072
+    }
+  ],
+  "portable_candidate": [
+    {
+      "rows": 45000,
+      "profile": "quoted",
+      "bytes": [
+        2203687,
+        2203689
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 45000,
+        "source_rows": 45000,
+        "candidate_rows": 45000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "b33f83e9f0e70794bff072e932703882c41fd04cbce18853541730c6174a4e09",
+        "candidate_sha256": "c448872345ad17c7b2762e53d2f085488e154ab73bc50ea0720f5e4f48a3b376"
+      },
+      "engines": {
+        "rowfox": "python"
+      },
+      "samples_ms": {
+        "rowfox": [
+          160.517,
+          157.274,
+          158.479
+        ],
+        "duckdb_range": [
+          152.91,
+          262.779,
+          203.404
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 158.479,
+        "duckdb_range": 203.404
+      },
+      "peak_process_rss_kib_combined": 95300
+    },
+    {
+      "rows": 200000,
+      "profile": "quoted",
+      "bytes": [
+        9794016,
+        9794018
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 200000,
+        "source_rows": 200000,
+        "candidate_rows": 200000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "0de2275f4ba1e656f3a8557c7c10b579ef0ee68d36921bd69ec617ebf606d32d",
+        "candidate_sha256": "51956b1c76b478f4e343e9a9ea937d7a6af945a2cdfa386ed52a625ab1118511"
+      },
+      "engines": {
+        "rowfox": "python"
+      },
+      "samples_ms": {
+        "rowfox": [
+          666.855,
+          832.187,
+          737.735
+        ],
+        "duckdb_range": [
+          553.537,
+          535.847,
+          498.425
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 737.735,
+        "duckdb_range": 535.847
+      },
+      "peak_process_rss_kib_combined": 149316
+    }
+  ],
+  "native_intermediate": [
+    {
+      "rows": 45000,
+      "profile": "quoted",
+      "bytes": [
+        2203687,
+        2203689
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 45000,
+        "source_rows": 45000,
+        "candidate_rows": 45000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "b33f83e9f0e70794bff072e932703882c41fd04cbce18853541730c6174a4e09",
+        "candidate_sha256": "c448872345ad17c7b2762e53d2f085488e154ab73bc50ea0720f5e4f48a3b376"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          19.154,
+          22.937,
+          20.479
+        ],
+        "duckdb_range": [
+          147.852,
+          169.969,
+          142.789
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 20.479,
+        "duckdb_range": 147.852
+      },
+      "peak_process_rss_kib_combined": 95076
+    },
+    {
+      "rows": 200000,
+      "profile": "quoted",
+      "bytes": [
+        9794016,
+        9794018
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 200000,
+        "source_rows": 200000,
+        "candidate_rows": 200000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "0de2275f4ba1e656f3a8557c7c10b579ef0ee68d36921bd69ec617ebf606d32d",
+        "candidate_sha256": "51956b1c76b478f4e343e9a9ea937d7a6af945a2cdfa386ed52a625ab1118511"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          102.799,
+          77.617,
+          109.984
+        ],
+        "duckdb_range": [
+          455.356,
+          536.818,
+          537.482
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 102.799,
+        "duckdb_range": 536.818
+      },
+      "peak_process_rss_kib_combined": 148932
+    },
+    {
+      "rows": 1000000,
+      "profile": "quoted",
+      "bytes": [
+        48970025,
+        48970026
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 1000000,
+        "source_rows": 1000000,
+        "candidate_rows": 1000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "6bf732180154ddd148d4b914b850c43ea5d8b68e60e3cff93da81a797410fb20",
+        "candidate_sha256": "9146ccabd0a34c17919a3525a3dee49b8763f1ffe5429659fc954d8991edc079"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          483.488,
+          432.077,
+          641.964
+        ],
+        "duckdb_range": [
+          2968.959,
+          3458.68,
+          3894.935
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 483.488,
+        "duckdb_range": 3458.68
+      },
+      "peak_process_rss_kib_combined": 547584
+    }
+  ],
+  "final_candidate": [
+    {
+      "rows": 45000,
+      "profile": "quoted",
+      "duckdb_threads": 1,
+      "bytes": [
+        2203687,
+        2203689
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 45000,
+        "source_rows": 45000,
+        "candidate_rows": 45000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "b33f83e9f0e70794bff072e932703882c41fd04cbce18853541730c6174a4e09",
+        "candidate_sha256": "c448872345ad17c7b2762e53d2f085488e154ab73bc50ea0720f5e4f48a3b376"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          28.077,
+          23.023,
+          24.412
+        ],
+        "duckdb_range": [
+          213.183,
+          393.361,
+          463.434
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 24.412,
+        "duckdb_range": 393.361
+      },
+      "peak_process_rss_kib_combined": 95348
+    },
+    {
+      "rows": 200000,
+      "profile": "quoted",
+      "duckdb_threads": 1,
+      "bytes": [
+        9794016,
+        9794018
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 200000,
+        "source_rows": 200000,
+        "candidate_rows": 200000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "0de2275f4ba1e656f3a8557c7c10b579ef0ee68d36921bd69ec617ebf606d32d",
+        "candidate_sha256": "51956b1c76b478f4e343e9a9ea937d7a6af945a2cdfa386ed52a625ab1118511"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          146.435,
+          147.995,
+          111.567
+        ],
+        "duckdb_range": [
+          955.828,
+          702.134,
+          975.543
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 146.435,
+        "duckdb_range": 955.828
+      },
+      "peak_process_rss_kib_combined": 149644
+    },
+    {
+      "rows": 1000000,
+      "profile": "quoted",
+      "duckdb_threads": 1,
+      "bytes": [
+        48970025,
+        48970026
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 1000000,
+        "source_rows": 1000000,
+        "candidate_rows": 1000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "6bf732180154ddd148d4b914b850c43ea5d8b68e60e3cff93da81a797410fb20",
+        "candidate_sha256": "9146ccabd0a34c17919a3525a3dee49b8763f1ffe5429659fc954d8991edc079"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          343.914,
+          364.797,
+          497.6
+        ],
+        "duckdb_range": [
+          2750.053,
+          3132.271,
+          2675.738
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 364.797,
+        "duckdb_range": 2750.053
+      },
+      "peak_process_rss_kib_combined": 462940
+    },
+    {
+      "rows": 500000,
+      "profile": "random",
+      "duckdb_threads": 1,
+      "bytes": [
+        20985070,
+        20985072
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 500000,
+        "source_rows": 500000,
+        "candidate_rows": 500000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "d1861acea6e155ddb3ce7ad2c105a81eab567412a50dcadf4d72025b1bc67ba5",
+        "candidate_sha256": "0fe3722e685ccce592cff5a6a1ba1b3787c238170406cbcb7707d140f4139bd0"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          621.688,
+          550.452,
+          493.639
+        ],
+        "duckdb_range": [
+          1725.049,
+          1823.399,
+          1498.641
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 550.452,
+        "duckdb_range": 1725.049
+      },
+      "peak_process_rss_kib_combined": 263356
+    },
+    {
+      "rows": 2000000,
+      "profile": "random",
+      "duckdb_threads": 1,
+      "bytes": [
+        83939833,
+        83939834
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 2000000,
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "5ccdbfe2442f0d7449aa7c1b977b51edfe74daa97372d283d069dfec5bda9e72",
+        "candidate_sha256": "99d61034a9b0d032cd4b72cf83f120bc1be4942cde3f37768c9f876c698c82ce"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          2467.618,
+          2764.65,
+          2278.237
+        ],
+        "duckdb_range": [
+          6755.918,
+          6884.997,
+          6075.507
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 2467.618,
+        "duckdb_range": 6755.918
+      },
+      "peak_process_rss_kib_combined": 885296
+    }
+  ],
+  "four_thread_final_candidate": [
+    {
+      "rows": 1000000,
+      "profile": "quoted",
+      "duckdb_threads": 4,
+      "bytes": [
+        48970025,
+        48970026
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 1000000,
+        "source_rows": 1000000,
+        "candidate_rows": 1000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "6bf732180154ddd148d4b914b850c43ea5d8b68e60e3cff93da81a797410fb20",
+        "candidate_sha256": "9146ccabd0a34c17919a3525a3dee49b8763f1ffe5429659fc954d8991edc079"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          375.333,
+          380.154,
+          365.883
+        ],
+        "duckdb_range": [
+          1063.924,
+          1221.228,
+          1155.202
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 375.333,
+        "duckdb_range": 1155.202
+      },
+      "peak_process_rss_kib_combined": 548472
+    },
+    {
+      "rows": 2000000,
+      "profile": "random",
+      "duckdb_threads": 4,
+      "bytes": [
+        83939833,
+        83939834
+      ],
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 2000000,
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "5ccdbfe2442f0d7449aa7c1b977b51edfe74daa97372d283d069dfec5bda9e72",
+        "candidate_sha256": "99d61034a9b0d032cd4b72cf83f120bc1be4942cde3f37768c9f876c698c82ce"
+      },
+      "engines": {
+        "rowfox": "native"
+      },
+      "samples_ms": {
+        "rowfox": [
+          2611.917,
+          2868.591,
+          2898.287
+        ],
+        "duckdb_range": [
+          1833.277,
+          2279.966,
+          3078.369
+        ]
+      },
+      "medians_ms": {
+        "rowfox": 2868.591,
+        "duckdb_range": 2279.966
+      },
+      "peak_process_rss_kib_combined": 867548
+    }
+  ],
+  "differential_controls": {
+    "cases": 500,
+    "matching_full_outputs": 500,
+    "comparison": "0.7.1 portable vs candidate portable and candidate auto (ignore engine field)"
+  }
+}

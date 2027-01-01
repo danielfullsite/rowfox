@@ -2,6 +2,8 @@
 import csv
 import hashlib
 import io
+from functools import lru_cache
+from itertools import zip_longest
 from pathlib import Path
 from .core import InvalidInput, decimal, names
 
@@ -28,8 +30,54 @@ def _read(path):
     return raw, delimiter
 
 
+def _portable_aligned(left, right, sa, sb, key, numeric):
+    """One paired CSV-reader scan when unique keys are strictly ordered and aligned.
+    Return None on layout/order mismatch; the indexed portable path validates all rows.
+    """
+    if sa != sb:
+        return None
+    def reader(raw):
+        return csv.reader(io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig", newline=""),
+                          delimiter=sa, strict=True)
+    a,b=reader(left),reader(right)
+    try:
+        head=names(next(a,[]));other=names(next(b,[]))
+        if head!=other or any(c not in head for c in (*key,*numeric)):
+            return None
+        if len(head)==len(key):raise InvalidInput("No shared value column.")
+        ids=[head.index(c) for c in key]
+        nums=[head.index(c) for c in numeric]
+        nonkeys=[j for j in range(len(head)) if j not in ids and j not in nums]
+        parse=lru_cache(maxsize=8192)(decimal)
+        previous=None;count=changed=0;width=len(head)
+        for x,y in zip_longest(a,b):
+            if x is None or y is None:return None
+            count+=1
+            if len(x)!=width or len(y)!=width or count>MAX_ROWS or count*width>8_000_000:
+                raise InvalidInput("Invalid row width or too many rows.")
+            k=tuple(x[j] for j in ids)
+            if any(not part.strip() for part in k):raise InvalidInput("Blank row key.")
+            if previous is not None and k<=previous:return None
+            if any(x[j]!=y[j] for j in ids):return None
+            previous=k
+            if x==y:
+                for j in nums:parse(x[j])
+            else:
+                numeric_diff=False
+                for j in nums:
+                    if parse(x[j])!=parse(y[j]):numeric_diff=True
+                changed+=bool(numeric_diff or any(x[j]!=y[j] for j in nonkeys))
+        if not count:raise InvalidInput("Empty dataset.")
+        return count,count,count,changed,False
+    except (csv.Error,UnicodeError) as exc:
+        raise InvalidInput("Malformed CSV or UTF-8.") from exc
+
+
 def _portable(left, right, sa, sb, key, numeric):
+    aligned=_portable_aligned(left,right,sa,sb,key,numeric)
+    if aligned is not None:return aligned
     # Preserve decoded field values exactly, including embedded newlines.
+    parse_decimal=lru_cache(maxsize=8192)(decimal)
     def parse(raw, sep):
         reader = csv.reader(io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig",
                                              newline=""), delimiter=sep, strict=True)
@@ -48,7 +96,7 @@ def _portable(left, right, sa, sb, key, numeric):
             if any(not part.strip() for part in k) or k in rows:
                 raise InvalidInput("Blank or duplicate key.")
             for j in numbers:
-                fields[j] = decimal(fields[j])
+                fields[j] = parse_decimal(fields[j])
             rows[k] = fields
         if not rows:
             raise InvalidInput("Empty dataset.")

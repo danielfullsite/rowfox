@@ -1,0 +1,750 @@
+{
+  "cases": [
+    {
+      "case": "small_control",
+      "expected": "PASS",
+      "source": {
+        "id": "K1",
+        "amount": "100"
+      },
+      "candidate": {
+        "id": "K1",
+        "amount": "100"
+      },
+      "rowfox": "PASS",
+      "andon": "PASS",
+      "andon_code": 0,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.5
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "pass",
+          "summary": "all 1 groups reconcile on amount",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [],
+            "mismatched_count": 0,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 3.49
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "pass",
+          "summary": "sum agrees at 100.00",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 100.0,
+            "right_value": 100.0,
+            "delta": 0.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.45
+        }
+      ]
+    },
+    {
+      "case": "small_delta",
+      "expected": "FAIL",
+      "source": {
+        "id": "K1",
+        "amount": "100"
+      },
+      "candidate": {
+        "id": "K1",
+        "amount": "101"
+      },
+      "rowfox": "FAIL",
+      "andon": "FAIL",
+      "andon_code": 1,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.41
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "fail",
+          "summary": "1 group(s) off beyond \u00b10",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [
+              {
+                "group": "K1",
+                "left": 100.0,
+                "right": 101.0,
+                "delta": -1.0
+              }
+            ],
+            "mismatched_count": 1,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 2.56
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "fail",
+          "summary": "sum disagrees: 100.00 in data vs 101.00 claimed (delta -1.00, tolerance \u00b10)",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 100.0,
+            "right_value": 101.0,
+            "delta": -1.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.4
+        }
+      ]
+    },
+    {
+      "case": "binary64_boundary_control",
+      "expected": "PASS",
+      "source": {
+        "id": "K1",
+        "amount": "9007199254740992"
+      },
+      "candidate": {
+        "id": "K1",
+        "amount": "9007199254740992"
+      },
+      "rowfox": "PASS",
+      "andon": "PASS",
+      "andon_code": 0,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.38
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "pass",
+          "summary": "all 1 groups reconcile on amount",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [],
+            "mismatched_count": 0,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 2.69
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "pass",
+          "summary": "sum agrees at 9,007,199,254,740,992.00",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 9007199254740992.0,
+            "right_value": 9007199254740992.0,
+            "delta": 0.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.47
+        }
+      ]
+    },
+    {
+      "case": "binary64_boundary_delta",
+      "expected": "FAIL",
+      "source": {
+        "id": "K1",
+        "amount": "9007199254740992"
+      },
+      "candidate": {
+        "id": "K1",
+        "amount": "9007199254740993"
+      },
+      "rowfox": "FAIL",
+      "andon": "PASS",
+      "andon_code": 0,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.46
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "pass",
+          "summary": "all 1 groups reconcile on amount",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [],
+            "mismatched_count": 0,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 2.7
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "pass",
+          "summary": "sum agrees at 9,007,199,254,740,992.00",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 9007199254740992.0,
+            "right_value": 9007199254740992.0,
+            "delta": 0.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.47
+        }
+      ]
+    },
+    {
+      "case": "long_decimal_control",
+      "expected": "PASS",
+      "source": {
+        "id": "K1",
+        "amount": "100000000.000000001"
+      },
+      "candidate": {
+        "id": "K1",
+        "amount": "100000000.000000001"
+      },
+      "rowfox": "PASS",
+      "andon": "PASS",
+      "andon_code": 0,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.42
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "pass",
+          "summary": "all 1 groups reconcile on amount",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [],
+            "mismatched_count": 0,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 2.83
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "pass",
+          "summary": "sum agrees at 100,000,000.00",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 100000000.0,
+            "right_value": 100000000.0,
+            "delta": 0.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.63
+        }
+      ]
+    },
+    {
+      "case": "long_decimal_delta",
+      "expected": "FAIL",
+      "source": {
+        "id": "K1",
+        "amount": "100000000.000000001"
+      },
+      "candidate": {
+        "id": "K1",
+        "amount": "100000000.000000002"
+      },
+      "rowfox": "FAIL",
+      "andon": "PASS",
+      "andon_code": 0,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.38
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "pass",
+          "summary": "all 1 groups reconcile on amount",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [],
+            "mismatched_count": 0,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 2.73
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "pass",
+          "summary": "sum agrees at 100,000,000.00",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 100000000.0,
+            "right_value": 100000000.0,
+            "delta": 0.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.46
+        }
+      ]
+    },
+    {
+      "case": "leading_zero_id_control",
+      "expected": "PASS",
+      "source": {
+        "id": "001",
+        "amount": "100"
+      },
+      "candidate": {
+        "id": "001",
+        "amount": "100"
+      },
+      "rowfox": "PASS",
+      "andon": "PASS",
+      "andon_code": 0,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.3
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "pass",
+          "summary": "all 1 groups reconcile on amount",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [],
+            "mismatched_count": 0,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 2.78
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "pass",
+          "summary": "sum agrees at 100.00",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 100.0,
+            "right_value": 100.0,
+            "delta": 0.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.42
+        }
+      ]
+    },
+    {
+      "case": "leading_zero_id_changed",
+      "expected": "FAIL",
+      "source": {
+        "id": "001",
+        "amount": "100"
+      },
+      "candidate": {
+        "id": "1",
+        "amount": "100"
+      },
+      "rowfox": "FAIL",
+      "andon": "PASS",
+      "andon_code": 0,
+      "andon_evidence": [
+        {
+          "id": "c07",
+          "kind": "reconcile.keys",
+          "name": "reconcile.keys",
+          "status": "pass",
+          "summary": "key sets identical (1 keys)",
+          "evidence": {
+            "column": "id",
+            "mode": "equal",
+            "left_unique": 1,
+            "right_unique": 1,
+            "only_in_left_count": 0,
+            "only_in_left": [],
+            "only_in_right_count": 0,
+            "only_in_right": []
+          },
+          "duration_ms": 0.25
+        },
+        {
+          "id": "c08",
+          "kind": "reconcile.group_sum",
+          "name": "reconcile.group_sum",
+          "status": "pass",
+          "summary": "all 1 groups reconcile on amount",
+          "evidence": {
+            "column": "amount",
+            "by": "id",
+            "groups_compared": 1,
+            "tolerance": "\u00b10",
+            "mismatched": [],
+            "mismatched_count": 0,
+            "only_in_left": [],
+            "only_in_left_count": 0,
+            "only_in_right": [],
+            "only_in_right_count": 0,
+            "null_group_labels": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 2.78
+        },
+        {
+          "id": "c09",
+          "kind": "reconcile.sum",
+          "name": "reconcile.sum",
+          "status": "pass",
+          "summary": "sum agrees at 100.00",
+          "evidence": {
+            "aggregate": "sum",
+            "column": "amount",
+            "left": "a",
+            "right": "b",
+            "left_value": 100.0,
+            "right_value": 100.0,
+            "delta": 0.0,
+            "tolerance": "\u00b10",
+            "nulls_ignored": {
+              "left": 0,
+              "right": 0
+            }
+          },
+          "duration_ms": 0.44
+        }
+      ]
+    }
+  ],
+  "declared_scope": "strict keyed literal IDs and exact zero-tolerance numerical reconciliation; no model calls; synthetic edge cases, not production error rates",
+  "checks": [
+    {
+      "schema.columns": {
+        "source": "b",
+        "required": [
+          "id",
+          "amount"
+        ],
+        "forbid_extra": true
+      }
+    },
+    {
+      "schema.unique": {
+        "source": "a",
+        "column": "id"
+      }
+    },
+    {
+      "schema.unique": {
+        "source": "b",
+        "column": "id"
+      }
+    },
+    {
+      "schema.not_null": {
+        "source": "a",
+        "columns": [
+          "id",
+          "amount"
+        ]
+      }
+    },
+    {
+      "schema.not_null": {
+        "source": "b",
+        "columns": [
+          "id",
+          "amount"
+        ]
+      }
+    },
+    {
+      "reconcile.row_count": {
+        "left": {
+          "source": "a"
+        },
+        "right": {
+          "source": "b"
+        },
+        "tolerance": 0
+      }
+    },
+    {
+      "reconcile.keys": {
+        "column": "id",
+        "left": {
+          "source": "a"
+        },
+        "right": {
+          "source": "b"
+        },
+        "mode": "equal"
+      }
+    },
+    {
+      "reconcile.group_sum": {
+        "column": "amount",
+        "by": "id",
+        "left": {
+          "source": "a"
+        },
+        "right": {
+          "source": "b"
+        },
+        "tolerance": 0
+      }
+    },
+    {
+      "reconcile.sum": {
+        "column": "amount",
+        "left": {
+          "source": "a"
+        },
+        "right": {
+          "source": "b"
+        },
+        "tolerance": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "rows": 1461,
+  "profile": "existing NOAA equal_total_transfer injected 2 numerical cells, 17-check configured Andon spec vs native Rowfox full keyed table diff; same accept/block result, different output detail; warm Python process, same host, included file load and spec creation, one warm-up per tool, seven alternating repetitions; no cold process startup; illustrative not general superiority",
+  "result_ms": {
+    "rowfox": {
+      "samples": [
+        11.381,
+        18.935,
+        12.325,
+        12.644,
+        11.877,
+        9.45,
+        7.856
+      ],
+      "median": 11.877,
+      "min": 7.856,
+      "max": 18.935
+    },
+    "andon": {
+      "samples": [
+        319.474,
+        156.532,
+        211.458,
+        355.355,
+        165.533,
+        197.943,
+        225.139
+      ],
+      "median": 211.458,
+      "min": 156.532,
+      "max": 355.355
+    }
+  }
+}
