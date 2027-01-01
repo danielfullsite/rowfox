@@ -7,19 +7,19 @@
     "url": "https://github.com/danielfullsite/rowfox",
     "source": "github"
   },
-  "version": "0.7.6",
+  "version": "0.7.7",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "rowfox",
-      "version": "0.7.6",
+      "version": "0.7.7",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {
           "type": "named",
           "name": "--with",
-          "value": "rowfox[mcp]==0.7.6"
+          "value": "rowfox[mcp]==0.7.7"
         }
       ],
       "packageArguments": [

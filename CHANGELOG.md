@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.7
+- Compare JSON files with a native paired reader. Reuse matching objects only after full byte equality and schema checks. Retain separate file hashes and independent key validation.
+- Read dense inline-text Excel sheets faster. Reject duplicate archive entries and ambiguous cell coordinates. Other layouts use the portable reader.
+- Add automatic cross-format CI checks, 200 randomized JSON comparisons and source archive test fixtures.
+
 ## 0.7.6
 - Accelerate single-key text comparisons across unordered UTF-8 CSV exports, including doubled quotes in single-line value cells. Preserve the portable reader for unsupported layouts.
 - Add 150 seeded parity cases and reproducible comparisons across twelve historical CSV files.

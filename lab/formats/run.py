@@ -5,7 +5,7 @@ from pathlib import Path
 from importlib.metadata import version
 import pandas as pd
 import openpyxl, orjson, python_calamine
-from rowfox.core import compare, read_table
+from rowfox.core import compare_files
 from rowfox import __version__, core
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +70,7 @@ def read(path, method):
 
 def run(a, b, method):
     if method == "rowfox":
-        r = compare(read_table(a), read_table(b), "Date", [])
+        r = compare_files(a, b, "Date", [])
         return (
             r["missing_rows"],
             r["added_rows"],

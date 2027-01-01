@@ -1,4 +1,5 @@
-from lab.formats.run import data, save, read_table, compare
+from lab.formats.run import data, save
+from rowfox.core import read_table, compare
 import json, statistics, tempfile, time
 from pathlib import Path
 import oldcore

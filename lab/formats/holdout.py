@@ -3,7 +3,7 @@
 import csv, hashlib, io, json, os, statistics, tempfile, time, urllib.request
 from pathlib import Path
 from .run import manifest, pd, openpyxl, orjson, python_calamine, version
-from rowfox.core import compare, read_table
+from rowfox.core import compare_files
 
 
 def load(name):
@@ -78,7 +78,7 @@ def read(p, k, header, method):
 
 def run(a, b, k, header, method):
     if method == "rowfox":
-        r = compare(read_table(a), read_table(b), k, [])
+        r = compare_files(a, b, k, [])
         return tuple(
             r[x]
             for x in (

@@ -269,8 +269,9 @@ def main(argv=None):
             from .markdown_tables import verify_markdown
             r=verify_markdown(read_table(Path(args.source),args.source_sheet),Path(args.candidate),key=args.key,ordered=args.ordered,numeric=args.numeric,table_index=args.table_index,blank_as_empty=args.blank_as_empty,redact=args.redact)
         elif args.cmd=="compare":
-            a=read_table(Path(args.source),args.source_sheet); b=read_table(Path(args.candidate),args.candidate_sheet)
-            r=compare(a,b,args.key,args.numeric,args.tolerance,args.redact)
+            from .core import compare_files
+            r=compare_files(args.source,args.candidate,args.key,args.numeric,args.tolerance,
+                            args.redact,args.source_sheet,args.candidate_sheet)
         else:
             r=verify_claims(read_table(Path(args.source),args.source_sheet),read_bytes(Path(args.report)),read_bytes(Path(args.spec)),args.redact)
         return render(r,args)

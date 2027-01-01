@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import os
 import json
 import re
 import zipfile
@@ -25,7 +26,12 @@ def read_bytes(path: Path) -> bytes:
     if not path.is_file():
         raise InvalidInput("Input must be an existing regular file.")
     with path.open("rb") as f:
-        data = f.read(MAX_BYTES + 1)
+        # Avoid reserving the entire input limit for each small file. Keep
+        # the hard cap even if the file grows after the descriptor is open.
+        size = min(os.fstat(f.fileno()).st_size, MAX_BYTES)
+        data = f.read(size + 1)
+        if len(data) > size and size < MAX_BYTES:
+            data += f.read(MAX_BYTES + 1 - len(data))
     if len(data) > MAX_BYTES:
         raise InvalidInput("Input exceeds 16 MiB.")
     return data
@@ -198,7 +204,30 @@ class _SheetBounds:
 
 def read_table(path: Path, sheet: str | None = None) -> Table:
     path = Path(path)
-    data = read_bytes(path)
+    return _read_data(path, read_bytes(path), sheet)
+
+
+def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
+                  source_sheet=None, candidate_sheet=None):
+    """Read both snapshots exactly once. Shared rows stay private to this comparison."""
+    source, candidate = Path(source), Path(candidate)
+    if (source.suffix.lower() == candidate.suffix.lower() == ".json"
+            and source_sheet is None and candidate_sheet is None and _text_table):
+        from . import _scan
+        a, b = read_bytes(source), read_bytes(candidate)
+        pair = _scan.json_pair(a,b) if hasattr(_scan, "json_pair") else None
+        if pair is not None:
+            left, right = (Table(names(cols), rows, hashlib.sha256(raw).hexdigest(), "json")
+                           for (cols,rows),raw in zip(pair,(a,b)))
+        else:
+            left, right = _read_data(source,a,None), _read_data(candidate,b,None)
+    else:
+        left = read_table(source,source_sheet)
+        right = read_table(candidate,candidate_sheet)
+    return compare(left,right,key,numeric,tolerance,redact)
+
+
+def _read_data(path, data, sheet):
     digest = hashlib.sha256(data).hexdigest()
     ext = path.suffix.lower()
     rows = []
@@ -348,7 +377,7 @@ def compare(source: Table, candidate: Table, key: str | list[str], numeric: list
     added=sorted(k for k in b if k not in a)
     # Only differing rows need sorted diagnostics in exact text mode.
     if not numeric and source_cols == candidate_cols:
-        matched=sorted(k for k, row in a.items() if row != b.get(k) and k in b)
+        matched=sorted(k for k, row in a.items() if row is not (other := b.get(k)) and row != other and k in b)
     else:
         matched=sorted(akeys&bkeys)
     labels = {k:f"row-{i+1}" for i,k in enumerate(sorted(akeys|bkeys))} if redact else None

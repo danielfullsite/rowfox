@@ -65,19 +65,33 @@ static PyObject* text_value(View value, bool xml) {
     return result;
 }
 
-static PyObject* text_table(PyObject*, PyObject* args) {
-    const char* raw;
-    Py_ssize_t size;
-    int xml;
-    if (!PyArg_ParseTuple(args,"y#p",&raw,&size,&xml)) return nullptr;
+template<bool xml>
+static PyObject* read_text_table(const char* raw, Py_ssize_t size, Fields* spans=nullptr, PyObject* reference=nullptr) {
     try {
         TextInput in{View(raw,size_t(size))};
         Owned header(PyList_New(0)), rows(PyList_New(0));
         Fields keys;
+        // Keep the exact, already-validated field spelling for subsequent rows.
+        Fields quoted_keys, prefixes;
+
         if (!xml) { in.space(); in.expect("["); in.space(); }
         for (size_t n=0;;++n) {
             if (n>=50000+size_t(xml)) throw Unsupported{};
             bool first=n==0;
+            const char* record_start = in.v.data();
+            // Reuse only complete objects validated in this call. Keep checking
+            // separators, the array terminator, every key and both row counts.
+            if (!xml && !first && reference && n<spans->size() &&
+                (*spans)[n].size()<=in.v.size() &&
+                in.v.substr(0,(*spans)[n].size())==(*spans)[n]) {
+                in.v.remove_prefix((*spans)[n].size());
+                auto* other = PyTuple_GET_ITEM(reference,1);
+                if (PyList_Append(rows.p,PyList_GET_ITEM(other,n))<0) throw std::bad_alloc();
+                in.space();
+                if (in.take("]")) { in.space(); break; }
+                in.expect(","); in.space();
+                continue;
+            }
             std::string number;
             if (xml) {
                 number=std::to_string(n+1);
@@ -95,9 +109,21 @@ static PyObject* text_table(PyObject*, PyObject* args) {
                         letters[--pos]=char('A'+(k-1)%26);
                     in.expect(View(letters+pos,3-pos)); in.expect(number);
                     in.expect("\" t=\"inlineStr\"><is><t>");
+                } else if (!first && col<prefixes.size() && in.take(prefixes[col])) {
+                    // The entire field token including colon matched.
                 } else {
-                    key=in.text(false);
+                    const char* start = in.v.data();
+                    if (first) {
+                        key=in.text(false);
+                        quoted_keys.emplace_back(key.data()-1,key.size()+2);
+                    } else {
+                        if (col>=quoted_keys.size()) throw Unsupported{};
+                        in.space();
+                        in.expect(quoted_keys[col]);
+                        in.space();
+                    }
                     in.expect(":");
+                    if (first) prefixes.emplace_back(start,in.v.data()-start);
                 }
                 View value=in.text(xml);
                 if (first) {
@@ -106,7 +132,7 @@ static PyObject* text_table(PyObject*, PyObject* args) {
                     keys.push_back(key);
                     Owned name(text_value(key,xml));
                     if (PyList_Append(header.p,name.p)<0) throw std::bad_alloc();
-                } else if (col>=keys.size() || (!xml && key!=keys[col])) throw Unsupported{};
+                } else if (col>=keys.size()) throw Unsupported{};
                 if (!xml || !first) {
                     Owned cell(text_value(value,xml));
                     if (PyDict_SetItem(row.p,PyList_GET_ITEM(header.p,col),cell.p)<0)
@@ -117,6 +143,13 @@ static PyObject* text_table(PyObject*, PyObject* args) {
                 else { if (in.take("}")) break; in.expect(","); }
             }
             if (col!=keys.size()) throw Unsupported{};
+            if (!xml && spans && !reference)
+                spans->emplace_back(record_start,in.v.data()-record_start);
+            if (!xml && first && reference) {
+                int equal = PyObject_RichCompareBool(header.p,PyTuple_GET_ITEM(reference,0),Py_EQ);
+                if (equal<0) return nullptr;
+                if (!equal) throw Unsupported{};
+            }
             if ((!xml || !first) && PyList_Append(rows.p,row.p)<0) throw std::bad_alloc();
             if (xml) { if (in.v.empty()) break; }
             else {
@@ -130,4 +163,27 @@ static PyObject* text_table(PyObject*, PyObject* args) {
     } catch (Unsupported&) { Py_RETURN_NONE; }
       catch (const std::bad_alloc&) { return PyErr_NoMemory(); }
       catch (...) { return PyErr_Format(PyExc_RuntimeError,"Text table reader failed"); }
+}
+
+
+static PyObject* text_table(PyObject*, PyObject* args) {
+    const char* raw;
+    Py_ssize_t size;
+    int xml;
+    if (!PyArg_ParseTuple(args,"y#p",&raw,&size,&xml)) return nullptr;
+    return xml ? read_text_table<true>(raw,size) : read_text_table<false>(raw,size);
+}
+
+static PyObject* json_pair(PyObject*, PyObject* args) {
+    const char *a, *b;
+    Py_ssize_t na, nb;
+    if (!PyArg_ParseTuple(args,"y#y#",&a,&na,&b,&nb)) return nullptr;
+    Fields spans;
+    PyObject* left=read_text_table<false>(a,na,&spans);
+    if (!left || left==Py_None) return left;
+    Owned source(left);
+    PyObject* right=read_text_table<false>(b,nb,&spans,left);
+    if (!right || right==Py_None) return right;
+    Owned candidate(right);
+    return PyTuple_Pack(2,left,right);
 }

@@ -1,0 +1,98 @@
+"""Whole-file parity: the paired reader must preserve every diagnostic."""
+
+import json
+import random
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import rowfox.core as core
+
+
+class PairedJson(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.a, self.b = (Path(d.name) / p for p in ("a.json", "b.json"))
+
+    def check(self, left, right, **options):
+        self.a.write_bytes(left)
+        self.b.write_bytes(right)
+
+        def result():
+            try:
+                return core.compare_files(self.a, self.b, **options)
+            except core.InvalidInput as e:
+                return str(e)
+
+        actual = result()
+        with patch.object(core, "_text_table", None):
+            self.assertEqual(result(), actual)
+
+    def test_full_reports(self):
+        rng = random.Random(77)
+        for i in range(200):
+            rows = [
+                {"id": str(j), "zone": "É", "note": "東京", "price": str(j + 1)}
+                for j in range(rng.randrange(2, 30))
+            ]
+            other = [r.copy() for r in rows]
+            pos = rng.randrange(len(other))
+            mode = i % 10
+            if mode == 0:
+                rng.shuffle(other)
+            if mode == 1:
+                other[pos]["price"] = "1.00"
+            if mode == 2:
+                other.pop(pos)
+            if mode == 3:
+                other.append(other[pos])
+            if mode == 4:
+                other[pos]["id"] = " "
+            if mode == 5:
+                other[pos]["note"] = 'a"b'
+            if mode == 6:
+                other[pos]["zone"] = None
+            if mode == 7:
+                other[pos] = dict(reversed(other[pos].items()))
+            if mode == 8:
+                other[pos].pop("zone")
+            if mode == 9:
+                other[pos]["note"] = "changed"
+            self.check(
+                json.dumps(rows, ensure_ascii=False).encode(),
+                json.dumps(
+                    other,
+                    ensure_ascii=False,
+                    separators=(",", ":") if i % 3 == 0 else None,
+                ).encode(),
+                key=["id", "zone"] if i % 3 == 1 else "id",
+                numeric=["price"] if i % 4 else [],
+                redact=i % 7 == 0,
+            )
+
+    def test_boundaries(self):
+        raw = b'[{"id":"1","v":"a"},{"id":"2","v":"b"}]'
+        for b in (
+            raw + b"x",
+            raw[:-1],
+            raw[:-1] + b",]",
+            raw.replace(b'"b"', b'"b","v":"c"'),
+            raw.replace(b'"b"', rb'"b","\u0076":"b"'),
+            raw.replace(b"},{", b"}{"),
+            raw.replace(b"},{", b'},{"x":"x","v":"a"},' + b"{"),
+            raw.replace(b'"v"', b'"z"', 1),
+            raw.replace(b'"2"', b'"1"'),
+        ):
+            self.check(raw, b, key="id", numeric=[])
+
+    @unittest.skipUnless(core._text_table, "native only")
+    def test_internal_reuse_requires_same_bytes(self):
+        from rowfox import _scan
+
+        a = b'[{"id":"1","v":"x"},{"id":"2","v":"b"},{"id":"3","v":"z"}]'
+        b = a.replace(b'"z"', b'"c"')
+        left, right = _scan.json_pair(a, b)
+        self.assertIs(left[1][1], right[1][1])
+        self.assertIsNot(left[1][2], right[1][2])
