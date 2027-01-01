@@ -23,3 +23,11 @@ PASS se limita a los criterios declarados. INVALID (2) significa que no se pudo 
 [README inglés](../README.md) · [Contrato](contract.md)
 
 Versión 0.2: [playground local](playground.html) para CSV sin instalar Python (abre el HTML descargado), conciliación por región/grupo y recibo reejecutable con hash de contrato aprobado. Las comprobaciones agrupadas detectan montos desplazados aunque el total general coincida.
+
+**0.3:** cambios de celdas autorizados (todo lo demás debe permanecer igual),
+reglas para JSON anidado y artefactos, JUnit para CI y una instalación explícita
+de la skill por proyecto: `reportrift install-skill --client codex --project .`
+(o `--client claude`). [Ejemplos y límites](deliverables.md).
+[Benchmark público NOAA](../lab/REAL_WORLD.md): 18/18 decisiones correctas,
+csv-diff 13/18 como gate y pandas personalizado 18/18; casos diseñados sobre
+datos reales, no tasa de fallas de IA.

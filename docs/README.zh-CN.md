@@ -23,3 +23,11 @@ PASS 只适用于已声明的检查，不代表事实、来源、自然语言或
 [English README](../README.md) · [Contract](contract.md)
 
 0.2 新增：[本地 CSV Playground](playground.html)（下载 HTML 后打开）、分组汇总核对和可重跑的交付回执。即使总额一致，也能发现不同组之间的金额错误。
+
+**0.3：** 支持明确批准的单元格修改（其他内容必须保持一致）、嵌套 JSON
+断言、文件规则及 JUnit 输出。可显式安装项目级技能：
+`reportrift install-skill --client codex --project .`
+（或 `--client claude`）。[契约示例与限制](deliverables.md)。
+[公开 NOAA 基准](../lab/REAL_WORLD.md)：在真实历史数据上构造 18 个测试，
+ReportRift 18/18，csv-diff 13/18，自定义 pandas 验证器 18/18；
+不是实际 AI 错误率的统计。

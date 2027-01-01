@@ -1,6 +1,6 @@
 ---
 name: reportrift
-description: Verify AI-generated tabular exports and explicitly declared numeric claims against user-approved source data before reporting that a transformation or report is complete. Use for CSV, TSV, flat JSON, optional value-only XLSX, and count/sum claims in text or Markdown. Does not assess semantics, calculate workbook formulas, or authorize delivery.
+description: Verify AI-generated tabular exports approved cell edits, nested JSON assertions, artifact checks, and explicitly declared numeric claims against user-approved source data before reporting that a transformation or report is complete. Use for CSV, TSV, flat JSON, optional value-only XLSX, count/sum claims in text or Markdown, and explicit file fingerprint/size/literal rules. Does not assess semantics, calculate workbook formulas, or authorize delivery.
 ---
 
 # Reconcile deliverables
@@ -13,6 +13,8 @@ description: Verify AI-generated tabular exports and explicitly declared numeric
    - `reportrift group SOURCE AGGREGATE --by region --amount amount --total total --count orders --json`
    - `reportrift claims SOURCE REPORT --spec SPEC --json`
    - `reportrift check CONTRACT --contract-sha256 APPROVED_DIGEST --json`
+   - For approved edits, JSON Pointer rules and file rules, define the corresponding `edit`, `json`, or `artifact` checks in a reviewed contract; do not generate approval from the candidate.
+   - For CI, add `--junit NEW.xml` to a contract check.
    - For a replayable receipt: add `--receipt NEW.json` to the pinned contract check; another operator can call `reportrift replay CONTRACT NEW.json --contract-sha256 APPROVED_DIGEST --json`.
 5. Exit 0 is limited PASS for declared checks, 1 is FAIL, 2 is INVALID. Fix the candidate (not the approved source/criteria) and rerun only if allowed. For unsupported files or invalid inputs, say so. Do not call the deliverable verified beyond the checked scope.
 

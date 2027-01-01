@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.3.0 — private release candidate
+- Reviewed contracts now cover approved keyed cell edits, typed nested JSON
+  pointers and explicit file rules, in addition to equivalent exports, grouped
+  totals and numeric report claims.
+- JUnit XML for completed contracts; opt-in project skill installer for Codex
+  and Claude. No global settings or automatic registration.
+- Seven reproducible hypothetical approved-edit cases on 1,461 historical NOAA
+  observations. Re-executed the 18-case comparison and external issue
+  reproductions unchanged.
+- Strict bounds for JSON decimals; native MCP adapter exercises new contract
+  check types and its redacted/hidden-path controls.
+- Version-specific receipts: replay 0.2 receipts with 0.2; new 0.3 receipts
+  require 0.3. No automatic migration or weaker comparison.
+- No package registry publication, hosted CI certification or native client
+  invocation certification yet.
+
+## 0.2.0 — private release candidate
+- Reviewed manifests, exact source pins, grouped comparisons, receipts and
+  replay; optional read-only MCP over stdio; local CSV playground.
+- Benchmark on real NOAA-derived rows against csv-diff and custom pandas,
+  plus independent reproductions of two public parser/diff issues.

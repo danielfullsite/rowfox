@@ -13,7 +13,7 @@ No claims about spontaneous AI errors, real production traffic, or a random samp
 
 | Tool & tested version | Correct gate decisions | Unsafe passes | False alarms | Exact three-way status |
 |---|---:|---:|---:|---:|
-| ReportRift 0.2.0 | 18/18 | 0/14 | 0/4 | 18/18 |
+| ReportRift 0.3.0 | 18/18 | 0/14 | 0/4 | 18/18 |
 | [csv-diff 1.2](https://github.com/simonw/csv-diff) as a gate (diff empty = allow) | 13/18 | 4/14 | 1/4 | 10/18 |
 | [pandas 2.2.3](https://pandas.pydata.org/docs/) + custom exact validator | 18/18 | 0/14 | 0/4 | 18/18 |
 

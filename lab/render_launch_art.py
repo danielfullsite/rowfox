@@ -46,7 +46,7 @@ text(dr,65,414,'4 unsafe accepts',26,RED,True)
 text(dr,65,455,'csv-diff as a gate',19,INK)
 text(dr,65,491,'ReportRift: 0/14 unsafe accepts',15,GREEN)
 text(dr,496,121,'CORRECT ACCEPT / BLOCK',16,DIM,mono=True)
-labels=[('ReportRift 0.2.0','reportrift',O),('csv-diff 1.2','csv_diff','#747F7D'),('pandas 2.2.3 + custom','pandas_diy',GREEN)]
+labels=[('ReportRift '+d['versions']['reportrift'],'reportrift',O),('csv-diff 1.2','csv_diff','#747F7D'),('pandas 2.2.3 + custom','pandas_diy',GREEN)]
 for i,(label,key,col) in enumerate(labels):
     y=167+i*126
     dr.rounded_rectangle((485,y,1150,y+106),13,fill='#131A16',outline='#303B30')
@@ -80,3 +80,26 @@ text(dr,701,454,'2 changed cells · same total',20,INK)
 text(dr,45,592,'One CLI  /  Agent skill  /  MCP  /  No runtime dependencies for CSV, TSV or JSON',17,DIM)
 text(dr,1150,570,'REAL DATA + INJECTED CHANGE',12,DIM,mono=True,anchor='ra')
 img.save(root/'assets/hero.png',optimize=True)
+
+# An original proof card based on the separately measured 7-case edit gate.
+ed=json.loads((root/'lab/authorized_changes_results.json').read_text())
+img,dr=base();logo(dr,45,42)
+text(dr,1154,54,'APPROVED CHANGE / LAB 002',16,DIM,mono=True,anchor='ra')
+text(dr,45,128,'One approved',61,INK,True)
+text(dr,45,203,'change.',69,O,True)
+text(dr,48,303,'Everything else stays.',32,INK,True)
+text(dr,49,354,'A file diff sees a change.',21,DIM)
+text(dr,49,389,'A contract knows what was approved.',21,DIM)
+passed=sum(c['reviewed_delivery']==c['expected'] for c in ed['cases'])
+pill(dr,49,484,f'{passed}/{len(ed["cases"])} EXPECTED OUTCOMES',O)
+dr.rounded_rectangle((610,139,1146,549),20,fill='#131A16',outline='#36443A')
+labels=[('Approved edit','correct'),('No edit made','unchanged'),('Second cell changed','unapproved_cell'),('Missing row','missing_row'),('Duplicate row','duplicate_row'),('Bad metadata','wrong_metadata'),('Incomplete report','incomplete_report')]
+for i,(name,key) in enumerate(labels):
+    y=163+i*52
+    case=next(x for x in ed['cases'] if x['case']==key)
+    status=case['reviewed_delivery'];col=GREEN if status=='PASS' else RED
+    text(dr,634,y+10,name,19,INK)
+    text(dr,1123,y+11,status,18,col,True,mono=True,anchor='ra')
+    if i<len(labels)-1:dr.line((632,y+47,1122,y+47),fill='#303C32',width=1)
+text(dr,46,594,'1,461 historical NOAA observations. Authored hypothetical edit and controls. Not an AI production failure rate.',16,DIM)
+img.save(root/'assets/approved-change.png',optimize=True)

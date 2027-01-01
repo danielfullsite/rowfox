@@ -51,9 +51,19 @@ def load_json(data: bytes):
         if len(value.lstrip("-")) > 90:
             raise InvalidInput("JSON integer exceeds limit.")
         return int(value)
+    def bounded_float(value):
+        if len(value)>128:
+            raise InvalidInput("JSON decimal exceeds limit.")
+        try:
+            number=Decimal(value)
+            if not number.is_finite() or abs(number.adjusted())>1000:
+                raise InvalidInput("JSON decimal exponent exceeds limit.")
+            return number
+        except InvalidOperation as exc:
+            raise InvalidInput("Invalid JSON decimal.") from exc
     try:
         return json.loads(utf8(data), object_pairs_hook=duplicate_pairs,
-                          parse_float=Decimal, parse_int=bounded_int, parse_constant=reject_constant)
+                          parse_float=bounded_float, parse_int=bounded_int, parse_constant=reject_constant)
     except (json.JSONDecodeError, RecursionError) as e:
         raise InvalidInput("Invalid JSON.") from e
 
@@ -326,10 +336,24 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
         cid=row.get("id");validate_id(cid)
         if cid in seen: raise InvalidInput("Duplicate check ID.")
         seen.add(cid)
+        from .deliverables import assert_json, assert_artifact, verify_edits
+        kind=row.get("kind")
+        if kind in ("json","artifact"):
+            prop="assertions" if kind=="json" else "rules"
+            if set(row)!={"id","kind","candidate",prop}:
+                raise InvalidInput("Unknown or missing deliverable check fields.")
+            candidate=resolve(row["candidate"])
+            result=assert_json(candidate,row[prop],redact) if kind=="json" else assert_artifact(candidate,row[prop],redact)
+            results.append({"id":f"check-{len(results)+1}" if redact else cid,"result":result})
+            continue
         base={"id","kind","source","source_sha256"}
         if not base<=set(row): raise InvalidInput("Missing required check fields.")
-        kind=row["kind"]
-        if kind=="compare":
+        if kind=="edit":
+            required=base|{"candidate","key","changes"}
+            if not required<=set(row) or set(row)-required-{"numeric","source_sheet","candidate_sheet"}:
+                raise InvalidInput("Unknown or missing edit check fields.")
+            result=verify_edits(pinned_table(row),read_table(resolve(row["candidate"]),row.get("candidate_sheet")),row["key"],row.get("numeric",[]),row["changes"],redact)
+        elif kind=="compare":
             required=base|{"candidate","key"}
             if not required<=set(row) or set(row)-required-{"numeric","tolerance","source_sheet","candidate_sheet"}:
                 raise InvalidInput("Unknown or missing compare check fields.")

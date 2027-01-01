@@ -27,6 +27,12 @@ def text_report(r):
         lines.append(f"Overall total: {r['source_total']} -> {r['candidate_total']} ({'same' if r['totals_equal'] else 'different'})")
         for finding in r["findings"]:
             lines.append("  "+json.dumps(finding,ensure_ascii=True))
+    elif r["schema"].endswith("edit.v1"):
+        lines.append(f"Approved edits: {r['approved_edits']}")
+        lines.append(text_report(r["comparison"]))
+    elif r["schema"].endswith(("json.v1","artifact.v1")):
+        for finding in r["findings"]:
+            lines.append("  "+json.dumps(finding,ensure_ascii=True))
     elif r["schema"].endswith("replay.v1"):
         lines.append("Receipt reproduced exactly.")
         lines.append(text_report(r["result"]))
@@ -48,7 +54,27 @@ def html_report(r):
 <style>:root{{color-scheme:dark}}body{{margin:0;background:#0c1020;color:#e7eaf1;font:16px system-ui}}main{{max-width:850px;margin:48px auto;padding:24px}}small{{letter-spacing:.16em;color:#b8becd}}h1{{font-size:clamp(32px,6vw,66px);margin:.3em 0}}.badge{{background:{color};color:#0c1020;padding:10px 18px;border-radius:99px;font-weight:800;display:inline-block}}pre{{background:#181e32;border:1px solid #333b55;border-radius:14px;padding:24px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}}p{{color:#bec5d7}}</style>
 <main><small>REPORTRIFT / LOCAL EVIDENCE</small><h1>Trust the rows.<br>Not the headline.</h1><span class="badge">{state}</span><p>Deterministic result for the supplied data and declared scope.</p><pre>{safe}</pre><p>No external requests. Check the original sources and review everything outside the declared scope.</p></main></html>"""
 
+def junit_report(r):
+    """Minimal JUnit XML for pinned human-reviewed contract status (no sensitive findings)."""
+    from xml.etree import ElementTree as ET
+    if r.get("schema")!="reportrift.contract.v1":
+        raise InvalidInput("JUnit output requires a contract result.")
+    checks=r["checks"]
+    suite=ET.Element("testsuite",name="ReportRift",tests=str(len(checks)),failures=str(sum(c["result"]["status"]!="PASS" for c in checks)),errors="0")
+    for check in checks:
+        case=ET.SubElement(suite,"testcase",classname="reportrift",name=check["id"])
+        if check["result"]["status"]!="PASS":
+            ET.SubElement(case,"failure",message="Declared check failed").text="See the complete local ReportRift result."
+    return ET.tostring(suite,encoding="utf-8",xml_declaration=True)+b"\n"
+
 def render(r,args):
+    if getattr(args,"junit",None):
+        path=Path(args.junit)
+        if path.suffix.lower()!=".xml": raise InvalidInput("JUnit output must have an .xml suffix.")
+        xml=junit_report(r)
+        try:
+            with path.open("xb") as f: f.write(xml)
+        except FileExistsError as e: raise InvalidInput("JUnit output already exists; choose a new path.") from e
     if getattr(args,"receipt",None):
         path=Path(args.receipt)
         if path.suffix.lower()!=".json": raise InvalidInput("Receipt output must have a .json suffix.")
@@ -124,17 +150,27 @@ def parser():
     draft.add_argument("--source-sheet");draft.add_argument("--candidate-sheet")
     draft.add_argument("--json",action="store_true")
     contract.add_argument("--receipt",help="Write a new JSON receipt; requires a contract SHA-256 pin")
+    contract.add_argument("--junit",help="Write a new minimal JUnit XML result (never overwrites)")
     for c in (comp,claims,contract,group,replay):
         c.add_argument("--json",action="store_true");c.add_argument("--html",help="Write a new local HTML report (never overwrites)")
         if c is not replay: c.add_argument("--redact",action="store_true",help="Redact keys, values and column names in output; hashes and counts remain.")
     sub.add_parser("demo",help="Run five synthetic, offline demonstrations")
     sub.add_parser("doctor",help="Report available file adapters without changing anything")
+    skill=sub.add_parser("install-skill",help="Install the bundled skill in an explicit project; no overwrite")
+    skill.add_argument("--client",choices=["codex","claude"],required=True)
+    skill.add_argument("--project",required=True)
+    skill.add_argument("--json",action="store_true")
     return p
 
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
         if args.cmd=="demo": return demo()
+        if args.cmd=="install-skill":
+            from .skill_install import install_skill
+            result=install_skill(Path(args.project),args.client)
+            print(json.dumps(result,indent=2) if args.json else f"Installed {result['relative_path']}. Reload the client. No global configuration changed.")
+            return 0
         if args.cmd=="doctor":
             import importlib.util
             print(f"ReportRift {__version__}\nCSV/TSV/JSON: ready\nXLSX: {'ready (optional openpyxl)' if importlib.util.find_spec('openpyxl') else 'unavailable; install reportrift[xlsx] or export CSV'}\nNetwork: not used\nNo files changed.")

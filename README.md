@@ -58,8 +58,11 @@ You will see the equal-total failure above, a corrected PASS, and a report with 
 | Text / Markdown | Recompute declared `Label: decimal` lines from source counts and sums |
 | Grouped report | Recompute sums and optional counts by segment, even when the overall total matches |
 | Delivery contract | Run multiple checks against pinned source bytes; report contract and input hashes |
+| Approved changes | Verify exactly which keyed cells may change; unchanged required edits fail |
+| Nested JSON | Explicit typed pointer equality, presence, absence, type and length |
+| File artifacts | Fingerprint, byte bounds and literal UTF-8 assertions |
 | Replayable receipt | Re-run a pinned contract, reject changed candidate bytes or modified results |
-| JSON / terminal / HTML output | Machine-readable results and a local, human-readable report |
+| JSON / terminal / HTML / JUnit output | Machine-readable results and a local, human-readable report |
 
 ### 1 · Compare an export
 
@@ -116,14 +119,36 @@ python -m reportrift replay examples/contract.json result.json --contract-sha256
 
 A reproduced FAIL still returns 1. A stale or modified receipt returns INVALID (2), even if edits only reordered candidate rows. A malicious executor controlling both the verifier and trusted inputs is outside the trust model.
 
+## More than a diff: approve what may change
+
+<img src="assets/approved-change.png" width="100%" alt="Seven designed controls on public weather data: one approved change passes; unchanged, extra edits, missing rows, duplicates, bad metadata and incomplete report are blocked."/>
+
+A file diff cannot know which edit was authorized. A reviewed `edit` check
+requires exact changes while protecting every other keyed cell; `json` verifies
+nested delivery metadata; `artifact` checks actual delivered files. One contract
+binds the checks and can produce a receipt and JUnit XML for CI.
+
+On the NOAA-derived 1,461-row table, a hypothetical approved edit passes.
+An unchanged output, unauthorized second edit, missing row, duplicate row,
+bad metadata and incomplete report are blocked. **7/7 expected outcomes**;
+a raw equivalence diff cannot distinguish an approved edit from a harmful one.
+
+[New check types and CI](docs/deliverables.md) · [Reproduce seven controls](lab/authorized_changes.py) · [Observed results](lab/authorized_changes_results.json).
+
 ## Make it an agent skill
 
 1. Install this local checkout with `python -m pip install .` in a dedicated environment, or use `python -m reportrift` from the checkout.
 2. For Excel value-only support: `python -m pip install ".[xlsx]"`.
-3. Copy the supplied [`skills/reportrift/`](skills/reportrift/) folder into a skills location your client documents (for example the project skills directory in Claude Code or a compatible client). It never modifies your agent's config or home directory automatically.
+3. Install the bundled skill into a specific existing project (no global changes, never overwrites):
+   ```sh
+   reportrift install-skill --client codex --project .
+   # or
+   reportrift install-skill --client claude --project .
+   ```
+   Reload the client. You can also manually copy [`skills/reportrift/`](skills/reportrift/). Project paths are based on the [OpenAI](https://developers.openai.com/api/reference/cli) and [Claude Code](https://code.claude.com/docs/en/skills) documentation.
 4. Example prompt: **“Make a delivery contract for this source file; show me the criteria for approval. Transform the data, run ReportRift against the approved contract, and report any discrepancies before saying done.”**
 
-This skill is plain Markdown plus a CLI. It works in agents capable of executing local Python commands. Native registration in each named product was not tested. No model calls are made by ReportRift.
+This skill is plain Markdown plus a CLI. It works in agents capable of executing local Python commands. Native registration in each named product was not tested. No model calls are made by ReportRift. Native client invocation is not yet certified.
 
 ## Connect with MCP (optional)
 
@@ -189,5 +214,7 @@ python -m reportrift demo
 [XLSX setup and limitations](docs/contract.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](docs/roadmap.md)
 
 Thanks to the open-source ecosystem. Agent Reach inspired the distribution pattern (one CLI, one skill, immediate demo); data reconciliation and deterministic testing are well-established ideas. ReportRift is an independent implementation, not a fork or a claim to invent them.
+
+[100k earned-star roadmap and launch research](docs/100k-launch.md).
 
 MIT license.
