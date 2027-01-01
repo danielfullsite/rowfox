@@ -1,0 +1,86 @@
+{
+  "applyflow": {
+    "repo": "3bdul7akeem20/ApplyFlow",
+    "revision": "f42f10ac11bdc15b813237c74d998f0f6dbf1529",
+    "issue": 23,
+    "files": {
+      "backend/app/services/exports.py": "fc6d672ba60bbc931852c7e7efc54dabd00954180189a4adc301268c342a45a5"
+    }
+  },
+  "radar": {
+    "repo": "ErBharatMalhotra/open-source-ai-radar",
+    "revision": "f70019f290c459652b1e026f340a4824e4bb7a7f",
+    "issue": 1,
+    "files": {
+      "src/radar/api/endpoints.py": "6d79230ccfb1f59415b578226f105c0130c5c8f85f5ab0af36ce82297262cab0"
+    }
+  },
+  "incite": {
+    "repo": "galenphall/incite-legacy",
+    "revision": "d5f7457cda1dd3f44a40226a5ecd5c8f2ddf7e24",
+    "issue": 6,
+    "files": {
+      "src/incite/export/json_export.py": "da742bdff0331f6b6caa28f309d30aae0e256e3f04e10927bafcf1c2828bfcaf",
+      "src/incite/export/csv_export.py": "df03a7be84d2d538958d0cf37dc7723550544bae8f7069b2cc16df72d98f357c"
+    }
+  },
+  "contrideck": {
+    "repo": "SiddheshCodes4554/ContriDeck",
+    "revision": "15f72bc89cedd423c6c7360eb2e11f81bdf09720",
+    "issue": 4,
+    "files": {
+      "src/Analytics.tsx": "ebf64ce99ccf3893f67b1b7e4e6778f184af461fb9e5c9b6fdc0d3ffbefbbeea"
+    }
+  },
+  "agent": {
+    "repo": "Humaidi1/Agent-Vault",
+    "revision": "fa00ceb023eebfdaa1f300d7025011f901dd913f",
+    "issue": 2,
+    "files": {
+      "src/lib/csv.ts": "abe83904494ba9081b48235dba25c25ab64e8a7c8878ec46accf00b2010193dd"
+    }
+  },
+  "slotly": {
+    "repo": "getslotly/slotly",
+    "revision": "bacdef104871debcd885a89ac9e79deb20fadffe",
+    "issue": 17,
+    "files": {
+      "src/lib/csv.ts": "b9ea33d4ce5f6d9e8bed8767e2602cfc770078a9c2bffad019b5a46f9715dbf6",
+      "src/lib/contacts-csv.ts": "92e6f9fbe657bd35dcec3c1b86a3990e8831daab28d656ab71e50df430f00866"
+    }
+  },
+  "spektra": {
+    "repo": "berameric/spektra",
+    "revision": "a0999b1fb085696d63dbeb4b9656e3018c8bf16d",
+    "issue": 19,
+    "files": {
+      "src/export.js": "ead821630bc2b908bfbfe407baadd036df6dadfda26f4de689f8a7352f7ac471"
+    }
+  },
+  "sidebarr": {
+    "repo": "PuraVidaThirteen/Sidebarr",
+    "revision": "c33128125d456931638adc4c53c7b9ba18d3e7d8",
+    "issue": 36,
+    "files": {
+      "src/utils/csv.ts": "470911dcd8d9d006457b17069a6e0e5b7de5bf842f00f470c68c829f8e577259"
+    }
+  },
+  "luna": {
+    "repo": "aysartv-ctrl/Luna-AI",
+    "revision": "b64333d44cb7844a7bacf3a77ca6e33715af6987",
+    "issue": 5,
+    "files": {
+      "backend/app/schemas.py": "bfbea9f6ac5ae981318b51fa2eb989e08e0e4f04e431c9ce7f509e99a6e459d3",
+      "backend/app/services/business.py": "b744cd41f6cb512262cc63e7cb179ea575bb4e0028208adbc7277a88cfd02bc4",
+      "backend/app/routers/business.py": "22e859c4c36928695970f77224f3c04b350bd29a0e82e077d6d878b914eec316"
+    }
+  },
+  "mv": {
+    "repo": "chnm/mv-django",
+    "revision": "a81a077d717fe3cb831bb3be8e79736ab2152513",
+    "issue": 85,
+    "files": {
+      "mapping_violence/resources.py": "f28cfc0859b990bb46aba608bd48d37e90465bd7bebb31365d45e9d247e0d966"
+    }
+  }
+}

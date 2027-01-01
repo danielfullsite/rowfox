@@ -87,7 +87,9 @@ python -m rowfox demo
 
 [Install the GitHub Action](docs/action.md) · [See a real CLI regression test](examples/llm-cost-ledger/)
 
-Compare a reviewed file with a generated export. Reordered rows pass. A changed amount, missing record or invalid key fails the check. The action uses the published 0.7.4 wheel and compares text literally.
+Compare a reviewed file with a generated export. Reordered rows pass. A changed amount, missing record or invalid key fails the check. The action uses the published 0.7.6 wheel and compares text literally.
+
+[10 reproducible export and import checks](examples/field-checks/) · [JSON and Excel timings](lab/formats/)
 
 ## On real exports
 
