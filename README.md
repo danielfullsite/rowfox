@@ -91,7 +91,7 @@ python -m rowfox demo
 
 Compare a reviewed file with a generated export. Reordered rows pass. A changed amount, missing record or invalid key fails the check. Check CSV, TSV, JSON or Excel by ID, including JSON against a spreadsheet. The Action compares cell text literally.
 
-**Two prices in cell B2. Which one ships?** In a controlled XLSX test, the first price was 99 and the second was the expected 10. Both comparison adapters accepted the file. Rowfox blocked it. [See the six historical comparisons and where orjson wins](lab/formats/).
+**Two prices in cell B2. Which one ships?** In a controlled XLSX test, the first price was 99 and the second was the expected 10. Both comparison adapters accepted the file. Rowfox blocked it. [See six historical comparisons and two stress tests with shuffled or edited rows](lab/formats/).
 
 [10 reproducible export and import checks](examples/field-checks/) · [JSON and Excel timings](lab/formats/)
 

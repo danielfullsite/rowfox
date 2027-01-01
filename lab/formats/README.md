@@ -1,4 +1,49 @@
-# Comparing historical exports with Rowfox 0.7.7
+# Historical export comparisons
+
+## Native checkout after 0.7.7
+
+The [measured GitHub build](https://github.com/danielfullsite/rowfox/tree/59797e92719c9b9a27d25e0dff70d5645252e37e) compares flat JSON strings by key and materializes only the differences needed for reporting. These results belong to the checkout. The 0.7.7 wheel measurements appear below.
+
+| Pair | Format | Rowfox median (ms) | Fastest other adapter (ms) | Other time / Rowfox |
+| --- | --- | ---: | ---: | ---: |
+| WTI | JSON | 3.725 | orjson · 16.592 | 4.45× |
+| VIX | JSON | 9.226 | orjson · 27.273 | 2.96× |
+| S&P 500 companies | JSON | 0.996 | orjson · 1.853 | 1.86× |
+| WTI | XLSX | 46.907 | calamine · 101.756 | 2.17× |
+| VIX | XLSX | 95.615 | calamine · 193.774 | 2.03× |
+| S&P 500 companies | XLSX | 17.131 | calamine · 20.447 | 1.19× |
+
+Each method reads two local files, hashes them, indexes rows and compares values. Rowfox also returns a diagnostic report. The benchmark verifies both file hashes and all three difference counts. One warmup and 12 timed runs per method in rotating order on one Linux CPython 3.12 host. These are converted historical CSV revisions with string values. We used these inputs during development. Excel runs use the existing reader. Compare within a row only.
+
+[WTI samples](keyed-wti.json) · [VIX and company samples](keyed-companies-vix.json) · [Control outcomes unchanged from 0.7.7](v0.7.7-controls.json)
+
+### Reordered and heavily edited exports
+
+The 0.7.7 wheel lost the last two scenarios. We repeated the same test with the new build, alternating method order for 100 timed runs per method after warmup. The first row repeats the historical case in a separate run.
+
+| Company JSON | Changed rows | Rowfox median (ms) | orjson adapter median (ms) | Other time / Rowfox |
+| --- | ---: | ---: | ---: | ---: |
+| Historical revision | 2 | 1.047 | 2.154 | 2.06× |
+| Shuffled with seed 77 | 2 | 1.018 | 1.751 | 1.72× |
+| Every company name changed | 503 | 1.202 | 1.746 | 1.45× |
+
+[All 600 samples](keyed-sensitivity.json) · [Parity tests](../../tests/test_json_pair.py)
+
+This measures full reconciliation. A decoder-only benchmark would answer a different question. The optimized path requires an exact, unredacted single string key, consistent field order, and simple unescaped text. Other inputs still go through the general readers. For strict CSV accuracy, see the [32-case tie](../COMPETITIVE.md).
+
+To reproduce, use a clean checkout at the measured commit with CPython 3.12 and a C++17 compiler. The version field in the raw outputs still reads 0.7.7. Verify the native extension before measuring.
+
+```sh
+python -m pip install setuptools orjson==3.13.0 pandas==3.1.2 openpyxl==3.1.5 python-calamine==0.12.0
+python setup.py build_ext --inplace
+python -c 'from rowfox._scan import json_changes'
+python -m lab.formats.controls
+python -m lab.formats.run
+python -m lab.formats.holdout
+python -m lab.formats.sensitivity
+```
+
+## Comparing historical exports with Rowfox 0.7.7
 
 On three historical pairs converted from CSV, native Rowfox had the lowest median in all six full comparisons. **Row order matters for speed.** On the company JSON pair, the orjson adapter won when we shuffled the rows or changed every company name.
 
