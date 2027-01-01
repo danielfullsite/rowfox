@@ -1,5 +1,5 @@
 name: Rowfox CSV check
-description: Compare two CSV or TSV files by a unique key using the published Rowfox 0.7.4 CLI
+description: Compare two CSV or TSV files by a unique key using the published Rowfox 0.7.6 CLI
 inputs:
   source:
     description: Path to the reviewed file
@@ -25,5 +25,5 @@ runs:
         trap 'rm -rf "$work"' EXIT
         python -I -m venv "$work/venv"
         py="$work/venv/bin/python"
-        "$py" -I -m pip install --disable-pip-version-check --only-binary=:all: --no-deps rowfox==0.7.4
+        "$py" -I -m pip install --disable-pip-version-check --only-binary=:all: --no-deps rowfox==0.7.6
         "$py" -I -m rowfox gate --key="$ROWFOX_KEY" -- "$ROWFOX_SOURCE" "$ROWFOX_CANDIDATE"
