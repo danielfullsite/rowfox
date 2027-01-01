@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="t d">
+<title id="t">Rowfox 0.7.4 keyed CSV verification benchmark</title>
+<desc id="d">Two million rows per file, one changed cell; medians for five equivalent counts-and-hashes comparisons on one Linux host.</desc>
+<rect width="1200" height="740" rx="24" fill="#111213"/>
+<g font-family="Inter,Arial,sans-serif">
+<text x="54" y="49" fill="#f44b1a" font-size="24" font-weight="700" letter-spacing="3">ROWFOX / 0.7.4</text>
+<text x="1146" y="49" fill="#9fa0a1" font-size="21" text-anchor="end">CSV GATE · 2027-01-01</text>
+<text x="54" y="124" fill="#fff9ed" font-size="57" font-weight="700">2M rows per file.</text>
+<text x="54" y="181" fill="#f44b1a" font-size="57" font-weight="700">1 changed cell.</text>
+<text x="54" y="228" fill="#d1d2d2" font-size="25">All five found the same error and matching digests.</text>
+<text x="54" y="285" fill="#fff9ed" font-size="26" font-weight="700">Rowfox 0.7.4</text>
+<text x="1146" y="285" fill="#f44b1a" font-size="30" text-anchor="end" font-weight="700">1.708 s</text>
+<rect x="54" y="301" width="1092" height="15" rx="7" fill="#303235"/>
+<rect x="54" y="301" width="363.3" height="15" rx="7" fill="#f44b1a"/>
+<text x="54" y="359" fill="#fff9ed" font-size="26" >DuckDB · 4 threads</text>
+<text x="1146" y="359" fill="#a2a4a6" font-size="30" text-anchor="end" >2.034 s</text>
+<rect x="54" y="375" width="1092" height="15" rx="7" fill="#303235"/>
+<rect x="54" y="375" width="432.6" height="15" rx="7" fill="#a2a4a6"/>
+<text x="54" y="433" fill="#fff9ed" font-size="26" >Polars · decimal38</text>
+<text x="1146" y="433" fill="#a2a4a6" font-size="30" text-anchor="end" >3.584 s</text>
+<rect x="54" y="449" width="1092" height="15" rx="7" fill="#303235"/>
+<rect x="54" y="449" width="762.3" height="15" rx="7" fill="#a2a4a6"/>
+<text x="54" y="507" fill="#fff9ed" font-size="26" >Polars · exact strings</text>
+<text x="1146" y="507" fill="#a2a4a6" font-size="30" text-anchor="end" >4.636 s</text>
+<rect x="54" y="523" width="1092" height="15" rx="7" fill="#303235"/>
+<rect x="54" y="523" width="986.2" height="15" rx="7" fill="#a2a4a6"/>
+<text x="54" y="581" fill="#fff9ed" font-size="26" >DataComPy · Polars</text>
+<text x="1146" y="581" fill="#a2a4a6" font-size="30" text-anchor="end" >5.134 s</text>
+<rect x="54" y="597" width="1092" height="15" rx="7" fill="#303235"/>
+<rect x="54" y="597" width="1092.0" height="15" rx="7" fill="#a2a4a6"/>
+<path d="M54 647H1146" stroke="#444648"/>
+<text x="54" y="681" fill="#b5b7b8" font-size="20">Median of 3 warm runs · NOAA-derived shuffled CSVs · one Linux host</text>
+<text x="54" y="713" fill="#fff9ed" font-size="20">github.com/danielfullsite/rowfox</text>
+<text x="1146" y="713" text-anchor="end" fill="#f44b1a" font-size="20">lab/POLARS.md</text>
+</g></svg>

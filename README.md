@@ -30,7 +30,7 @@ With [uv](https://docs.astral.sh/uv/), try the published package in one command 
 uvx rowfox==0.7.4 demo
 ```
 
-Or install in a dedicated Python environment with `python -m pip install rowfox==0.7.4`. The PyPI wheel is portable, pure Python; the native CSV benchmark uses the compiled extension, not this wheel.
+Or install in a dedicated Python environment with `python -m pip install rowfox==0.7.4`. PyPI now includes native platform wheels and a portable pure-Python fallback. Check your installation with `uvx rowfox==0.7.4 doctor`; `File gate: native + python` confirms the compiled engine. The benchmark uses the native extension.
 
 For a reviewed Git commit, use `uvx --from git+https://github.com/danielfullsite/rowfox@<reviewed-commit-SHA> rowfox demo`.
 
@@ -70,6 +70,12 @@ large ASCII inputs and aligned simple quoted/UTF-8 files. Complex CSV syntax or 
 Three warm runs per method in rotating order on one Linux host. Each CSV repeats 1,461 NOAA observations with generated IDs. All methods read both files, validate keys and numbers, compare counts and hash both inputs. The DuckDB adapter uses a narrower decimal range appropriate for this fixture. Other files and machines can change the ranking.
 
 [Reproduce this test](lab/DUCKDB.md#073-disordered-native-gate) · [Every sample](lab/random-results.json) · [Tested wheels and checksums](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3)
+
+### New: 0.7.4 vs Polars and DataComPy
+
+![Two million rows per file, one changed cell. Native Rowfox 1.708 s, DuckDB 2.034 s, Polars decimal38 3.584 s, Polars exact strings 4.636 s, DataComPy with Polars 5.134 s.](assets/benchmark-polars.svg)
+
+All five configured comparisons found exactly one changed cell with the same row counts and input digests; on this host Rowfox was **3.00× as fast as DataComPy + Polars** and **2.10× as fast as the validated Polars DECIMAL(38,12) route**. All three strict correctness adapters also passed 32/32 controls. These are scoped, independent adapters on one valid NOAA-derived CSV workload, not general engine rankings. [Methodology and raw results](lab/POLARS.md).
 
 ### Earlier ordered-file benchmark (0.7.1)
 

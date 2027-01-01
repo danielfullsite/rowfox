@@ -1,0 +1,387 @@
+{
+  "versions": {
+    "rowfox": "0.7.4",
+    "polars": "2.2.0",
+    "datacompy": "1.3.0",
+    "duckdb": "2.0.1"
+  },
+  "python": "3.12.16",
+  "polars_threads": 4,
+  "records": [
+    {
+      "case": "NOAA-identical",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-row_reorder",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-column_reorder",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-decimal_spelling",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-equal_total_transfer",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-drop_zero_precipitation",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-add_fake_day",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-wrong_category",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-max_temp_error",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-wind_error",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-missing_column",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-extra_column",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-duplicate_identical_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-duplicate_conflicting_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-empty_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-invalid_decimal",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-extra_cell",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "NOAA-duplicate_header",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-identity",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-reverse",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-equivalent_decimal",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-add_zero",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "polars_strict": "PASS",
+      "datacompy_polars_strict": "PASS",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-high_precision_integer",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-fractional_precision",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-literal_na_to_blank",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-code_leading_zero",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-key_leading_zero",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-missing_row",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-unapproved_addition",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "polars_strict": "FAIL",
+      "datacompy_polars_strict": "FAIL",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-duplicate_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-invalid_exponent",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    },
+    {
+      "case": "PRECISION-blank_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "polars_strict": "INVALID",
+      "datacompy_polars_strict": "INVALID",
+      "errors": {}
+    }
+  ],
+  "timing": [
+    {
+      "rows_per_file": 500000,
+      "bytes_per_file": [
+        20985070,
+        20985072
+      ],
+      "engine": "native",
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 500000,
+        "changed_rows": 1,
+        "source_rows": 500000,
+        "candidate_rows": 500000,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "d1861acea6e155ddb3ce7ad2c105a81eab567412a50dcadf4d72025b1bc67ba5",
+        "candidate_sha256": "0fe3722e685ccce592cff5a6a1ba1b3787c238170406cbcb7707d140f4139bd0"
+      },
+      "samples_ms": {
+        "rowfox_native": [
+          435.907,
+          271.75,
+          217.522
+        ],
+        "polars_exact": [
+          995.486,
+          888.565,
+          881.817
+        ],
+        "polars_decimal38": [
+          1032.358,
+          638.645,
+          646.515
+        ],
+        "datacompy_polars": [
+          1062.651,
+          1090.508,
+          881.772
+        ],
+        "duckdb_4_threads": [
+          625.923,
+          647.006,
+          538.468
+        ]
+      },
+      "median_ms": {
+        "rowfox_native": 271.75,
+        "polars_exact": 888.565,
+        "polars_decimal38": 646.515,
+        "datacompy_polars": 1062.651,
+        "duckdb_4_threads": 625.923
+      }
+    },
+    {
+      "rows_per_file": 2000000,
+      "bytes_per_file": [
+        83939833,
+        83939834
+      ],
+      "engine": "native",
+      "expected": {
+        "status": "FAIL",
+        "matched_rows": 2000000,
+        "changed_rows": 1,
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "5ccdbfe2442f0d7449aa7c1b977b51edfe74daa97372d283d069dfec5bda9e72",
+        "candidate_sha256": "99d61034a9b0d032cd4b72cf83f120bc1be4942cde3f37768c9f876c698c82ce"
+      },
+      "samples_ms": {
+        "rowfox_native": [
+          1247.355,
+          1708.084,
+          2021.171
+        ],
+        "polars_exact": [
+          4636.436,
+          4732.339,
+          4502.442
+        ],
+        "polars_decimal38": [
+          3566.129,
+          3905.803,
+          3583.861
+        ],
+        "datacompy_polars": [
+          5133.97,
+          5246.398,
+          4349.107
+        ],
+        "duckdb_4_threads": [
+          2033.864,
+          1928.13,
+          2167.377
+        ]
+      },
+      "median_ms": {
+        "rowfox_native": 1708.084,
+        "polars_exact": 4636.436,
+        "polars_decimal38": 3583.861,
+        "datacompy_polars": 5133.97,
+        "duckdb_4_threads": 2033.864
+      }
+    }
+  ],
+  "source_distribution_sha256": "0d66554e4ee20665aa02705b01b29b85d6ba1f30054365f8aeefdcd55ac420b8",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "configured_polars_threads": 4,
+    "configured_duckdb_threads": 4
+  },
+  "methodology": "One warm-up; three measurements in rotating method order. NOAA-derived seeded random files; exactly one altered numeric cell. All adapters report exact row counts and hash both inputs. Strict correctness set uses stdlib validation for Polars and DataComPy; timed native Polars has valid rectangular input only."
+}
