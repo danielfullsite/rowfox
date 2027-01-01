@@ -1,0 +1,237 @@
+{
+  "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+  "contract_sha256": "4e82c37c6c163119fcd46ac6c435b1943e394c552cfc7b88c74ae9b8356e01d3",
+  "source_rows": 1461,
+  "source_precipitation_mm": "4426.0",
+  "scope": "Real historical records, authored candidate defects; demonstration contract pin, not external human approval.",
+  "before": {
+    "schema": "reportrift.contract.v1",
+    "status": "FAIL",
+    "contract_sha256": "4e82c37c6c163119fcd46ac6c435b1943e394c552cfc7b88c74ae9b8356e01d3",
+    "contract_pin_verified": true,
+    "checks": [
+      {
+        "id": "source-export",
+        "result": {
+          "schema": "reportrift.compare.v1",
+          "status": "FAIL",
+          "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+          "candidate_sha256": "1b6db6edfb0a0efe41f165c13960471fd0ac00897f7b8ead57d2136fcfbe5370",
+          "source_rows": 1461,
+          "candidate_rows": 1461,
+          "matched_rows": 1461,
+          "missing_rows": 0,
+          "added_rows": 0,
+          "changed_rows": 2,
+          "findings": [
+            {
+              "code": "CHANGED_CELL",
+              "row": "2012-01-02",
+              "field": "precipitation",
+              "expected": "10.9",
+              "actual": "9.9"
+            },
+            {
+              "code": "CHANGED_CELL",
+              "row": "2012-01-03",
+              "field": "precipitation",
+              "expected": "0.8",
+              "actual": "1.8"
+            }
+          ],
+          "totals": [
+            {
+              "field": "precipitation",
+              "source": "4426.0",
+              "candidate": "4426.0",
+              "equal": true
+            },
+            {
+              "field": "temp_max",
+              "source": "24017.5",
+              "candidate": "24017.5",
+              "equal": true
+            },
+            {
+              "field": "temp_min",
+              "source": "12031.0",
+              "candidate": "12031.0",
+              "equal": true
+            },
+            {
+              "field": "wind",
+              "source": "4735.3",
+              "candidate": "4735.3",
+              "equal": true
+            }
+          ],
+          "tolerance": "0",
+          "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+        }
+      },
+      {
+        "id": "weather-breakdown",
+        "result": {
+          "schema": "reportrift.group.v1",
+          "status": "FAIL",
+          "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+          "candidate_sha256": "beddef680c963a0cd5676d9610bf1fb0a4de33d240cb4fbc403f588744e41730",
+          "source_rows": 1461,
+          "source_groups": 5,
+          "candidate_groups": 5,
+          "source_total": "4426.0",
+          "candidate_total": "4426.0",
+          "totals_equal": true,
+          "findings": [
+            {
+              "code": "GROUP_TOTAL_MISMATCH",
+              "group": [
+                "drizzle"
+              ],
+              "metric": "sum",
+              "expected": "0.0",
+              "actual": "1.0"
+            },
+            {
+              "code": "GROUP_TOTAL_MISMATCH",
+              "group": [
+                "fog"
+              ],
+              "metric": "sum",
+              "expected": "0.0",
+              "actual": "-1.0"
+            }
+          ],
+          "tolerance": "0",
+          "scope": "Declared grouped sums and optional counts only; not row-level equivalence, source truth or semantic review."
+        }
+      },
+      {
+        "id": "reported-claims",
+        "result": {
+          "schema": "reportrift.claims.v1",
+          "status": "FAIL",
+          "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+          "report_sha256": "d03b2cb62f540084d399eae91d3a177b91bf558f962ba92b52703373d6ae48ec",
+          "spec_sha256": "86b056ae51e99163ff5b669d043f8d41d79282dc5fbbb34551ba8f86623309ff",
+          "source_rows": 1461,
+          "claims": [
+            {
+              "label": "Rainfall mm",
+              "status": "PASS",
+              "expected": "4426.0",
+              "actual": "4426.0"
+            },
+            {
+              "label": "Days",
+              "status": "MISMATCH",
+              "expected": "1461",
+              "actual": "1460"
+            }
+          ],
+          "scope": "Exact label: decimal lines only. Recomputes declared sums/counts; no claim extraction, prose verification, OCR, or semantic validation."
+        }
+      }
+    ],
+    "scope": "Only reviewed manifest checks and pinned source bytes. A contract hash is meaningful only when independently trusted; this is not an attestation, semantic review or sandbox."
+  },
+  "after": {
+    "schema": "reportrift.contract.v1",
+    "status": "PASS",
+    "contract_sha256": "4e82c37c6c163119fcd46ac6c435b1943e394c552cfc7b88c74ae9b8356e01d3",
+    "contract_pin_verified": true,
+    "checks": [
+      {
+        "id": "source-export",
+        "result": {
+          "schema": "reportrift.compare.v1",
+          "status": "PASS",
+          "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+          "candidate_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+          "source_rows": 1461,
+          "candidate_rows": 1461,
+          "matched_rows": 1461,
+          "missing_rows": 0,
+          "added_rows": 0,
+          "changed_rows": 0,
+          "findings": [],
+          "totals": [
+            {
+              "field": "precipitation",
+              "source": "4426.0",
+              "candidate": "4426.0",
+              "equal": true
+            },
+            {
+              "field": "temp_max",
+              "source": "24017.5",
+              "candidate": "24017.5",
+              "equal": true
+            },
+            {
+              "field": "temp_min",
+              "source": "12031.0",
+              "candidate": "12031.0",
+              "equal": true
+            },
+            {
+              "field": "wind",
+              "source": "4735.3",
+              "candidate": "4735.3",
+              "equal": true
+            }
+          ],
+          "tolerance": "0",
+          "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+        }
+      },
+      {
+        "id": "weather-breakdown",
+        "result": {
+          "schema": "reportrift.group.v1",
+          "status": "PASS",
+          "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+          "candidate_sha256": "3cf44d966fc316b6b53fa58cb41e928c8439cd54fdbd98fb67fd26197a4b584a",
+          "source_rows": 1461,
+          "source_groups": 5,
+          "candidate_groups": 5,
+          "source_total": "4426.0",
+          "candidate_total": "4426.0",
+          "totals_equal": true,
+          "findings": [],
+          "tolerance": "0",
+          "scope": "Declared grouped sums and optional counts only; not row-level equivalence, source truth or semantic review."
+        }
+      },
+      {
+        "id": "reported-claims",
+        "result": {
+          "schema": "reportrift.claims.v1",
+          "status": "PASS",
+          "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+          "report_sha256": "35b10a107bbf10985064959ddf1bf65f1570ee344c0e6de85caf6217b8b48560",
+          "spec_sha256": "86b056ae51e99163ff5b669d043f8d41d79282dc5fbbb34551ba8f86623309ff",
+          "source_rows": 1461,
+          "claims": [
+            {
+              "label": "Rainfall mm",
+              "status": "PASS",
+              "expected": "4426.0",
+              "actual": "4426.0"
+            },
+            {
+              "label": "Days",
+              "status": "PASS",
+              "expected": "1461",
+              "actual": "1461"
+            }
+          ],
+          "scope": "Exact label: decimal lines only. Recomputes declared sums/counts; no claim extraction, prose verification, OCR, or semantic validation."
+        }
+      }
+    ],
+    "scope": "Only reviewed manifest checks and pinned source bytes. A contract hash is meaningful only when independently trusted; this is not an attestation, semantic review or sandbox."
+  },
+  "failed_receipt_reproduced_exactly": true,
+  "old_receipt_rejected_after_repair": true
+}

@@ -29,3 +29,26 @@ Daniel highlighted https://github.com/danielfullsite/ARTEX. The public fork's po
 
 ### Benchmark pattern: Obscura
 Daniel also highlighted https://github.com/h4ckf0r0day/obscura and its visual benchmark card. Snapshot 1 ene 2027: Obscura 47.6k stars, Agent Reach 132.1k, MarkItDown 206k, anthropics/skills 214.3k according to each public GitHub page. Learn one-line positioning, simple proof, compatible entry points and good docs; do not infer causation or copy scraping/stealth functionality. ReportRift's honest comparison is the designed synthetic fault lab against an actual grand-total-only baseline: 7 of 7 valid failures flagged vs 1 of 7, 14 of 14 expected statuses overall. This is not a claim against a competing product or a population-level accuracy metric.
+
+### Competitive reality (2027-01-01)
+
+- [csv-diff](https://github.com/simonw/csv-diff): strong standalone literal
+  row diff. Actual version 1.2 benchmark and issue reproductions in the lab.
+- [pandas](https://pandas.pydata.org/docs/): the strong custom validator ties
+  ReportRift on every authored case. The claim is reusable workflow and
+  independent pinned evidence, not better numerical accuracy than pandas.
+- [Aivact](https://github.com/Aivact/Aivact): explicit approved record-change
+  contracts and independent verification. The overlap is material; its
+  reported scope includes controlled data mutations and SQLite. ReportRift
+  focuses on equivalent deliverable fidelity, grouped exports, report claims
+  and replay across artifacts. Aivact was not executed or scored here.
+- [excel-hygiene](https://github.com/BayramAnnakov/excel-hygiene): spreadsheet
+  mechanical checks plus AI-assisted reasoning. ReportRift's XLSX scope is
+  value-only against trusted source, deliberately not formula auditing.
+  This project was not executed or scored here.
+
+The launch headline should be "Your AI says done. Prove it." Evidence:
+18/18 on a public data comparison, 4 unsafe accepts when csv-diff is used as a
+delivery gate, a strong DIY baseline tie, two external issue reproductions,
+three-artifact contract + receipt. No general superiority claims. The next
+evidence must come from independent agent users testing their own deliverables.

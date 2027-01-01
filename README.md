@@ -12,7 +12,7 @@ Local • Open source • Python 3.10+ • No API keys • No runtime dependenci
 
 [English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/reportrift/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
 
-<img src="assets/demo.svg" width="840" alt="Actual synthetic demo: both totals are 200, but ReportRift flags a missing row and changed cell."/>
+<img src="assets/hero.png" width="100%" alt="Your AI says done. Prove it. A real historical weather-data export with two injected changed values and identical subtotal is rejected."/>
 
 </div>
 
@@ -145,13 +145,37 @@ This is not a correctness proof for the AI, a secure execution environment, a fi
 
 ## The benchmark that matters
 
-<img src="assets/benchmark.svg" alt="Synthetic benchmark: 7 of 7 valid failures flagged versus 1 of 7 for a grand-total-only check; 5,000 source rows."/>
+<img src="assets/real-benchmark.png" width="100%" alt="18 gate decisions over 1,461 real NOAA-derived observations. ReportRift 18/18, csv-diff 1.2 13/18, pandas 2.2.3 with custom validator 18/18."/>
 
-[Reproduce baseline and graphic](lab/benchmark_card.py) · [Machine-readable benchmark](lab/benchmark.json). No competitor product was tested.
+**18/18 correct acceptance decisions.** Same historical weather data, same designed mutations and controls; three actual tool implementations. csv-diff is a literal diff tool, not a policy validator. A capable custom pandas validator ties ReportRift. No performance or generalized accuracy claims.
+
+[Reproduce the benchmark](lab/REAL_WORLD.md) · [Per-case results](lab/real_world_results.json) · [Dataset provenance](lab/data/README.md).
+
+### Real, externally reported problems
+
+- [csv-diff #31](https://github.com/simonw/csv-diff/issues/31): reproduced the misleading removed-column result on 1.2. ReportRift rejects malformed input; an additional identical-duplicate control produces an empty csv-diff but INVALID in ReportRift.
+- [pandas #33037](https://github.com/pandas-dev/pandas/issues/33037): reproduced dropped extra values with a warning on pandas 2.2.3. ReportRift returns INVALID before conditionally approving a deliverable.
+
+[Reproductions and clean controls](lab/UPSTREAM.md). No upstream adoption implied.
+
+### The full delivery, not just a table diff
+
+One pinned contract checks a 1,461-row CSV export, a grouped weather summary and
+a Markdown report against the *same* historical source. The authored faulty
+delivery has correct aggregate rainfall but wrong individual rows, group totals
+and day count. Result: **3/3 checks FAIL → 3/3 PASS after repair**. The failed
+receipt replays exactly; attempting to reuse it after repair is INVALID.
+
+```sh
+python -m lab.delivery
+```
+
+[Machine-readable evidence](lab/delivery_results.json). This demo uses an
+independent lab-generated digest, not a human-approved production contract.
 
 ## Fault lab
 
-The [synthetic lab](lab/results.json) ran 14 declared controls/mutations against 5,000 invented rows, including equal-total corruption and grouped drift. All 14 produced their expected status. Reproduce with `python -m lab.run`. This is a designed test set, not a real-world detection-rate claim.
+The [synthetic lab](lab/results.json) ran 14 declared controls/mutations against 5,000 invented rows, including equal-total corruption and grouped drift. All 14 produced their expected status. Reproduce with `python -m lab.run`. [Grand-total baseline](lab/benchmark.json). This is a designed test set, not a real-world detection-rate claim.
 
 ## Reproduce / contribute
 

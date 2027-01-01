@@ -1,0 +1,82 @@
+{
+  "versions": {
+    "csv-diff": "1.2",
+    "pandas": "2.2.3"
+  },
+  "cases": [
+    {
+      "issue": "https://github.com/simonw/csv-diff/issues/31",
+      "fixture": "Published reproducer",
+      "csv_diff": {
+        "added": [],
+        "removed": [],
+        "changed": [],
+        "columns_added": [],
+        "columns_removed": [
+          "d"
+        ]
+      },
+      "reportrift": {
+        "status": "INVALID",
+        "reason": "CSV/TSV row width differs from header."
+      }
+    },
+    {
+      "issue": "https://github.com/simonw/csv-diff/issues/31",
+      "fixture": "Independent identical-duplicate control",
+      "csv_diff": {
+        "added": [],
+        "removed": [],
+        "changed": [],
+        "columns_added": [],
+        "columns_removed": []
+      },
+      "reportrift": {
+        "status": "INVALID",
+        "reason": "Duplicate row key; choose a unique identifier."
+      }
+    },
+    {
+      "issue": "https://github.com/simonw/csv-diff/issues/31",
+      "fixture": "Clean unique-key control",
+      "reportrift": {
+        "status": "PASS"
+      }
+    },
+    {
+      "issue": "https://github.com/pandas-dev/pandas/issues/33037",
+      "fixture": "Published malformed input, rectangular control",
+      "pandas_rows": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          6,
+          7,
+          8
+        ]
+      ],
+      "warnings": [
+        "Length of header or names does not match length of data. This leads to a loss of data with index_col=False."
+      ],
+      "reportrift": {
+        "status": "INVALID",
+        "reason": "CSV/TSV row width differs from header."
+      }
+    },
+    {
+      "issue": "https://github.com/pandas-dev/pandas/issues/33037",
+      "fixture": "Clean rectangular control",
+      "reportrift": {
+        "status": "PASS"
+      }
+    }
+  ]
+}
