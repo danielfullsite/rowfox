@@ -1,6 +1,8 @@
 <img src="../assets/logo.svg" width="72" alt="Rowfox">
 
 # Rowfox
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
+
 [**在线试用，无需安装**](https://danielfullsite.github.io/rowfox/) · 文件仅在浏览器本地处理。
 
 **0.7.3** · 每个 CSV 含 200 万行打乱顺序的数据。Rowfox 和四线程 DuckDB 适配器都找到了唯一的改动。同一台机器上预热后三次运行的中位数分别为 1.552 秒和 2.557 秒。[测试方法](../lab/DUCKDB.md) · [Excel 检查](xlsx-integrity.md) · [下载](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3)
