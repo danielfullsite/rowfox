@@ -12,6 +12,8 @@ Rowfox checks AI-generated exports against your source files, one ID at a time.
 
 </div>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
+
 <details>
 <summary><strong>Reveal the two errors and reproduce the check</strong></summary>
 
