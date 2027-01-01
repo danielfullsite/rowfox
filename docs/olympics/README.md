@@ -43,3 +43,9 @@ Open http://127.0.0.1:8080/olympics/ to play. No account, tracking scripts or sc
 Open a [Rowfox issue](https://github.com/danielfullsite/rowfox/issues/new) with the public model URL and revision, quantization, environment, runner version and all 24 raw answers from mine.json. Use the unchanged protocol on public data. Do not include tokens, private files or weights. Submissions need independent reproduction before inclusion. Tool-assisted runs and other prompts belong in separate experiments.
 
 Independent Rowfox project. No affiliation with the IOC or model providers.
+
+## Manual event
+
+[Run the one-message test](https://danielfullsite.github.io/rowfox/olympics/manual.html) · [Batch 01 prompt](batch.txt)
+
+This event uses a single conversation. It does not compete with the 24 separate local calls. Use a fresh chat with no tools, prior context or memory. Submit the original prompt exactly once. Report the date, displayed model and mode, and a provider-hosted public transcript of this dedicated run. Never share private chats. Keep the first reply. Record nonconforming replies as format failures without a numerical rank. Scored replies must contain lines 01 through 24 in order, one space and uppercase PASS or FAIL, with outer whitespace trimmed. Each match earns one point. Rank verified runs by total with tied ranks. Keep versions separate. The local evidence download cannot verify identity. Reviewers must compare the transcript, fixed prompt and recomputed counts before publication. Shared answers and public prompts can bias the results.

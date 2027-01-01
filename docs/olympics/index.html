@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
 </head><body>
 <header><a class="brand" href="https://github.com/danielfullsite/rowfox"><img src="fox.svg" alt="" width="46" height="46">Rowfox</a>
-<nav><a href="#board">Results</a><a class="git" href="https://github.com/danielfullsite/rowfox">☆ Star on GitHub</a></nav></header>
+<nav><a href="manual.html">Test a chat</a><a class="git" href="https://github.com/danielfullsite/rowfox">☆ Star on GitHub</a></nav></header>
 <main>
 <section id="arena" tabindex="-1">
 <div class="hero">
@@ -42,6 +42,7 @@
 <table><thead><tr><th>Instruct model</th><th>Valid<br>accepted</th><th>Errors<br>caught</th><th>Score</th></tr></thead><tbody id="ranking"></tbody></table>
 <p class="fine">24 CSV pairs · One response per model per pair · No tools. Always answering PASS or FAIL scores 12/24. Ties share rank. This is a small test of one prompt, not a general model rating.</p>
 <details id="audit"><summary>Inspect all 24 cases and raw answers</summary><div id="viewer"></div></details>
+<p><a href="manual.html">Test ChatGPT, Claude or Gemini in the manual event →</a></p>
 </section>
 <section class="notes"><h2>How it works</h2>
 <p>Each source has four historical Seattle daily highs in °C. We shuffled the exports. Twelve preserve the data. Four swap two values, four change one by 0.1°C and four omit a day. We introduced these errors deliberately.</p>

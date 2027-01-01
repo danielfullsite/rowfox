@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test a chat · The AI Spreadsheet Olympics</title>
+<meta name="description" content="One prompt. 24 CSV pairs. Check ChatGPT, Claude or Gemini by hand. Your scores stay on your device.">
+<meta property="og:image" content="https://danielfullsite.github.io/rowfox/olympics/card.png">
+<link rel="icon" href="fox.svg"><link rel="stylesheet" href="style.css">
+<style>
+main{max-width:800px;padding:36px 0}textarea{display:block;width:100%;padding:14px;border:1px solid #aaa;border-radius:12px;font:16px/1.4 monospace;background:white;margin:12px 0}
+#board{margin:30px 0;padding:24px}#board td{font-size:16px}#board td:last-child{color:#ffc49e}
+.actions{flex-wrap:wrap;gap:12px}section{margin:30px 0}#message{font-weight:bold}#message:focus{outline:2px dotted}
+@media(max-width:480px){#board td{font-size:14px}button{font-size:16px}}
+</style><script defer src="manual.js"></script></head>
+<body><header><a class="brand" href="./"><img src="fox.svg" width="46" height="46" alt="">Rowfox</a><a href="./">Play the game →</a></header>
+<main><div class="tag">Event 02 / Manual chat · Batch 01</div>
+<h2>One prompt.<br><em>24 decisions.</em></h2>
+<p>Which chat would you trust with an export? Try the same public CSV pairs in a fresh conversation. This is a separate event because the first contest gave models one pair per call.</p>
+<section id="board"><div class="tag">Verified runs</div>
+<table><thead><tr><th>Service</th><th>Score</th><th>Status</th></tr></thead><tbody>
+<tr><td>ChatGPT</td><td>—</td><td>Awaiting evidence</td></tr>
+<tr><td>Claude</td><td>—</td><td>Awaiting evidence</td></tr>
+<tr><td>Gemini</td><td>—</td><td>Awaiting evidence</td></tr>
+</tbody></table><p class="fine">No verified submissions yet. A blank score never counts as zero.</p></section>
+<section><h3>1. Copy the test</h3>
+<p>Use one new chat per service with memory and tools off. Send the whole prompt once, unchanged. Keep the first reply, even if it gets the format wrong. Use only access you already have at no extra cost.</p>
+<div class="actions"><button id="copyTest" disabled>Copy 24 cases</button><a href="batch.txt" target="_blank" rel="noopener">View prompt</a></div>
+<p id="status" role="status"></p>
+<div class="actions"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a></div>
+</section>
+<section><h3>2. Check the reply</h3>
+<label for="provider">Service </label><select id="provider"><option>ChatGPT</option><option>Claude</option><option>Gemini</option></select>
+<textarea id="reply" rows="6" maxlength="16000" aria-label="Original reply" spellcheck="false" placeholder="Paste the first reply here. Only include this test."></textarea>
+<div class="actions"><button id="score" disabled>Check 24 answers</button><button class="link" id="reset">Clear</button></div>
+<p id="message" tabindex="-1" aria-live="polite"></p>
+<div id="local" hidden><button id="download" class="dark">Save local evidence</button><p id="misses"></p></div>
+<p>Scoring runs in this tab. Your reply stays here unless you choose to share it. A downloaded file is self-reported and cannot prove who generated the answers.</p></section>
+<section><h3>3. Submit for review</h3><p>Send the first reply with its date, exact model label, settings and a public transcript showing the complete prompt and reply. Only share a dedicated conversation with no personal information. If you cannot share it safely, keep your score private.</p>
+<a href="https://github.com/danielfullsite/rowfox/issues/new?title=Manual%20event%2002%20-%20batch%2001">Open a review request ↗</a> · <a href="https://github.com/danielfullsite/rowfox/tree/main/docs/olympics#manual-event">Rules</a></section>
+</main></body></html>

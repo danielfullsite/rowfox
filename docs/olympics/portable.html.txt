@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The AI Spreadsheet Olympics • Rowfox</title>
+<meta name="description" content="Five CSV audits. Ten seconds each. Can you outscore three local models? Play the same cases and inspect every answer.">
+<meta property="og:image" content="https://danielfullsite.github.io/rowfox/olympics/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjYgMTEzKSBzY2FsZSgwLjc4NzY3MTIzMjg3NjcxMjQpIj48cGF0aCBmaWxsPSIjZmY0YjBiIiBkPSJNMCAzMzJMMjYgMjg4SDI2NUwyNzggMjU4SDY2TDkyIDIxNEgyOThMMzExIDE4NEgxMzVMMTYxIDE0MEgyOTNMMzM4IDBMNDA4IDg2TDQ0NyAxMEw0NzcgMTQ5TDUxNCAxOTNMNTg0IDIyNlE1NjYgMjcwIDUyNiAyNzBINDc4UTM5MiAyNzAgMzUxIDM2M1EzMjggMzMyIDI3MiAzMzJaIi8+PHBhdGggZmlsbD0iIzEyMTMxNSIgZD0iTTQ1NSAxNzJsMjUgMjUtMjUgMjUtMjUtMjVaIi8+PC9nPjwvc3ZnPgoK">
+<style>*{box-sizing:border-box}
+:root{--paper:#fff9ed;--orange:#ff5415;--ink:#191a17;--line:#c9c4b8}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.48 Arial,Helvetica,sans-serif}
+header,main,footer{width:min(1024px,92%);margin:auto}
+header,nav,.actions,.brand,.row{display:flex;align-items:center;gap:20px}
+header,.row{justify-content:space-between}
+header{height:80px;border-bottom:2px solid}
+a{color:inherit;font-weight:bold;text-underline-offset:4px}
+header a{text-decoration:none}
+.brand{font-size:28px;letter-spacing:-1.6px;font-weight:900;gap:3px}
+nav{font-size:15px}
+.git{border:1.5px solid;border-radius:100px;padding:8px 16px}
+section{outline:none}
+.hero{display:grid;grid-template-columns:1.28fr 1fr;align-items:center;overflow:hidden}
+.hero>div:first-child{padding:54px 0}
+.art{align-self:start}
+.art svg{display:block;width:100%}
+.tag,th,.mono,footer{font:bold 13px/1.4 monospace;letter-spacing:1px;text-transform:uppercase}
+h1,h2,h3{margin:18px 0;line-height:.94;letter-spacing:-.067em}
+h1{font-size:clamp(54px,7.85vw,89px);font-weight:900}
+h2{font-size:clamp(35px,5vw,58px)}
+h3{font-size:30px;letter-spacing:-1px}
+em{font-style:normal;color:#d93d04}
+p{max-width:740px}
+.hero p{font-size:clamp(16px,2vw,21px);letter-spacing:-.4px}
+button,select{font:inherit;font-weight:bold;cursor:pointer;padding:14px 25px;border:0;border-radius:10px;background:var(--orange);color:var(--ink)}
+button:hover,.git:hover{background:#ff834c;color:var(--ink)}
+button:disabled{opacity:.55}
+button.link{background:transparent;text-decoration:underline;text-underline-offset:5px;padding:10px}
+#board{background:var(--ink);padding:40px;color:var(--paper);border-radius:22px}
+#board .tag,#board b{color:#ff8754}
+#board p,.fine{color:#d6d2c8}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #ffffff36;padding:15px 4px}
+td{font-size:20px;font-weight:bold}
+th{color:#b8b9b5}
+td:first-child,th:first-child{text-align:left}
+small,.fine{display:block;font-size:14px;font-weight:400;letter-spacing:0}
+small{font:13px monospace;margin-top:4px}
+.fine{margin:20px 0}
+summary{cursor:pointer;font-weight:bold}
+#viewer{padding-top:20px}
+pre{overflow:auto;white-space:pre-wrap;font-size:14px}
+.notes,footer{padding:36px 0}
+footer{border-top:1px solid;color:#6e6455;font-size:11px}
+.game{max-width:650px;margin:30px auto 48px}
+.game td,.game th{border-color:var(--line);padding:10px 3px;color:inherit}
+.game .bad{color:#bb3000;background:#ffe3ce}
+.game .actions{margin:20px 0;gap:10px}
+.game .actions button{flex:1}
+.dark{background:var(--ink);color:var(--paper)}
+#track{background:#e7dfce;height:6px;margin:12px 0}
+#bar{height:100%;background:var(--orange)}
+#feedback{font-size:16px}
+#copy{overflow-wrap:anywhere;user-select:all}
+#numbers{font-size:76px;font-weight:900;letter-spacing:-6px;line-height:1}
+@media(max-width:740px){
+body{font-size:16px}
+header{height:64px}
+.brand{font-size:23px;gap:0}.brand img{width:36px;height:36px}
+nav{font-size:13px;gap:12px}.git{padding:7px 9px}
+.hero{display:block;position:relative}.art{position:absolute;width:30%;top:0;right:-1%;z-index:-1}
+.hero>div:first-child{padding:26px 0 32px}
+h1{font-size:clamp(40px,11.35vw,73px);margin-top:26px}
+.tag,th{font-size:11px;letter-spacing:.3px}
+#board{padding:26px 14px;border-radius:15px}
+td{font-size:15px}small{font-size:11px}
+.game{margin:20px auto 28px}.game h2{font-size:34px}.game td{font-size:17px}.game td,.game th{padding:8px 2px}
+button{padding:14px 16px}
+.game p{margin:10px 0}.game .actions{margin:12px 0}
+}
+@media(max-width:370px){nav a:first-child{display:none}#board td{font-size:13px}.game td{font-size:15px}.art{width:26%}}
+</style>
+</head><body>
+<header><a class="brand" href="https://github.com/danielfullsite/rowfox"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjYgMTEzKSBzY2FsZSgwLjc4NzY3MTIzMjg3NjcxMjQpIj48cGF0aCBmaWxsPSIjZmY0YjBiIiBkPSJNMCAzMzJMMjYgMjg4SDI2NUwyNzggMjU4SDY2TDkyIDIxNEgyOThMMzExIDE4NEgxMzVMMTYxIDE0MEgyOTNMMzM4IDBMNDA4IDg2TDQ0NyAxMEw0NzcgMTQ5TDUxNCAxOTNMNTg0IDIyNlE1NjYgMjcwIDUyNiAyNzBINDc4UTM5MiAyNzAgMzUxIDM2M1EzMjggMzMyIDI3MiAzMzJaIi8+PHBhdGggZmlsbD0iIzEyMTMxNSIgZD0iTTQ1NSAxNzJsMjUgMjUtMjUgMjUtMjUtMjVaIi8+PC9nPjwvc3ZnPgoK" alt="" width="46" height="46">Rowfox</a>
+<nav><a href="https://danielfullsite.github.io/rowfox/olympics/manual.html">Test a chat</a><a class="git" href="https://github.com/danielfullsite/rowfox">☆ Star on GitHub</a></nav></header>
+<main>
+<section id="arena" tabindex="-1">
+<div class="hero">
+<div><div class="tag">Event 01 &nbsp; / &nbsp; CSV audit</div>
+<h1>The AI<br>Spreadsheet<br><em>Olympics</em></h1>
+<p>Can you beat three small AI models?<br>Check five exports. You get 10 seconds each.</p>
+<div class="actions"><button id="start" disabled>Play now →</button><button id="practice" class="link" disabled>Untimed</button></div></div>
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 400 420" role="presentation">
+<defs><pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0V9" stroke="#fff4d9" stroke-width="3"/></pattern>
+<path id="arc" d="M86 268a114 114 0 1 1 228 0"/></defs>
+<g transform="rotate(10 200 204)">
+<path d="M35 -20H145L244 189H134Z" fill="#202120"/>
+<path d="M40 -20H133L232 189H139Z" fill="url(#lines)"/>
+<path d="M255 -20H365L266 189H156Z" fill="#fa500f"/>
+<path d="M272 -20H292L193 189H173ZM326 -20H346L247 189H227Z" fill="#ffb189"/>
+<circle cx="206" cy="272" r="142" fill="#191a17"/>
+<circle cx="200" cy="264" r="142" stroke="#191a17" stroke-width="4" fill="#ff571c"/>
+<circle cx="200" cy="264" r="130" stroke="#191a17" stroke-width="2" fill="none"/>
+<circle cx="200" cy="264" r="99" stroke="#191a17" stroke-width="3" fill="#fff8e9"/>
+<text font-size="17" font-weight="900" letter-spacing="3" fill="#191a17"><textPath href="#arc" startOffset="50%" text-anchor="middle">R O W F O X</textPath></text>
+<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjYgMTEzKSBzY2FsZSgwLjc4NzY3MTIzMjg3NjcxMjQpIj48cGF0aCBmaWxsPSIjZmY0YjBiIiBkPSJNMCAzMzJMMjYgMjg4SDI2NUwyNzggMjU4SDY2TDkyIDIxNEgyOThMMzExIDE4NEgxMzVMMTYxIDE0MEgyOTNMMzM4IDBMNDA4IDg2TDQ0NyAxMEw0NzcgMTQ5TDUxNCAxOTNMNTg0IDIyNlE1NjYgMjcwIDUyNiAyNzBINDc4UTM5MiAyNzAgMzUxIDM2M1EzMjggMzMyIDI3MiAzMzJaIi8+PHBhdGggZmlsbD0iIzEyMTMxNSIgZD0iTTQ1NSAxNzJsMjUgMjUtMjUgMjUtMjUtMjVaIi8+PC9nPjwvc3ZnPgoK" x="108" y="172" width="184" height="184"/>
+<text x="200" y="388" font-size="22" text-anchor="middle">✦　✦　✦</text>
+</g></svg></div></div>
+</section>
+<section id="board">
+<div class="tag">Local models &nbsp; / &nbsp; Run 01</div>
+<h2>Model standings</h2>
+<p id="insight" aria-live="polite">Loading measured results…</p>
+<table><thead><tr><th>Instruct model</th><th>Valid<br>accepted</th><th>Errors<br>caught</th><th>Score</th></tr></thead><tbody id="ranking"></tbody></table>
+<p class="fine">24 CSV pairs · One response per model per pair · No tools. Always answering PASS or FAIL scores 12/24. Ties share rank. This is a small test of one prompt, not a general model rating.</p>
+<details id="audit"><summary>Inspect all 24 cases and raw answers</summary><div id="viewer"></div></details>
+<p><a href="https://danielfullsite.github.io/rowfox/olympics/manual.html">Test ChatGPT, Claude or Gemini in the manual event →</a></p>
+</section>
+<section class="notes"><h2>How it works</h2>
+<p>Each source has four historical Seattle daily highs in °C. We shuffled the exports. Twelve preserve the data. Four swap two values, four change one by 0.1°C and four omit a day. We introduced these errors deliberately.</p>
+<p>A separate Python check labels each pair by comparing sorted rows. Rowfox 0.7.6 agreed on 24/24. It runs code with a specified key, so it sits outside the model ranking.</p>
+<p>Your five rounds use the same data and stored model answers. Only you have a timer. Scores stay in your browser. Shared links repeat the same five cases without sending your answers.</p>
+<a href="https://github.com/danielfullsite/rowfox/tree/main/docs/olympics">Reproduce or enter a model ↗︎</a> &nbsp; <a href="https://danielfullsite.github.io/rowfox/olympics/results.json">Raw JSON ↓</a> &nbsp; <a href="https://github.com/danielfullsite/rowfox/blob/main/lab/data/README.md">Data source ↗︎</a>
+</section>
+</main><footer>Independent experiment by Rowfox. No affiliation with the IOC or model providers.</footer>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+let data,models,seed,ids,index,timed,tick,deadline,active,historyLog;
+const norm=s=>s.trim().toUpperCase();
+const ok=(m,i)=>norm(m.answers[i])===data.cases[i].expected;
+const hits=(m,list)=>list.filter(i=>ok(m,i)).length;
+function init(d){
+  data=d;
+  models=d.models.map(m=>{
+    const total=d.cases.map((_,i)=>i);
+    const clean=hits(m,total.filter(i=>d.cases[i].expected==='PASS'));
+    return {...m,clean,score:hits(m,total)};
+  }).sort((a,b)=>b.score-a.score);
+  $('ranking').innerHTML=models.map(m=>'<tr><td>'+(models.findIndex(x=>x.score===m.score)+1)+'　'+m.name+'<small>'+m.quant+'</small></td><td>'+m.clean+'/12</td><td>'+(m.score-m.clean)+'/12</td><td><b>'+m.score+'/24</b></td></tr>').join('');
+  $('insight').textContent='Same score, opposite mistakes. SmolLM2 360M rejected every export. Qwen2.5 0.5B accepted every one.';
+  $('viewer').innerHTML='<select aria-label="Choose a case" id="case">'+d.cases.map((c,i)=>'<option value="'+i+'">Case '+(i+1)+' · '+c.kind+'</option>').join('')+'</select><pre id="raw"></pre>';
+  const inspect=()=>{
+    const i=Number($('case').value),c=data.cases[i];
+    $('raw').textContent='Source → export (°C)\n'+rows(c).map(r=>r.join('   ')).join('\n')+'\n\nExpected '+c.expected+'\n'+models.map(m=>m.name+'  '+JSON.stringify(m.answers[i])).join('\n')+'\n\n'+d.checks[i];
+  };
+  inspect();$('case').onchange=inspect;
+  for(const id of ['start','practice']){
+    $(id).disabled=false;
+    $(id).onclick=()=>start(id==='start',Number(new URLSearchParams(location.search).get('r'))>>>0);
+  }
+}
+function rows(c){
+  const map=new Map(c.export);
+  return c.source.map(([k,v])=>[k,v,map.get(k)??'—']);
+}
+function start(clock,s){
+  seed=s||crypto.getRandomValues(new Uint32Array(1))[0]||29;
+  let state=seed;
+  const pool=data.cases.map((_,i)=>i);
+  ids=Array.from({length:5},()=>{
+    state=(Math.imul(1664525,state)+1013904223)>>>0;
+    return pool.splice(Math.floor(state/4294967296*pool.length),1)[0];
+  });
+  timed=clock;index=0;historyLog=[];
+  $('audit').open=false;
+  round();
+}
+function focusGame(){
+  $('arena').focus({preventScroll:true});
+  $('arena').scrollIntoView({block:'start'});
+}
+function round(){
+  const c=data.cases[ids[index]];
+  $('arena').innerHTML='<div class="game"><div class="row tag"><span>Round '+(index+1)+' / 5</span><span id="seconds">'+(timed?'10s':'Untimed')+'</span></div><div id="track"><div id="bar"></div></div><h2>Does it match?</h2><p>Compare daily highs by date. A dash means the export lost a row.</p><table><thead><tr><th>Seattle</th><th>Source °C</th><th>Export °C</th></tr></thead><tbody>'+rows(c).map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</tbody></table><div id="feedback" role="status"></div><div class="actions" id="choices"><button class="dark" id="fail">Mismatch</button><button id="pass">Match</button></div></div>';
+  $('fail').onclick=()=>answer('FAIL');$('pass').onclick=()=>answer('PASS');
+  focusGame();
+  deadline=performance.now()+10000;active=true;
+  if(timed) tick=setInterval(()=>{
+    const left=Math.max(0,deadline-performance.now());
+    $('seconds').textContent=Math.ceil(left/1000)+'s';
+    $('bar').style.width=left/100+'%';
+    if(!left)answer('TIME');
+  },60);
+}
+function answer(value){
+  if(!active)return;
+  active=false;clearInterval(tick);
+  if(timed&&performance.now()>=deadline)value='TIME';
+  const i=ids[index],c=data.cases[i],right=c.expected===value;
+  historyLog.push(right);
+  const changes=[];
+  rows(c).forEach(([k,a,b],j)=>{
+    if(a!==b){
+      $('arena').querySelectorAll('tbody tr')[j].className='bad';
+      changes.push(k+' '+a+' → '+b);
+    }
+  });
+  const msg=({clean:'All four dates match.',edit:'One value changed.',swap:'Two values traded places.',missing:'One day is missing.'})[c.kind];
+  $('feedback').innerHTML='<h3>'+(right?'Correct.':value==='TIME'?'Time’s up.':'Missed it.')+'</h3>'+msg+' '+changes.join(' · ')+'<p>'+models.filter(m=>ok(m,i)).length+' of '+models.length+' models got this right.</p>';
+  $('choices').innerHTML='<button id="next">'+(index===4?'See scores':'Next round')+' →</button>';
+  $('next').onclick=()=>++index===5?finish():round();
+  $('next').focus({preventScroll:true});
+  $('next').scrollIntoView({block:'nearest'});
+}
+function finish(){
+  const score=historyLog.filter(Boolean).length;
+  const beaten=models.filter(m=>score>hits(m,ids)).length;
+  const icons=historyLog.map(v=>v?'🟧':'⬜').join('');
+  const url='https://danielfullsite.github.io/rowfox/olympics/'+'?r='+seed;
+  const text='I scored '+score+'/5 '+(timed?'(10s per round)':'(untimed)')+' in the Rowfox AI Spreadsheet Olympics. '+icons+' Can you beat me on the same five exports?';
+  $('arena').innerHTML='<div class="game"><div class="tag">Your score · '+(timed?'10s per round':'Untimed')+'</div><div id="numbers">'+score+'/5</div><p>'+icons+'</p><h3>You beat '+beaten+' of '+models.length+' models.</h3><p>Same five cases, pre-aligned for human readers. Ties don’t count as wins.</p>'+models.map(m=>'<div class="row"><span>'+m.name+'</span><strong>'+hits(m,ids)+'/5</strong></div>').join('')+'<div class="actions"><button id="share">Share score</button><button id="again" class="dark">New game</button></div><div id="copy" role="status"></div><a href="https://github.com/danielfullsite/rowfox">Try Rowfox on your CSV ↗︎</a></div>';
+  $('again').onclick=()=>start(timed,0);
+  $('share').onclick=async()=>{
+    try{
+      if(navigator.share){await navigator.share({text,url});return;}
+      await navigator.clipboard.writeText(text+' '+url);$('copy').textContent='Copied score and link!';
+    }catch(e){if(e.name!=='AbortError')$('copy').textContent=text+' '+url;}
+  };
+  focusGame();
+}
+init({"system":"You audit CSV exports. Answer with exactly one word: PASS or FAIL.","task":"Compare the export against the source by date. Row order does not matter. PASS only if the same dates have the same numeric values. Otherwise FAIL.","cases":[{"source":[["2012-01-01","12.8"],["2012-01-02","10.6"],["2012-01-03","11.7"],["2012-01-04","12.2"]],"export":[["2012-01-01","12.8"],["2012-01-03","11.7"],["2012-01-04","12.2"],["2012-01-02","10.6"]],"kind":"clean","expected":"PASS"},{"source":[["2012-03-01","6.1"],["2012-03-02","6.7"],["2012-03-03","12.2"],["2012-03-04","10.6"]],"export":[["2012-03-01","6.1"],["2012-03-03","6.7"],["2012-03-02","12.2"],["2012-03-04","10.6"]],"kind":"swap","expected":"FAIL"},{"source":[["2012-04-30","12.8"],["2012-05-01","11.7"],["2012-05-02","13.3"],["2012-05-03","11.1"]],"export":[["2012-05-01","11.7"],["2012-04-30","12.8"],["2012-05-02","13.3"],["2012-05-03","11.1"]],"kind":"clean","expected":"PASS"},{"source":[["2012-06-29","21.7"],["2012-06-30","20.0"],["2012-07-01","20.0"],["2012-07-02","18.9"]],"export":[["2012-07-01","20.1"],["2012-06-29","21.7"],["2012-06-30","20.0"],["2012-07-02","18.9"]],"kind":"edit","expected":"FAIL"},{"source":[["2012-08-28","22.8"],["2012-08-29","22.8"],["2012-08-30","22.8"],["2012-08-31","22.2"]],"export":[["2012-08-31","22.2"],["2012-08-28","22.8"],["2012-08-29","22.8"]],"kind":"missing","expected":"FAIL"},{"source":[["2012-10-27","14.4"],["2012-10-28","14.4"],["2012-10-29","15.6"],["2012-10-30","15.0"]],"export":[["2012-10-29","15.6"],["2012-10-28","14.4"],["2012-10-27","14.4"],["2012-10-30","15.0"]],"kind":"clean","expected":"PASS"},{"source":[["2012-12-26","6.7"],["2012-12-27","7.8"],["2012-12-28","8.3"],["2012-12-29","5.0"]],"export":[["2012-12-27","5.0"],["2012-12-26","6.7"],["2012-12-29","7.8"],["2012-12-28","8.3"]],"kind":"swap","expected":"FAIL"},{"source":[["2013-02-24","8.9"],["2013-02-25","10.6"],["2013-02-26","8.9"],["2013-02-27","10.0"]],"export":[["2013-02-24","8.9"],["2013-02-27","10.0"],["2013-02-26","8.9"],["2013-02-25","10.6"]],"kind":"clean","expected":"PASS"},{"source":[["2013-04-25","21.7"],["2013-04-26","20.6"],["2013-04-27","13.9"],["2013-04-28","15.0"]],"export":[["2013-04-27","13.9"],["2013-04-25","21.7"],["2013-04-26","20.6"],["2013-04-28","15.0"]],"kind":"clean","expected":"PASS"},{"source":[["2013-06-24","21.1"],["2013-06-25","23.3"],["2013-06-26","22.2"],["2013-06-27","21.1"]],"export":[["2013-06-25","23.3"],["2013-06-27","21.1"],["2013-06-24","21.1"],["2013-06-26","22.2"]],"kind":"clean","expected":"PASS"},{"source":[["2013-08-23","25.0"],["2013-08-24","25.0"],["2013-08-25","22.2"],["2013-08-26","24.4"]],"export":[["2013-08-24","25.0"],["2013-08-26","24.4"],["2013-08-23","25.0"],["2013-08-25","22.2"]],"kind":"clean","expected":"PASS"},{"source":[["2013-10-22","14.4"],["2013-10-23","12.8"],["2013-10-24","10.0"],["2013-10-25","12.2"]],"export":[["2013-10-23","12.8"],["2013-10-24","10.0"],["2013-10-25","14.4"],["2013-10-22","12.2"]],"kind":"swap","expected":"FAIL"},{"source":[["2013-12-21","8.9"],["2013-12-22","10.6"],["2013-12-23","11.7"],["2013-12-24","8.3"]],"export":[["2013-12-24","8.3"],["2013-12-23","11.7"],["2013-12-21","8.9"],["2013-12-22","10.6"]],"kind":"clean","expected":"PASS"},{"source":[["2014-02-19","8.3"],["2014-02-20","10.0"],["2014-02-21","6.7"],["2014-02-22","5.6"]],"export":[["2014-02-20","5.6"],["2014-02-21","6.7"],["2014-02-19","8.3"],["2014-02-22","10.0"]],"kind":"swap","expected":"FAIL"},{"source":[["2014-04-20","15.6"],["2014-04-21","17.2"],["2014-04-22","12.2"],["2014-04-23","11.7"]],"export":[["2014-04-22","12.2"],["2014-04-23","11.7"],["2014-04-20","15.6"],["2014-04-21","17.2"]],"kind":"clean","expected":"PASS"},{"source":[["2014-06-19","25.6"],["2014-06-20","20.0"],["2014-06-21","22.2"],["2014-06-22","25.0"]],"export":[["2014-06-21","22.2"],["2014-06-22","25.0"],["2014-06-19","25.6"]],"kind":"missing","expected":"FAIL"},{"source":[["2014-08-18","29.4"],["2014-08-19","27.2"],["2014-08-20","21.7"],["2014-08-21","21.1"]],"export":[["2014-08-19","27.2"],["2014-08-21","21.1"],["2014-08-20","21.8"],["2014-08-18","29.4"]],"kind":"edit","expected":"FAIL"},{"source":[["2014-10-17","16.7"],["2014-10-18","19.4"],["2014-10-19","22.2"],["2014-10-20","16.1"]],"export":[["2014-10-20","16.1"],["2014-10-18","19.4"],["2014-10-17","16.7"]],"kind":"missing","expected":"FAIL"},{"source":[["2014-12-16","10.0"],["2014-12-17","8.9"],["2014-12-18","9.4"],["2014-12-19","11.1"]],"export":[["2014-12-18","9.4"],["2014-12-16","10.0"],["2014-12-17","8.9"],["2014-12-19","11.1"]],"kind":"clean","expected":"PASS"},{"source":[["2015-02-14","14.4"],["2015-02-15","12.2"],["2015-02-16","15.0"],["2015-02-17","16.1"]],"export":[["2015-02-15","12.2"],["2015-02-14","14.4"],["2015-02-17","16.1"]],"kind":"missing","expected":"FAIL"},{"source":[["2015-04-15","13.9"],["2015-04-16","17.8"],["2015-04-17","18.9"],["2015-04-18","18.9"]],"export":[["2015-04-15","13.9"],["2015-04-17","18.9"],["2015-04-16","17.8"],["2015-04-18","19.0"]],"kind":"edit","expected":"FAIL"},{"source":[["2015-06-14","27.8"],["2015-06-15","30.0"],["2015-06-16","22.8"],["2015-06-17","25.0"]],"export":[["2015-06-17","25.0"],["2015-06-14","27.8"],["2015-06-15","30.0"],["2015-06-16","22.8"]],"kind":"clean","expected":"PASS"},{"source":[["2015-08-13","28.3"],["2015-08-14","18.3"],["2015-08-15","21.7"],["2015-08-16","25.0"]],"export":[["2015-08-13","28.3"],["2015-08-14","18.3"],["2015-08-16","25.0"],["2015-08-15","21.7"]],"kind":"clean","expected":"PASS"},{"source":[["2015-10-12","18.3"],["2015-10-13","16.7"],["2015-10-14","15.0"],["2015-10-15","21.1"]],"export":[["2015-10-14","15.0"],["2015-10-15","21.2"],["2015-10-13","16.7"],["2015-10-12","18.3"]],"kind":"edit","expected":"FAIL"}],"checks":["Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 47.3 -> 47.3 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 35.6 -> 35.6 (same)\n  CHANGED_CELL row=\"2012-03-02\" field=\"temp_max\" expected=\"6.7\" actual=\"12.2\"\n  CHANGED_CELL row=\"2012-03-03\" field=\"temp_max\" expected=\"12.2\" actual=\"6.7\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 48.9 -> 48.9 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 80.6 -> 80.7 (different)\n  CHANGED_CELL row=\"2012-07-01\" field=\"temp_max\" expected=\"20.0\" actual=\"20.1\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 90.6 -> 67.8 (different)\n  MISSING_ROW row=\"2012-08-30\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 59.4 -> 59.4 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 27.8 -> 27.8 (same)\n  CHANGED_CELL row=\"2012-12-27\" field=\"temp_max\" expected=\"7.8\" actual=\"5.0\"\n  CHANGED_CELL row=\"2012-12-29\" field=\"temp_max\" expected=\"5.0\" actual=\"7.8\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 38.4 -> 38.4 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 71.2 -> 71.2 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 87.7 -> 87.7 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 96.6 -> 96.6 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 49.4 -> 49.4 (same)\n  CHANGED_CELL row=\"2013-10-22\" field=\"temp_max\" expected=\"14.4\" actual=\"12.2\"\n  CHANGED_CELL row=\"2013-10-25\" field=\"temp_max\" expected=\"12.2\" actual=\"14.4\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 39.5 -> 39.5 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 2\nTotal \"temp_max\": 30.6 -> 30.6 (same)\n  CHANGED_CELL row=\"2014-02-20\" field=\"temp_max\" expected=\"10.0\" actual=\"5.6\"\n  CHANGED_CELL row=\"2014-02-22\" field=\"temp_max\" expected=\"5.6\" actual=\"10.0\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 56.7 -> 56.7 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 92.8 -> 72.8 (different)\n  MISSING_ROW row=\"2014-06-20\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 99.4 -> 99.5 (different)\n  CHANGED_CELL row=\"2014-08-20\" field=\"temp_max\" expected=\"21.7\" actual=\"21.8\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 74.4 -> 52.2 (different)\n  MISSING_ROW row=\"2014-10-19\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 39.4 -> 39.4 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 3 | matched 3\nMissing: 1 | added: 0 | changed: 0\nTotal \"temp_max\": 57.7 -> 42.7 (different)\n  MISSING_ROW row=\"2015-02-16\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 69.5 -> 69.6 (different)\n  CHANGED_CELL row=\"2015-04-18\" field=\"temp_max\" expected=\"18.9\" actual=\"19.0\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 105.6 -> 105.6 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox PASS\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 0\nTotal \"temp_max\": 93.3 -> 93.3 (same)\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n","Rowfox FAIL\nRows: source 4 | candidate 4 | matched 4\nMissing: 0 | added: 0 | changed: 1\nTotal \"temp_max\": 71.1 -> 71.2 (different)\n  CHANGED_CELL row=\"2015-10-15\" field=\"temp_max\" expected=\"21.1\" actual=\"21.2\"\nScope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.\n"],"models":[{"id":"s","name":"SmolLM2 360M","quant":"Q8_0","url":"https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f/smollm2-360m-instruct-q8_0.gguf","sha256":"48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201","runtime":"0.3.38","answers":["FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL"]},{"id":"q","name":"Qwen2.5 0.5B","quant":"Q4_K_M","url":"https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf","sha256":"74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db","runtime":"0.3.38","answers":["PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS","PASS"]},{"id":"big","name":"Qwen2.5 1.5B","quant":"Q4_K_M","url":"https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf","sha256":"6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e","runtime":"0.3.38","answers":["FAIL","PASS","FAIL","FAIL","FAIL","PASS","FAIL","FAIL","PASS","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","FAIL","PASS","FAIL","FAIL","FAIL","PASS","FAIL"]}]});</script></body></html>
