@@ -5,7 +5,7 @@ adapters enforce the same key/schema/decimal policy before comparing.
 No personal data, network, or model calls.
 """
 from __future__ import annotations
-import argparse,csv,hashlib,importlib.metadata as md,json,platform,re,tempfile,time,statistics,sys,resource
+import argparse,csv,hashlib,importlib.metadata as md,json,platform,re,tempfile,time,statistics,sys
 from decimal import Decimal
 from pathlib import Path
 from lab.real_world import SOURCE,NUM,KEY,CASES,generate,write
@@ -187,6 +187,7 @@ def timing(tool,n,repeats=5,profile="repeated"):
         assert fn(a,b,KEY,NUM)=='FAIL'
         for i in range(repeats):
             start=time.perf_counter();assert fn(a,b,KEY,NUM)=='FAIL';times.append(time.perf_counter()-start)
+        import resource
         rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         return {'engine':__version__,'tool':name,'rows':n,'profile':profile,'repeats':repeats,'median_ms':round(statistics.median(times)*1000,3),
             'samples_ms':[round(t*1000,3) for t in times],'peak_process_rss_kib':rss,

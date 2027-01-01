@@ -102,16 +102,83 @@ class Table:
     sha256: str
     format: str
 
+try:
+    from ._scan import text_table as _text_table
+except ImportError:
+    _text_table = None
+
+
+def _inline_rows(payload):
+    """Recognize a single, dense inline-string grid. Parse its XML envelope too."""
+    if _text_table is None or not payload.startswith(b'<worksheet ') or b'<!' in payload or b'<?' in payload:
+        return None
+    start = payload.find(b'<sheetData>')
+    end = payload.find(b'</sheetData>')
+    if start < 0 or end <= start:
+        return None
+    start += len(b'<sheetData>')
+    if start + len(payload) - end > 65536:
+        return None
+    envelope = payload[:start] + payload[end:]
+    root = ET.fromstring(envelope)
+    ns = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+    grids = list(root.iter(ns + 'sheetData'))
+    if root.tag != ns + 'worksheet' or len(grids) != 1 or grids[0] not in root:
+        return None
+    if any(e.tag.rsplit('}', 1)[-1] in ('row', 'c', 'f') for e in root.iter()):
+        return None
+    grid = _text_table(payload[start:end], True)
+    if grid is not None:
+        return grid, envelope
+
+
+def _open_tables(data, fast):
+    import openpyxl
+    if fast:
+        # Read original workbook metadata and relationships. The dense grid
+        # was parsed in full already. Avoid walking it again for dimensions.
+        from openpyxl.reader.excel import ExcelReader
+        reader = ExcelReader(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+        archive = reader.archive
+        original = archive.open
+
+        def open_entry(name, *args, **kwargs):
+            if name in fast:
+                return io.BytesIO(fast[name][1])
+            return original(name, *args, **kwargs)
+
+        try:
+            archive.open = open_entry
+            reader.read()
+            return reader.wb
+        finally:
+            del archive.open
+    return openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+
+
 class _SheetBounds:
     """Check coordinates on start events without building a second element tree."""
+
+    def __init__(self):
+        self.row_number = 0
+        self.column = 0
 
     def start(self, tag, attrs):
         kind = tag.rsplit("}", 1)[-1]
         raw = attrs.get("r")
-        if kind == "row" and raw is not None:
+        if kind == "row":
+            self.column = 0
+            if raw is None:
+                self.row_number += 1
+                return
             if not raw.isdigit() or len(raw) > 6 or int(raw) > MAX_ROWS + 1:
                 raise InvalidInput("XLSX row coordinate exceeds limits.")
-        elif kind == "c" and raw:
+            if int(raw) <= self.row_number:
+                raise InvalidInput("Duplicate or out-of-order XLSX row.")
+            self.row_number = int(raw)
+        elif kind == "c" and not raw:
+            self.column += 1
+        elif kind == "c":
             match = re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]{0,5})", raw)
             if not match:
                 raise InvalidInput("Unsupported XLSX cell coordinate.")
@@ -120,6 +187,10 @@ class _SheetBounds:
                 n = n * 26 + ord(letter) - 64
             if n > MAX_COLS or int(match.group(2)) > MAX_ROWS + 1:
                 raise InvalidInput("XLSX cell coordinate exceeds limits.")
+
+            if int(match.group(2)) != self.row_number or n <= self.column:
+                raise InvalidInput("Ambiguous XLSX cell position.")
+            self.column = n
 
     def doctype(self, name, pubid, system):
         raise InvalidInput("XLSX DTDs/entities unsupported.")
@@ -144,6 +215,9 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
             raise InvalidInput("Malformed CSV/TSV.") from e
     elif ext == ".json":
         if sheet is not None: raise InvalidInput("Sheet options require XLSX.")
+        fast = _text_table(data, False) if _text_table else None
+        if fast is not None:
+            return Table(names(fast[0]), fast[1], digest, "json")
         obj = load_json(data)
         if not isinstance(obj, list) or not obj or not all(isinstance(x,dict) for x in obj):
             raise InvalidInput("JSON must be a nonempty array of flat objects.")
@@ -171,16 +245,23 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
                 if len(info) > 5000 or sum(i.file_size for i in info) > MAX_ZIP_BYTES:
                     raise InvalidInput("XLSX decompression exceeds limits.")
                 if any(i.flag_bits & 1 for i in info): raise InvalidInput("Encrypted XLSX unsupported.")
+                if len({item.filename for item in info}) != len(info):
+                    raise InvalidInput("Duplicate XLSX archive entry.")
+                fast = {}
                 # Bound actual worksheet coordinates, not just claimed dimension metadata.
                 for entry in info:
                     if entry.filename.startswith("xl/worksheets/") and entry.filename.endswith(".xml"):
                         payload=z.read(entry)
                         if b"<!DOCTYPE" in payload.upper() or b"<!ENTITY" in payload.upper():
                             raise InvalidInput("XLSX DTDs/entities unsupported.")
+                        grid = _inline_rows(payload) if not fast else None
+                        if grid is not None:
+                            fast[entry.filename] = grid
+                            continue
                         parser = ET.XMLParser(target=_SheetBounds())
                         parser.feed(payload)
                         parser.close()
-            wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+            wb = _open_tables(data, fast)
             try:
                 if sheet is None and len(wb.sheetnames) != 1:
                     raise InvalidInput("Multiple sheets: specify the exact sheet with --source-sheet or --candidate-sheet.")
@@ -189,6 +270,9 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
                 ws = wb[sheet] if sheet is not None else wb[wb.sheetnames[0]]
                 if ws.max_row and ws.max_row > MAX_ROWS+1 or ws.max_column and ws.max_column > MAX_COLS:
                     raise InvalidInput("XLSX dimensions exceed limits.")
+                grid = fast.get(getattr(ws, "_worksheet_path", None))
+                if grid is not None:
+                    return Table(names(grid[0][0]), grid[0][1], digest, "xlsx")
                 # Iterate without trusting a stale dimension range; bounded in-loop.
                 ws.reset_dimensions()
                 it = ws.iter_rows()
@@ -259,8 +343,14 @@ def compare(source: Table, candidate: Table, key: str | list[str], numeric: list
     # entire secondary copies of both tables. A unique-value table still has
     # bounded auxiliary decimal memory. All numeric cells are validated.
     parse=lru_cache(maxsize=8192)(decimal)
-    akeys,bkeys=set(a),set(b)
-    missing=sorted(akeys-bkeys);added=sorted(bkeys-akeys);matched=sorted(akeys&bkeys)
+    akeys,bkeys=a.keys(),b.keys()
+    missing=sorted(k for k in a if k not in b)
+    added=sorted(k for k in b if k not in a)
+    # Only differing rows need sorted diagnostics in exact text mode.
+    if not numeric and source_cols == candidate_cols:
+        matched=sorted(k for k, row in a.items() if row != b.get(k) and k in b)
+    else:
+        matched=sorted(akeys&bkeys)
     labels = {k:f"row-{i+1}" for i,k in enumerate(sorted(akeys|bkeys))} if redact else None
     findings=[];finding_count=0;limit=5000
     def emit(code, row=None, field=None, expected=None, actual=None):
@@ -303,7 +393,7 @@ def compare(source: Table, candidate: Table, key: str | list[str], numeric: list
             "source":"<redacted>" if redact else str(sum_a[f]),"candidate":"<redacted>" if redact else str(sum_b[f]),
             "equal":sum_a[f]==sum_b[f]} for f in numeric]
     result={"schema":"reportrift.compare.v1","status":"FAIL" if finding_count else "PASS","source_sha256":source.sha256,"candidate_sha256":candidate.sha256,
-            "source_rows":len(a),"candidate_rows":len(b),"matched_rows":len(matched),
+            "source_rows":len(a),"candidate_rows":len(b),"matched_rows":len(a)-len(missing),
             "missing_rows":len(missing),"added_rows":len(added),"changed_rows":changed_count,
             "findings":findings,"totals":totals,"tolerance":str(tol),
             "scope":"Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."}

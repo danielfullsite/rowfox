@@ -1,0 +1,67 @@
+{
+  "json reordered": {
+    "rowfox": "equal",
+    "stdlib": "equal",
+    "orjson": "equal",
+    "pandas": "equal"
+  },
+  "json one edit": {
+    "rowfox": "different",
+    "stdlib": "different",
+    "orjson": "different",
+    "pandas": "different"
+  },
+  "json duplicate date": {
+    "rowfox": "rejected: Duplicate row key; choose a unique identifier.",
+    "stdlib": "rejected: 2025-01-01",
+    "orjson": "rejected: 2025-01-01",
+    "pandas": "rejected: 2025-01-01"
+  },
+  "json duplicate price": {
+    "rowfox": "rejected: Duplicate JSON object field.",
+    "stdlib": "equal",
+    "orjson": "equal",
+    "pandas": "equal"
+  },
+  "json escaped duplicate": {
+    "rowfox": "rejected: Duplicate JSON object field.",
+    "stdlib": "equal",
+    "orjson": "equal",
+    "pandas": "equal"
+  },
+  "xlsx reordered": {
+    "rowfox": "equal",
+    "calamine": "equal",
+    "pandas": "equal"
+  },
+  "xlsx one edit": {
+    "rowfox": "different",
+    "calamine": "different",
+    "pandas": "different"
+  },
+  "xlsx duplicate date": {
+    "rowfox": "rejected: Duplicate row key; choose a unique identifier.",
+    "calamine": "rejected: 2025-01-01",
+    "pandas": "rejected: 2025-01-01"
+  },
+  "xlsx duplicate B2": {
+    "rowfox": "rejected: Ambiguous XLSX cell position.",
+    "calamine": "equal",
+    "pandas": "equal"
+  },
+  "xlsx formula": {
+    "rowfox": "rejected: Formula/error cells unsupported; export verified values without claiming formula calculation.",
+    "calamine": "different",
+    "pandas": "different"
+  },
+  "xlsx error": {
+    "rowfox": "rejected: Formula/error cells unsupported; export verified values without claiming formula calculation.",
+    "calamine": "different",
+    "pandas": "different"
+  },
+  "xlsx second sheet": {
+    "rowfox": "rejected: Multiple sheets: specify the exact sheet with --source-sheet or --candidate-sheet.",
+    "calamine": "equal",
+    "pandas": "equal"
+  }
+}

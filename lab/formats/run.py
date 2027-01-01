@@ -6,7 +6,7 @@ from importlib.metadata import version
 import pandas as pd
 import openpyxl, orjson, python_calamine
 from rowfox.core import compare, read_table
-from rowfox import __version__
+from rowfox import __version__, core
 
 ROOT = Path(__file__).resolve().parents[1]
 manifest = json.loads((ROOT / "history/files.json").read_text())
@@ -92,6 +92,10 @@ def run(a, b, method):
 def main():
     result = {
         "rowfox": __version__,
+        "checkout_core_sha256": hashlib.sha256(
+            (ROOT.parent / "rowfox/core.py").read_bytes()
+        ).hexdigest(),
+        "native_text_reader": getattr(core, "_text_table", None) is not None,
         "versions": {
             m: version(m) for m in ["pandas", "openpyxl", "python-calamine", "orjson"]
         },
@@ -113,8 +117,9 @@ def main():
                 *[hashlib.sha256(p.read_bytes()).hexdigest() for p in (a, b)],
             )
             runs = {k: [] for k in tools}
-            for i in range(-1, len(tools)):
-                for k in tools[i:] + tools[:i]:
+            for i in range(-1, 12):
+                offset = i % len(tools)
+                for k in tools[offset:] + tools[:offset]:
                     start = time.perf_counter_ns()
                     r = run(a, b, k)
                     elapsed = (time.perf_counter_ns() - start) / 1e6

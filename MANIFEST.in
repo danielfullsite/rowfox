@@ -1,3 +1,7 @@
 include rowfox/_scan.cpp
 include rowfox/bundled_skill.txt
 include server.json
+include rowfox/text_tables.hpp
+include skills/rowfox/SKILL.md
+include lab/competitive.py lab/real_world.py lab/delivery.py lab/launch_score.py lab/pilot_score.py
+include lab/data/README.md lab/data/seattle-weather.csv
