@@ -22,9 +22,9 @@ Actual timings, same machine, Python 3.12.16, 45,000 rows and one changed numeri
 
 One-machine descriptive measurements, within Rowfox's explicit 50,000-row/16 MiB limit. Not a general speed guarantee.
 
-## Where the competitor wins today
+## Where the competitor won at the tested 0.5 baseline
 
-- Native composite keys: the same invoice ID in two stores is valid when keyed by store and invoice. The competitor passes the reordered two-row fixture; Rowfox 0.5 rejects single-key duplicates. Do not hide this with invented concatenated identifiers. A proper composite key is a concrete product gap.
+- Native composite keys: the same invoice ID in two stores is valid when keyed by store and invoice. The competitor passes the reordered two-row fixture; Rowfox 0.5 rejects single-key duplicates. Do not hide this with invented concatenated identifiers. A proper composite key was a concrete product gap. Rowfox 0.7 closes it through native ordered component keys; see the composite-key tests.
 - The README documents skills.sh distribution and reports native demos in Codex, Copilot CLI and OpenCode. Rowfox has local Claude/Codex skill installation and MCP protocol evidence, not independently verified agent invocation.
 - Broader decimal syntax and no comparable stated 50k-row cap are scope differences. Do not assume performance beyond tested scale.
 - The upstream row comparison correctly detects offsetting cell changes. This example is category parity, not a moat.

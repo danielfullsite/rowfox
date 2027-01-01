@@ -108,7 +108,7 @@ The exit code is **1**, even when revenue matches. Fix the lost row and changed 
 python -m rowfox compare examples/source.csv examples/fixed.json --key id --numeric amount
 ```
 
-The exit code is **0**. Row order doesn't matter; IDs do. Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
+The exit code is **0**. Row order doesn't matter; IDs do. IDs repeated across stores? Use `--key store --key invoice`; Rowfox checks exact combinations without concatenation collisions (CLI/contract/MCP; browser playground and high-scale gate remain single-key). Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
 
 ### 2 · Check what your report claims
 

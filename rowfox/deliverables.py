@@ -9,7 +9,7 @@ import re
 from decimal import Decimal
 from pathlib import Path
 
-from .core import Table, InvalidInput, read_bytes, utf8, load_json, index_rows, scalar, decimal, compare
+from .core import Table, InvalidInput, read_bytes, utf8, load_json, index_rows, scalar, decimal, compare, key_columns
 
 MISSING = object()
 
@@ -130,13 +130,14 @@ def assert_artifact(path: Path, rules, redact=False):
     return {"schema":"reportrift.artifact.v1","status":"PASS" if all(x["status"]=="PASS" for x in findings) else "FAIL","candidate_sha256":sha,"bytes":len(raw),"findings":findings,"scope":"Byte fingerprint, size and literal UTF-8 checks only; no document execution, visual inspection or semantic verification."}
 
 
-def verify_edits(source: Table,candidate: Table,key: str,numeric: list[str],changes,redact=False):
+def verify_edits(source: Table,candidate: Table,key: str | list[str],numeric: list[str],changes,redact=False):
     """Approved cells must change exactly; all other rows and cells must remain equivalent."""
     if not isinstance(changes,list) or not 1<=len(changes)<=1000:
         raise InvalidInput("Edit check requires 1–1000 explicit cell changes.")
-    if not isinstance(key,str) or not key or not isinstance(numeric,list) or not all(isinstance(x,str) for x in numeric):
+    keys=key_columns(key)
+    if not isinstance(numeric,list) or not all(isinstance(x,str) for x in numeric):
         raise InvalidInput("Edit key and numeric columns must be strings.")
-    if key in numeric or len(set(numeric))!=len(numeric) or any(x not in source.columns for x in numeric):
+    if set(keys).intersection(numeric) or len(set(numeric))!=len(numeric) or any(x not in source.columns for x in numeric):
         raise InvalidInput("Invalid edit numeric columns.")
     original=index_rows(source,key)
     replacements={}
@@ -144,7 +145,12 @@ def verify_edits(source: Table,candidate: Table,key: str,numeric: list[str],chan
         if not isinstance(edit,dict) or set(edit)!={"row","field","before","after"}:
             raise InvalidInput("Edits require row, field, before and after.")
         row,field=edit["row"],edit["field"]
-        if not isinstance(row,str) or not isinstance(field,str) or row not in original or field not in source.columns or field==key:
+        if len(keys)>1:
+            if not isinstance(row,list) or len(row)!=len(keys) or not all(isinstance(v,str) for v in row):
+                raise InvalidInput("Composite edit row must list exact key components in declared order.")
+            row=tuple(row)
+        elif not isinstance(row,str):raise InvalidInput("Edit row must be a literal key string.")
+        if not isinstance(field,str) or row not in original or field not in source.columns or field in keys:
             raise InvalidInput("Edit must target an existing non-key source cell.")
         if (row,field) in replacements: raise InvalidInput("Duplicate approved edit.")
         before,after=scalar(edit["before"]),scalar(edit["after"])

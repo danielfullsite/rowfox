@@ -157,14 +157,14 @@ def parser():
     fast.add_argument("--engine", choices=["auto","native","python"], default="auto")
     fast.add_argument("--json", action="store_true")
     comp=sub.add_parser("compare",help="Compare two tabular datasets by a stable unique key")
-    comp.add_argument("source");comp.add_argument("candidate");comp.add_argument("--key",required=True)
+    comp.add_argument("source");comp.add_argument("candidate");comp.add_argument("--key",required=True,action="append",help="Key column; repeat for a composite key")
     comp.add_argument("--numeric",action="append",default=[],help="Exact decimal column; repeat as needed")
     comp.add_argument("--tolerance",default="0")
     comp.add_argument("--source-sheet");comp.add_argument("--candidate-sheet")
     markdown=sub.add_parser("verify-markdown",help="Compare a trusted table to an explicit Markdown pipe table")
     markdown.add_argument("source");markdown.add_argument("candidate")
     mode=markdown.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--key");mode.add_argument("--ordered",action="store_true")
+    mode.add_argument("--key",action="append",help="Key column; repeat for a composite key");mode.add_argument("--ordered",action="store_true")
     markdown.add_argument("--numeric",action="append",default=[])
     markdown.add_argument("--source-sheet");markdown.add_argument("--table-index",type=int)
     markdown.add_argument("--blank-as-empty",action="store_true")
@@ -180,7 +180,7 @@ def parser():
     contract.add_argument("contract");contract.add_argument("--contract-sha256",help="SHA-256 obtained independently before delivery")
     draft=sub.add_parser("draft",help="Create a new, unapproved source-pinned compare contract before generating candidate")
     draft.add_argument("source");draft.add_argument("candidate")
-    draft.add_argument("--out",required=True);draft.add_argument("--key",required=True)
+    draft.add_argument("--out",required=True);draft.add_argument("--key",required=True,action="append",help="Key column; repeat for a composite key")
     draft.add_argument("--numeric",action="append",default=[]);draft.add_argument("--tolerance",default="0")
     draft.add_argument("--source-sheet");draft.add_argument("--candidate-sheet")
     draft.add_argument("--json",action="store_true")
@@ -204,6 +204,7 @@ def parser():
 
 def main(argv=None):
     args=parser().parse_args(argv)
+    if isinstance(getattr(args,"key",None),list) and len(args.key)==1:args.key=args.key[0]
     try:
         if args.cmd == "gate":
             from .gate import gate

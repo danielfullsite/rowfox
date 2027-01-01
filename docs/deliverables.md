@@ -101,3 +101,7 @@ are normalized in declared columns within the core decimal bounds; no rounding.
 Only explicitly delimited simple pipe tables are supported. Surrounding prose
 is not checked. Fences, malformed row widths, duplicate headers, multiple
 tables without a selection, and unsupported formatting fail closed.
+
+## Composite key deliveries
+
+Use `"key":["store","invoice"]` for compare, Markdown or approved-edit checks. In edits, use `"row":["store-value","invoice-value"]` in the exact declared key order. A key component may not be edited or numeric-normalized.

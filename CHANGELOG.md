@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — private release candidate
+- Native composite keys across CLI, checked contracts, drafts, Markdown, approved edits and the MCP table comparator; no concatenation collisions.
+- Report requests preflight all destinations; ordinary write failures roll back newly created outputs without overwriting existing reports.
+- Composite row findings are ordered arrays and existing single-key findings retain their original shape. Receipts remain engine-version pinned; replay older receipts with the original engine.
+- Browser playground and high-scale gate remain single-key CSV.
+
 ## 0.6.0 — private release candidate
 - Exact CSV/TSV gate, optional C++17 scanner and read-only MCP gate_files.
 - Reproducible warm-process scale tests, correctness and pilot scoring.

@@ -198,20 +198,37 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
         raise InvalidInput("Empty dataset; cannot establish coverage.")
     return Table(cols, rows, digest, ext[1:])
 
-def index_rows(table: Table, key: str):
-    if key not in table.columns: raise InvalidInput("Key column missing.")
+def key_columns(key):
+    """Normalize an existing scalar key or an explicit ordered list of columns."""
+    cols=[key] if isinstance(key,str) else key
+    if not isinstance(cols,list) or not 1<=len(cols)<=8 or any(not isinstance(k,str) or not k.strip() for k in cols) or len(set(cols))!=len(cols):
+        raise InvalidInput("Specify 1–8 distinct nonempty key columns.")
+    return cols
+
+def index_rows(table: Table, key: str | list[str]):
+    cols=key_columns(key)
+    if any(k not in table.columns for k in cols): raise InvalidInput("Key column missing.")
     result = {}
-    for row in table.rows:
-        k = row[key]
-        if k is None or not k.strip(): raise InvalidInput("Blank row key.")
-        if k in result: raise InvalidInput("Duplicate row key; choose a unique identifier.")
-        result[k]=row
+    if len(cols)==1:
+        key=cols[0]
+        for row in table.rows:
+            k=row[key]
+            if k is None or not k.strip():raise InvalidInput("Blank row key.")
+            if k in result:raise InvalidInput("Duplicate row key; choose a unique identifier.")
+            result[k]=row
+    else:
+        for row in table.rows:
+            k=tuple(row[c] for c in cols)
+            if any(v is None or not v.strip() for v in k):raise InvalidInput("Blank row key component.")
+            if k in result:raise InvalidInput("Duplicate composite row key; choose a unique identifier.")
+            result[k]=row
     return result
 
-def compare(source: Table, candidate: Table, key: str, numeric: list[str], tolerance: str="0", redact=False):
+def compare(source: Table, candidate: Table, key: str | list[str], numeric: list[str], tolerance: str="0", redact=False):
     """Exact keyed comparison with bounded diagnostics and streaming decimal totals."""
     from functools import lru_cache
-    if not key or key in numeric: raise InvalidInput("Key must be nonnumeric and compared exactly.")
+    keys=key_columns(key); keyset=set(keys)
+    if keyset.intersection(numeric): raise InvalidInput("Key must be nonnumeric and compared exactly.")
     if len(set(numeric)) != len(numeric): raise InvalidInput("Duplicate numeric column option.")
     tol = decimal(tolerance)
     if tol < 0: raise InvalidInput("Tolerance must be nonnegative.")
@@ -219,7 +236,7 @@ def compare(source: Table, candidate: Table, key: str, numeric: list[str], toler
     source_cols=set(source.columns);candidate_cols=set(candidate.columns);numeric_cols=set(numeric)
     if not numeric_cols<=source_cols or not numeric_cols<=candidate_cols:
         raise InvalidInput("Numeric column must exist in both datasets.")
-    common = [x for x in source.columns if x in candidate_cols and x!=key]
+    common = [x for x in source.columns if x in candidate_cols and x not in keyset]
     if not common: raise InvalidInput("No shared value columns; only matching keys would be misleading.")
     # Bounded per-call cache accelerates repeated decimal strings without retaining
     # entire secondary copies of both tables. A unique-value table still has
@@ -234,7 +251,7 @@ def compare(source: Table, candidate: Table, key: str, numeric: list[str], toler
         finding_count+=1
         if len(findings)>=limit:return
         entry={"code":code}
-        if row is not None: entry["row"]=labels[row] if redact else row
+        if row is not None: entry["row"]=labels[row] if redact else list(row) if isinstance(row,tuple) else row
         if field is not None: entry["field"]="redacted-column" if redact else field
         if expected is not None or actual is not None:
             entry.update(expected="<redacted>" if redact else expected,actual="<redacted>" if redact else actual)
@@ -273,6 +290,8 @@ def compare(source: Table, candidate: Table, key: str, numeric: list[str], toler
             "missing_rows":len(missing),"added_rows":len(added),"changed_rows":changed_count,
             "findings":findings,"totals":totals,"tolerance":str(tol),
             "scope":"Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."}
+    if len(keys)>1:
+        result["key_columns"]=[f"key-{i+1}" for i in range(len(keys))] if redact else keys
     if finding_count>len(findings):
         result.update(findings_total=finding_count,findings_truncated=True)
     return result
@@ -384,7 +403,7 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
             if not required<=set(row) or set(row)-required-{"numeric","tolerance","source_sheet","candidate_sheet"}:
                 raise InvalidInput("Unknown or missing compare check fields.")
             nums=row.get("numeric",[])
-            if not isinstance(nums,list) or not all(isinstance(n,str) for n in nums) or not isinstance(row["key"],str):
+            if not isinstance(nums,list) or not all(isinstance(n,str) for n in nums) or not isinstance(row["key"],(str,list)):
                 raise InvalidInput("Compare key and numeric fields must be column names.")
             t=pinned_table(row)
             result=compare(t,read_table(resolve(row["candidate"]),row.get("candidate_sheet")),row["key"],nums,str(row.get("tolerance","0")),redact)
@@ -485,7 +504,7 @@ def replay_receipt(contract: Path, receipt: Path, expected_sha: str):
     return {"schema":"reportrift.replay.v1","status":fresh["status"],"receipt_reproduced":True,"result":fresh,
         "scope":"Reexecution matches this receipt exactly for current bytes. Not a signature, independent service, or proof of semantic correctness."}
 
-def draft_compare_contract(source: Path, candidate: Path, output: Path, key: str, numeric: list[str],
+def draft_compare_contract(source: Path, candidate: Path, output: Path, key: str | list[str], numeric: list[str],
                            tolerance="0",source_sheet=None,candidate_sheet=None):
     """Prepare unapproved criteria before the agent creates a candidate."""
     if output.suffix.lower()!=".json":raise InvalidInput("Contract output must end in .json.")
@@ -499,7 +518,7 @@ def draft_compare_contract(source: Path, candidate: Path, output: Path, key: str
         raise InvalidInput("Source, candidate and contract must be different paths.")
     table=read_table(source,source_sheet)
     index_rows(table,key)
-    if key in numeric or any(x not in table.columns for x in numeric) or len(set(numeric))!=len(numeric):
+    if set(key_columns(key)).intersection(numeric) or any(x not in table.columns for x in numeric) or len(set(numeric))!=len(numeric):
         raise InvalidInput("Numeric columns must be distinct source value columns, not the key.")
     tol=decimal(tolerance)
     if tol<0:raise InvalidInput("Tolerance must be nonnegative.")

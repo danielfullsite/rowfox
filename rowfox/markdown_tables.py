@@ -7,7 +7,7 @@ from __future__ import annotations
 import hashlib,re
 from decimal import Decimal,InvalidOperation
 from pathlib import Path
-from .core import Table,InvalidInput,read_bytes,utf8,names,compare,decimal,MAX_ROWS,MAX_COLS
+from .core import Table,InvalidInput,read_bytes,utf8,names,compare,decimal,key_columns,MAX_ROWS,MAX_COLS
 
 SEPARATOR=re.compile(r":?-{3,}:?\Z")
 NUMBER=re.compile(r"[+-]?[0-9]{1,60}(?:\.[0-9]{1,30})?(?:[eE][+-]?[0-9]{1,3})?\Z")
@@ -92,7 +92,7 @@ def verify_markdown(source:Table,candidate:Path,*,key=None,ordered=False,numeric
     numeric=[] if numeric is None else numeric
     if type(ordered) is not bool or type(blank_as_empty) is not bool:
         raise InvalidInput("Markdown ordered/blank_as_empty must be boolean.")
-    if (key is None)==(not ordered) or (key is not None and (not isinstance(key,str) or not key)):
+    if (key is None)==(not ordered):
         raise InvalidInput("Choose an explicit unique key or opt in to ordered row comparison, not both.")
     if not isinstance(numeric,list) or not all(isinstance(x,str) for x in numeric) or len(set(numeric))!=len(numeric):
         raise InvalidInput("Numeric columns must be distinct strings.")
@@ -101,7 +101,7 @@ def verify_markdown(source:Table,candidate:Path,*,key=None,ordered=False,numeric
         raise InvalidInput("Declared numeric column missing from Markdown or source.")
     if ordered and ORDINAL in source.columns+output.columns:
         raise InvalidInput("Reserved ordinal column already exists.")
-    if key is not None and key in numeric:raise InvalidInput("Markdown key cannot be numeric-normalized.")
+    if key is not None and set(key_columns(key)).intersection(numeric):raise InvalidInput("Markdown key cannot be numeric-normalized.")
     def project(t):
         cols=list(t.columns)
         if ordered:cols=[ORDINAL]+cols

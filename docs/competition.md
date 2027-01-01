@@ -26,3 +26,5 @@ broader/different capabilities. The table is a research map, not a win claim.
 
 [Full competitive benchmark and limitations](../lab/COMPETITIVE.md).
 [Consent-based pilot and blinded human trial protocol](../lab/PILOT.md).
+
+[Direct comparison with csv-reconcile](../lab/DIRECT_COMPETITOR.md): tied 32/32 accept/block decisions on 0.5; native composite keys added in Rowfox 0.7.
