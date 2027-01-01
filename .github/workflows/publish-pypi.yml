@@ -261,6 +261,11 @@ jobs:
           # Attach a signed PyPI publish attestation to every new native wheel.
           # https://docs.pypi.org/attestations/producing-attestations/
           subprocess.run([sys.executable,"-m","pypi_attestations","sign",*fresh],check=True)
+          # Twine 6.2 requires the sidecar paths as explicit inputs, not only --attestations.
+          attestations = [str(pathlib.Path(p + ".publish.attestation")) for p in fresh]
+          for a in attestations:
+              assert pathlib.Path(a).is_file(), f"Missing signed sidecar: {a}"
+              assert "envelope" in json.loads(pathlib.Path(a).read_text()), f"Invalid attestation: {a}"
           endpoint = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
           request = urllib.request.Request(endpoint + ("&" if "?" in endpoint else "?") + "audience=pypi", headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
           oidc = json.load(urllib.request.urlopen(request, timeout=30))["value"]
@@ -269,5 +274,5 @@ jobs:
           token = json.load(urllib.request.urlopen(mint, timeout=30))["token"]
           print("::add-mask::"+token, flush=True)
           env = dict(os.environ, TWINE_USERNAME="__token__", TWINE_PASSWORD=token)
-          subprocess.run([sys.executable,"-m","twine","upload","--attestations","--non-interactive","--disable-progress-bar","--repository-url","https://upload.pypi.org/legacy/",*fresh],env=env,check=True)
+          subprocess.run([sys.executable,"-m","twine","upload","--attestations","--non-interactive","--disable-progress-bar","--repository-url","https://upload.pypi.org/legacy/",*fresh,*attestations],env=env,check=True)
           PY
