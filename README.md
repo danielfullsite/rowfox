@@ -329,6 +329,12 @@ independent lab-generated digest, not a human-approved production contract.
 
 The [synthetic lab](lab/results.json) ran 14 declared controls/mutations against 5,000 invented rows, including equal-total corruption and grouped drift. All 14 produced their expected status. Reproduce with `python -m lab.run`. [Grand-total baseline](lab/benchmark.json). This is a designed test set, not a real-world detection-rate claim.
 
+## Try it on your own data
+
+Run a first check on two local files you control. If Rowfox helped you make
+a decision, or something blocked your first run, [share a sanitized trial result](https://github.com/danielfullsite/rowfox/issues/new?template=try-rowfox.yml).
+No data upload, star, account with Rowfox, or endorsement required.
+
 ## Reproduce / contribute
 
 ```sh

@@ -1,0 +1,70 @@
+name: Tried Rowfox
+description: Share a sanitized result or report what stopped your first check.
+title: "[Trial] "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thank you for trying Rowfox. This is optional and public.
+        Do not upload source files, customer data, credentials, private values,
+        receipts, hashes, or other sensitive content. A brief sanitized description
+        is sufficient. No star or endorsement is requested.
+  - type: dropdown
+    id: data_type
+    attributes:
+      label: What did you try?
+      options:
+        - My own authorized data
+        - Public data
+        - Synthetic example
+        - Could not install or start
+    validations:
+      required: true
+  - type: dropdown
+    id: decision
+    attributes:
+      label: First result
+      options:
+        - PASS - expected
+        - FAIL or REVIEW - expected
+        - INVALID - expected
+        - Unexpected result
+        - Could not reach a result
+    validations:
+      required: true
+  - type: dropdown
+    id: usage
+    attributes:
+      label: Did you use the result to decide what to deliver?
+      options:
+        - Yes
+        - No
+        - Not applicable - demonstration only
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      placeholder: "Example: 0.7.4, Linux, Python 3.12, CLI"
+  - type: input
+    id: elapsed
+    attributes:
+      label: Approximate minutes to first result
+      placeholder: "Example: 2"
+  - type: textarea
+    id: useful
+    attributes:
+      label: What worked or what blocked you?
+      description: Describe the workflow without private values or files.
+      placeholder: "I wanted to verify an export; here is what I learned..."
+  - type: dropdown
+    id: repeat
+    attributes:
+      label: Have you already used Rowfox on a second ordinary deliverable?
+      options:
+        - Not yet
+        - Yes, voluntarily
+        - No, not useful enough
+    validations:
+      required: true
