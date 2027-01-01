@@ -24,7 +24,7 @@ struct TextInput {
         size_t i=0;
         while (i<v.size() && v[i]!=(xml?'<':'"')) {
             unsigned char c=v[i++];
-            if (c<32 || c>126 || (xml ? (c=='&' || c==']') : c=='\\'))
+            if (c<32 || (xml ? (c==']' && v.substr(i-1,3)=="]]>") : c=='\\'))
                 throw Unsupported{};
         }
         if (i==v.size() || (xml && !i)) throw Unsupported{};
@@ -35,6 +35,35 @@ struct TextInput {
         return s;
     }
 };
+
+static PyObject* text_value(View value, bool xml) {
+    std::string decoded;
+    if (xml && value.find('&')!=View::npos) {
+        // Decode once. Numeric references and other XML forms use openpyxl.
+        TextInput input{value};
+        while (!input.v.empty()) {
+            size_t n=input.v.find('&');
+            decoded.append(input.v.substr(0,n));
+            if (n==View::npos) break;
+            input.v.remove_prefix(n);
+            if (input.take("&amp;")) decoded+='&';
+            else if (input.take("&lt;")) decoded+='<';
+            else if (input.take("&gt;")) decoded+='>';
+            else if (input.take("&quot;")) decoded+=char(34);
+            else if (input.take("&apos;")) decoded+=char(39);
+            else throw Unsupported{};
+        }
+        value=decoded;
+    }
+    if (xml && (value.find("\xef\xbf\xbe")!=View::npos ||
+                value.find("\xef\xbf\xbf")!=View::npos)) throw Unsupported{};
+    PyObject* result=PyUnicode_FromStringAndSize(value.data(),value.size());
+    if (!result && PyErr_ExceptionMatches(PyExc_UnicodeDecodeError)) {
+        PyErr_Clear();
+        throw Unsupported{};
+    }
+    return result;
+}
 
 static PyObject* text_table(PyObject*, PyObject* args) {
     const char* raw;
@@ -75,11 +104,11 @@ static PyObject* text_table(PyObject*, PyObject* args) {
                     if (xml) key=value;
                     if (std::find(keys.begin(),keys.end(),key)!=keys.end()) throw Unsupported{};
                     keys.push_back(key);
-                    Owned name(PyUnicode_FromStringAndSize(key.data(),key.size()));
+                    Owned name(text_value(key,xml));
                     if (PyList_Append(header.p,name.p)<0) throw std::bad_alloc();
                 } else if (col>=keys.size() || (!xml && key!=keys[col])) throw Unsupported{};
                 if (!xml || !first) {
-                    Owned cell(PyUnicode_FromStringAndSize(value.data(),value.size()));
+                    Owned cell(text_value(value,xml));
                     if (PyDict_SetItem(row.p,PyList_GET_ITEM(header.p,col),cell.p)<0)
                         throw std::bad_alloc();
                 }
