@@ -3,7 +3,10 @@ const $=id=>document.getElementById(id), params=new URLSearchParams(location.sea
 const host='https://danielfullsite.github.io/rowfox/swap/';
 let es=params.has('lang')?params.get('lang')==='es':navigator.language.startsWith('es');
 const t=(en,sp)=>es?sp:en;
-let seed=/^[1-3][a-z0-9]{6}$/.test(params.get('r'))?params.get('r'):randomCode(1);
+// The opening round is identical worldwide until midnight UTC.
+const utcDay=Math.floor(Date.now()/86400000);
+const daily='1'+((Math.imul(utcDay,2654435761)>>>0)%36**6).toString(36).padStart(6,'0');
+let seed=/^[1-3][a-z0-9]{6}$/.test(params.get('r'))?params.get('r'):daily;
 const rival=Number(params.get('beat'));
 const hasRival=()=>params.get('r')===seed && Number.isInteger(rival)&&rival>=10&&rival<10000;
 function randomCode(level){
@@ -42,7 +45,7 @@ function paint(){
   document.body.className=live?'live':state;
   $('lang').textContent=t('ES','EN');$('lang').disabled=live;
   $('ticket').setAttribute('aria-label',t('Orders','Pedidos'));
-  $('label').textContent=t('The 10-second challenge','Reto de 10 segundos');
+  $('label').textContent=(seed===daily?t('Daily challenge · 10s','Reto diario · 10s'):t('The 10-second challenge','Reto de 10 segundos'));
   let title=t('Spot the <em>swap.</em>','Caza el <em>cambio.</em>');
   let hint=t('Two orders swapped amounts. Tap both rows in 10 seconds.','Dos pedidos intercambiaron importes. Toca ambas filas en 10 segundos.');
   if(hasRival())hint=t('Beat '+seconds(rival)+'. Tap the two rows that swapped amounts.','Supera '+seconds(rival)+'. Marca las dos filas que intercambiaron importes.');
@@ -57,7 +60,7 @@ function paint(){
     hint=(delta===0?t('A tie! ','¡Empate! '):seconds(Math.abs(delta))+(delta<0?t(' faster! ',' más rápido. '):t(' behind. ',' más lento. ')))+hint;
   }
   $('title').innerHTML=title;$('hint').textContent=hint;
-  $('round').textContent=t('Level ','Nivel ')+board.level+' / 3   ·   '+seed.toUpperCase();
+  $('round').textContent=(seed===daily?t('Daily','Diario'):t('Level ','Nivel ')+board.level+' / 3')+' · '+seed.toUpperCase();
   $('labels').innerHTML=t('<span>Order</span><span>Source</span><span>Export</span>','<span>Pedido</span><span>Origen</span><span>Entrega</span>');
   $('sum1').textContent=$('sum2').textContent=amount(board.total);
   $('play').textContent=end?(won?(board.level===3?t('Keep going →','Seguir →'):t('Next level →','Subir nivel →')):t('New round →','Otra ronda →')):t('Start 10s →','Jugar 10s →');
@@ -80,7 +83,7 @@ function paint(){
     if(live)row.setAttribute('aria-pressed','false');
     $('orders').append(row);
   });
-  $('status').textContent=end?t('Rowfox verified · 2 changes','Rowfox verificó 2 cambios'):live?t('0 / 2 selected','0 / 2 elegidas'):t('Matching totals · 2 errors','Totales iguales · 2 errores');
+  $('status').textContent=end?t('Rowfox verified · 2 changes','Rowfox verificó 2 cambios'):live?t('0 / 2 selected','0 / 2 elegidas'):(seed===daily?t('Daily reset · 00:00 UTC','Nuevo reto · 00:00 UTC'):t('Matching totals · 2 errors','Totales iguales · 2 errores'));
   $('time').title=end?t('Elapsed','Tiempo usado'):t('Remaining','Tiempo restante');
   clock();
 }
