@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.danielfullsite/rowfox",
+  "title": "Rowfox",
+  "description": "Verify local AI-generated data and workbook integrity against explicit reviewed rules.",
+  "repository": {
+    "url": "https://github.com/danielfullsite/rowfox",
+    "source": "github"
+  },
+  "version": "0.7.4",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "rowfox",
+      "version": "0.7.4",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "rowfox[mcp]==0.7.4"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        },
+        {
+          "type": "named",
+          "name": "--root",
+          "description": "Absolute path to a specific project directory you authorize Rowfox to read (never your entire home directory)",
+          "isRequired": true,
+          "format": "string"
+        }
+      ],
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

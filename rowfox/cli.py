@@ -200,6 +200,8 @@ def parser():
     for c in (comp,claims,contract,group,replay,markdown,xlsx):
         c.add_argument("--json",action="store_true");c.add_argument("--html",help="Write a new local HTML report (never overwrites)")
         if c is not replay: c.add_argument("--redact",action="store_true",help="Redact keys, values and column names in output; hashes and counts remain.")
+    mcp=sub.add_parser("mcp",help="Start the optional local read-only MCP server on stdio")
+    mcp.add_argument("--root",required=True,help="Explicit authorized project directory")
     sub.add_parser("demo",help="Run five synthetic, offline demonstrations")
     sub.add_parser("doctor",help="Report available file adapters without changing anything")
     inspect_cmd=sub.add_parser("inspect",help="Suggest candidate key/numeric columns without exposing data values")
@@ -224,6 +226,10 @@ def main(argv=None):
                   "Rowfox {status} ({engine}) | matched {matched_rows} | missing {missing_rows} | "
                   "added {added_rows} | changed {changed_rows} | columns changed {columns_changed}".format(**r))
             return 0 if r["status"] == "PASS" else 1
+        if args.cmd=="mcp":
+            from .mcp_server import main as mcp_main
+            mcp_main(["--root",args.root])
+            return 0
         if args.cmd=="demo": return demo()
         if args.cmd=="inspect-xlsx":
             from .xlsx_integrity import inspect_xlsx

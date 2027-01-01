@@ -4,6 +4,8 @@
 
 # Rowfox
 
+<!-- mcp-name: io.github.danielfullsite/rowfox -->
+
 **Catch wrong rows, even when totals match.**
 
 Check AI-generated files against their source. Spot missing rows, changed values and incorrect report totals.

@@ -1,0 +1,3 @@
+include rowfox/_scan.cpp
+include rowfox/bundled_skill.txt
+include server.json

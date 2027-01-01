@@ -1,0 +1,137 @@
+name: Publish Rowfox to PyPI and MCP (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_pypi:
+        description: Publish package to PyPI
+        type: boolean
+        default: true
+      publish_mcp:
+        description: Publish package metadata to official MCP registry
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rowfox-registry-publish
+  cancel-in-progress: false
+
+jobs:
+  pypi:
+    if: ${{ inputs.publish_pypi && github.repository == 'danielfullsite/rowfox' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Test source and build portable wheel + source distribution
+        env:
+          ROWFOX_PURE: "1"
+        run: |
+          set -euo pipefail
+          python -m pip install 'build==1.3.0' 'twine==6.2.0' 'openpyxl>=3.1,<4' 'mcp>=1.29,<2'
+          python -m unittest discover -s tests -v
+          python -m build
+          python -m twine check dist/*
+          python - <<'PY'
+          import glob,json,tarfile,zipfile
+          from rowfox import __version__
+          manifest=json.load(open('server.json'))
+          assert manifest['version']==__version__==manifest['packages'][0]['version']
+          wheel=glob.glob('dist/*.whl')
+          sdist=glob.glob('dist/*.tar.gz')
+          assert len(wheel)==len(sdist)==1 and wheel[0].endswith('py3-none-any.whl')
+          with zipfile.ZipFile(wheel[0]) as z:
+              assert 'rowfox/bundled_skill.txt' in z.namelist()
+              assert 'rowfox/skill.md' not in z.namelist()
+              metadata=z.read(next(n for n in z.namelist() if n.endswith('/METADATA'))).decode()
+              assert 'mcp-name: io.github.danielfullsite/rowfox' in metadata
+          with tarfile.open(sdist[0]) as z:
+              assert any(n.endswith('/rowfox/_scan.cpp') for n in z.getnames())
+          PY
+      - name: Publish with OIDC (no static token)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+
+  mcp:
+    needs: pypi
+    if: ${{ always() && inputs.publish_mcp && (needs.pypi.result == 'success' || needs.pypi.result == 'skipped') && github.repository == 'danielfullsite/rowfox' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the actual public PyPI package
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,time,urllib.request
+          manifest=json.load(open('server.json'))
+          name=manifest['name'];version=manifest['version']
+          for i in range(12):
+              try:
+                  p=json.load(urllib.request.urlopen(f'https://pypi.org/pypi/rowfox/{version}/json',timeout=10))
+                  assert f'mcp-name: {name}' in p['info']['description']
+                  assert p['info']['version']==version and p['urls']
+                  break
+              except Exception:
+                  if i==11:raise
+                  time.sleep(5)
+          PY
+      - name: Verify the published MCP entrypoint through stdio
+        run: |
+          set -euo pipefail
+          python -m pip install 'mcp>=1.29,<2' uv
+          python - <<'PY'
+          import asyncio,tempfile
+          from pathlib import Path
+          from mcp import ClientSession,StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          async def test():
+              with tempfile.TemporaryDirectory() as d:
+                  p=Path(d);(p/'source.csv').write_text('id,amount\nA,10\n')
+                  (p/'candidate.csv').write_text('id,amount\nA,11\n')
+                  args=['--with','rowfox[mcp]==0.7.4','rowfox==0.7.4','mcp','--root',str(p)]
+                  async with stdio_client(StdioServerParameters(command='uvx',args=args)) as (r,w):
+                      async with ClientSession(r,w) as c:
+                          await c.initialize()
+                          tools=await c.list_tools()
+                          assert {'gate_files','compare_tables','inspect_xlsx_integrity'} <= {t.name for t in tools.tools}
+                          x=await c.call_tool('compare_tables',{'source':'source.csv','candidate':'candidate.csv','key':'id','numeric':['amount']})
+                          assert x.structuredContent['status']=='FAIL'
+          asyncio.run(test())
+          PY
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+      - name: Download and verify official MCP publisher
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Publish verified metadata with GitHub OIDC
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
