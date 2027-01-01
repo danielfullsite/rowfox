@@ -55,6 +55,7 @@ You will see the equal-total failure above, a corrected PASS, and a report with 
 |---|---|
 | CSV / TSV / flat JSON | Compare rows by explicit unique ID across formats, check column sets and values |
 | XLSX (optional) | Compare values in a named worksheet; reject formulas/error cells rather than trust a cached calculation |
+| XLSX/CSV to Markdown table | Native verifier for plain rectangular pipe tables, exact numeric normalization |
 | Text / Markdown | Recompute declared `Label: decimal` lines from source counts and sums |
 | Grouped report | Recompute sums and optional counts by segment, even when the overall total matches |
 | Delivery contract | Run multiple checks against pinned source bytes; report contract and input hashes |
@@ -190,9 +191,19 @@ This is not a correctness proof for the AI, a secure execution environment, a fi
 We ran the actual Microsoft MarkItDown 0.1.10 converter on two public XLSX
 issue fixtures. [#2532](https://github.com/microsoft/markitdown/issues/2532)
 changes 123456789.123 to 123456800. [#2498](https://github.com/microsoft/markitdown/issues/2498)
-collapses NA, NULL and blank. ReportRift detects both via a strictly
-fixture-specific CSV extraction; faithful controls and equivalent numeric
-spelling pass. [Reproduce](lab/MARKITDOWN.md). This is a complementary
+collapses NA, NULL and blank. ReportRift detects both directly with the native Markdown verifier; faithful controls and equivalent
+numeric spelling pass. [Reproduce](lab/MARKITDOWN.md).
+
+```sh
+# Try included no-dependency example:
+python -m reportrift verify-markdown examples/conversion-source.csv examples/conversion-draft.md --key id --numeric amount
+# Same values, including equivalent scientific notation:
+python -m reportrift verify-markdown examples/conversion-source.csv examples/conversion-fixed.md --key id --numeric amount
+# Your own Excel file (requires optional XLSX adapter):
+reportrift verify-markdown original.xlsx converted.md --key id --numeric amount
+```
+
+The first command exits 1; the second exits 0. Choose `--ordered` only for intentionally positional comparisons. This is a complementary
 verification workflow, not a claim to outperform MarkItDown as a converter.
 
 ### The full delivery, not just a table diff

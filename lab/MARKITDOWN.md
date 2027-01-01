@@ -30,3 +30,22 @@ python -m lab.markitdown_cases > observed.json
 ```
 
 [Complete actual output and comparison results](markitdown_results.json).
+
+## Native verifier (0.4+)
+
+The original fixture-only adapter remains as historical evidence. ReportRift
+now verifies the actual Markdown file directly against XLSX, no CSV extraction
+step. The two original fixtures have no unique key, so `--ordered` is explicit:
+
+```sh
+reportrift verify-markdown source.xlsx converted.md --ordered --numeric money
+# Second fixture: normalize blank cells only when the approved policy says so.
+reportrift verify-markdown source.xlsx converted.md --ordered --blank-as-empty
+python -m lab.markitdown_native
+```
+
+[Native CLI results](markitdown_native_results.json): both actual outputs exit
+1 (FAIL); both faithful outputs and equivalent scientific spelling exit 0.
+Use `--key id` for real data with stable unique IDs. Multiple Markdown tables
+require explicit table index. This does not render arbitrary Markdown, HTML,
+formulas, PDF, or prose; only simple rectangular pipe tables are within scope.

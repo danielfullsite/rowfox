@@ -1,5 +1,5 @@
 {
-  "engine": "0.3.0",
+  "engine": "0.4.0",
   "rows": 1461,
   "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
   "scope": "Real historical dataset, authored hypothetical approved edit and other controls; no actual NOAA data modified or AI failure rate measured.",

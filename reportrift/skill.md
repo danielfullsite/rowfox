@@ -12,6 +12,7 @@ description: Verify AI-generated tabular exports approved cell edits, nested JSO
    - `reportrift compare SOURCE CANDIDATE --key id --numeric amount --json`
    - `reportrift group SOURCE AGGREGATE --by region --amount amount --total total --count orders --json`
    - `reportrift claims SOURCE REPORT --spec SPEC --json`
+   - `reportrift verify-markdown ORIGINAL.xlsx CONVERTED.md --key id --numeric amount --json` (plain pipe tables only; if no stable key, explicitly use `--ordered` only when order is guaranteed; blank equivalence requires `--blank-as-empty`).
    - `reportrift check CONTRACT --contract-sha256 APPROVED_DIGEST --json`
    - For approved edits, JSON Pointer rules and file rules, define the corresponding `edit`, `json`, or `artifact` checks in a reviewed contract; do not generate approval from the candidate.
    - For CI, add `--junit NEW.xml` to a contract check.

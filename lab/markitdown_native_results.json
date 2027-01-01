@@ -1,0 +1,80 @@
+{
+  "engine": "0.4.0",
+  "dependencies": {
+    "markitdown": "0.1.10",
+    "pandas": "3.1.2",
+    "openpyxl": "3.1.5"
+  },
+  "scope": "Exact public workbooks; real converter output; native ReportRift CLI with explicit ordered and blank policy. Faithful output controls are authored, not upstream fixes.",
+  "cases": [
+    {
+      "issue": "https://github.com/microsoft/markitdown/issues/2532",
+      "converter_output": "## Sheet\n| money |\n| --- |\n| 1.234568e+08 |\n| 1.000000e-01 |",
+      "actual": {
+        "exit_code": 1,
+        "status": "FAIL",
+        "findings": [
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "money",
+            "expected": "123456789.123",
+            "actual": "123456800"
+          }
+        ],
+        "candidate_sha256": "1e5eec73c47d66c1b25757ce5f1c0eedf912c32f74157372ea91c45df53dea16"
+      },
+      "faithful": {
+        "exit_code": 0,
+        "status": "PASS",
+        "findings": [],
+        "candidate_sha256": "f95a69f7825917df7115031eb69b6ff15af731511a8f05092ca98b0db883aa44"
+      },
+      "equivalent_spelling": {
+        "exit_code": 0,
+        "status": "PASS",
+        "findings": [],
+        "candidate_sha256": "cd694a567982b566b89cf172b25947f936af0351e5a4c0e54fcd6220b477fe73"
+      }
+    },
+    {
+      "issue": "https://github.com/microsoft/markitdown/issues/2498",
+      "converter_output": "## Sheet\n| region | status | empty |\n| --- | --- | --- |\n| NaN | NaN | NaN |",
+      "actual": {
+        "exit_code": 1,
+        "status": "FAIL",
+        "findings": [
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "region",
+            "expected": "NA",
+            "actual": "NaN"
+          },
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "status",
+            "expected": "NULL",
+            "actual": "NaN"
+          },
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "empty",
+            "expected": "",
+            "actual": "NaN"
+          }
+        ],
+        "candidate_sha256": "a8ec61a0abaa491d883ff22e352b8dd12253ccb18600ac6e3f4483efa97c7c50"
+      },
+      "faithful": {
+        "exit_code": 0,
+        "status": "PASS",
+        "findings": [],
+        "candidate_sha256": "34155a0f00ddac24d4cf3ffb6092a8d00144915652152c665db784e68db8ccf7"
+      },
+      "equivalent_spelling": null
+    }
+  ]
+}

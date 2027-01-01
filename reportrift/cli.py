@@ -27,6 +27,9 @@ def text_report(r):
         lines.append(f"Overall total: {r['source_total']} -> {r['candidate_total']} ({'same' if r['totals_equal'] else 'different'})")
         for finding in r["findings"]:
             lines.append("  "+json.dumps(finding,ensure_ascii=True))
+    elif r["schema"].endswith("markdown.v1"):
+        lines.append(f"Markdown table: {r['table_index']} | ordered: {r['ordered']}")
+        lines.append(text_report(r["comparison"]))
     elif r["schema"].endswith("edit.v1"):
         lines.append(f"Approved edits: {r['approved_edits']}")
         lines.append(text_report(r["comparison"]))
@@ -133,6 +136,13 @@ def parser():
     comp.add_argument("--numeric",action="append",default=[],help="Exact decimal column; repeat as needed")
     comp.add_argument("--tolerance",default="0")
     comp.add_argument("--source-sheet");comp.add_argument("--candidate-sheet")
+    markdown=sub.add_parser("verify-markdown",help="Compare a trusted table to an explicit Markdown pipe table")
+    markdown.add_argument("source");markdown.add_argument("candidate")
+    mode=markdown.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--key");mode.add_argument("--ordered",action="store_true")
+    markdown.add_argument("--numeric",action="append",default=[])
+    markdown.add_argument("--source-sheet");markdown.add_argument("--table-index",type=int)
+    markdown.add_argument("--blank-as-empty",action="store_true")
     claims=sub.add_parser("claims",help="Recompute declared count/sum from source and compare report lines")
     claims.add_argument("source");claims.add_argument("report");claims.add_argument("--spec",required=True);claims.add_argument("--source-sheet")
     group=sub.add_parser("group",help="Recompute source group totals and compare an aggregate export")
@@ -151,7 +161,7 @@ def parser():
     draft.add_argument("--json",action="store_true")
     contract.add_argument("--receipt",help="Write a new JSON receipt; requires a contract SHA-256 pin")
     contract.add_argument("--junit",help="Write a new minimal JUnit XML result (never overwrites)")
-    for c in (comp,claims,contract,group,replay):
+    for c in (comp,claims,contract,group,replay,markdown):
         c.add_argument("--json",action="store_true");c.add_argument("--html",help="Write a new local HTML report (never overwrites)")
         if c is not replay: c.add_argument("--redact",action="store_true",help="Redact keys, values and column names in output; hashes and counts remain.")
     sub.add_parser("demo",help="Run five synthetic, offline demonstrations")
@@ -185,6 +195,9 @@ def main(argv=None):
             r=group_compare(read_table(Path(args.source),args.source_sheet),read_table(Path(args.candidate),args.candidate_sheet),args.by,args.amount,args.total,args.count,args.tolerance,args.redact)
         elif args.cmd=="check":
             r=run_contract(Path(args.contract),args.contract_sha256,args.redact)
+        elif args.cmd=="verify-markdown":
+            from .markdown_tables import verify_markdown
+            r=verify_markdown(read_table(Path(args.source),args.source_sheet),Path(args.candidate),key=args.key,ordered=args.ordered,numeric=args.numeric,table_index=args.table_index,blank_as_empty=args.blank_as_empty,redact=args.redact)
         elif args.cmd=="compare":
             a=read_table(Path(args.source),args.source_sheet); b=read_table(Path(args.candidate),args.candidate_sheet)
             r=compare(a,b,args.key,args.numeric,args.tolerance,args.redact)

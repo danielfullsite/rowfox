@@ -114,5 +114,5 @@ than chase a vanity metric.
 
 A real first story: [MarkItDown #2532 and #2498](../lab/MARKITDOWN.md).
 The actual 0.1.10 converter corrupts exact numbers or literal strings on the
-published reproductions, and ReportRift blocks both via fixture-only adapters.
+published reproductions, and ReportRift blocks both directly with its native Markdown table verifier.
 No general competitor superiority claims.

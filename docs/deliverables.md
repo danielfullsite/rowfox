@@ -77,3 +77,27 @@ statuses, and no underlying values (use --redact to mask check IDs).
 An INVALID manifest yields exit 2 rather than a fake successful JUnit report.
 Versioned receipts must be replayed using the exact engine version that produced
 them. A SHA-256 pinned by the agent itself is not independent user approval.
+
+## Verify converted Markdown directly
+
+```json
+{
+  "id":"converted-table",
+  "kind":"markdown",
+  "source":"source.xlsx",
+  "source_sha256":"<reviewed-digest>",
+  "source_sheet":"Sheet",
+  "candidate":"converted.md",
+  "key":"id",
+  "numeric":["amount"],
+  "table_index":1
+}
+```
+
+Use `"ordered":true` **instead** of key only if positional mapping is intentional.
+Use `"blank_as_empty":true` only if a source null and empty rendered text
+are intentionally equivalent. Exact scientific-notation numeric representations
+are normalized in declared columns within the core decimal bounds; no rounding.
+Only explicitly delimited simple pipe tables are supported. Surrounding prose
+is not checked. Fences, malformed row widths, duplicate headers, multiple
+tables without a selection, and unsupported formatting fail closed.

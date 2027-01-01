@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — private release candidate
+- Native Markdown pipe-table verification with explicit key or ordered mode,
+  exact scientific notation, optional blank equivalence and source-pinned contracts.
+- Directly tested actual MarkItDown 0.1.10 outputs: two public defects fail,
+  faithful and equivalent formatting controls pass without CSV extraction.
+- Strict table boundaries and scoped plain-cell parsing; arbitrary rendered Markdown is not certified.
+
 ## 0.3.0 — private release candidate
 - Reviewed contracts now cover approved keyed cell edits, typed nested JSON
   pointers and explicit file rules, in addition to equivalent exports, grouped

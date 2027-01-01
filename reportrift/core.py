@@ -348,7 +348,13 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
             continue
         base={"id","kind","source","source_sha256"}
         if not base<=set(row): raise InvalidInput("Missing required check fields.")
-        if kind=="edit":
+        if kind=="markdown":
+            from .markdown_tables import verify_markdown
+            required=base|{"candidate"}
+            if not required<=set(row) or set(row)-required-{"key","ordered","numeric","table_index","blank_as_empty","source_sheet"}:
+                raise InvalidInput("Unknown or missing Markdown check fields.")
+            result=verify_markdown(pinned_table(row),resolve(row["candidate"]),key=row.get("key"),ordered=row.get("ordered",False),numeric=row.get("numeric",[]),table_index=row.get("table_index"),blank_as_empty=row.get("blank_as_empty",False),redact=redact)
+        elif kind=="edit":
             required=base|{"candidate","key","changes"}
             if not required<=set(row) or set(row)-required-{"numeric","source_sheet","candidate_sheet"}:
                 raise InvalidInput("Unknown or missing edit check fields.")
