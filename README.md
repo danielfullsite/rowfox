@@ -14,7 +14,7 @@ Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV a
 
 </div>
 
-![Order B changed from 90 to 100 and order C vanished. Both files total 200.](./assets/order-check.png)
+![Rowfox — Same total. Wrong rows. Check AI exports locally.](./assets/launch/wide/1-intro.png)
 
 ## Try it in seconds
 
@@ -49,7 +49,7 @@ large, unquoted ASCII inputs. Quoted and Unicode CSVs use Python.
 
 **0.638 s vs 20.31 s** on one Linux machine. Our pandas 2.2.3 validator took **31.9× as long** on this ordered pair. It checks CSV structure in Python before calling read_csv, mapping Decimal and sorting. Both accepted the files.
 
-![Native gate 0.638 seconds versus a custom pandas validator 20.31 seconds](./assets/warm-benchmark.png)
+![Native gate 0.638 seconds versus a custom pandas validator 20.31 seconds](./assets/launch/wide/2-timing.png)
 
 Median of three alternating warm runs, including file reads. We repeated 1,461 weather observations with generated IDs and changed decimal formatting. This measures one validation task. Different ordering, quoting, hardware or a different pandas implementation can change the result.
 
@@ -207,6 +207,8 @@ This is not a correctness proof for the AI, a secure execution environment, a fi
 
 ## Earlier detailed comparison (0.5)
 
+![Median times for the 45,000-row repeated weather fixture](./assets/launch/wide/5-comparison.png)
+
 **32/32 designed acceptance decisions**, zero unsafe passes, with a strict
 policy. Competent custom pandas, DataComPy, daff and DuckDB adapters also
 score 32/32. We measured file-to-decision time on 45,000 rows, five warm
@@ -296,7 +298,7 @@ python -m rowfox demo
 
 Thanks to the open-source ecosystem. Agent Reach inspired the distribution pattern (one CLI, one skill, immediate demo); data reconciliation and deterministic testing are well-established ideas. Rowfox is an independent implementation, not a fork or a claim to invent them.
 
-[Try your own files offline](lab/PILOT.md).
+[Download the 15 launch graphics](assets/launch/) · [Try your own files offline](lab/PILOT.md).
 
 MIT license.
 
