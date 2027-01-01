@@ -92,3 +92,27 @@ exchange ratings, spam direct messages or mass-create PRs.
 - Independent external trials: none credited yet.
 - Marketplace listing: not submitted.
 - Repo visibility and launch: private until owner approves.
+
+## The 24-hour launch version
+
+Aim ambitiously, without promising a star count. Publish only after the owner
+approves visibility and the release gates are met. No paid amplification,
+bulk outreach, artificial stars, vote requests or unsolicited AI comments.
+
+| Window | Asset/action | Measure |
+|---|---|---|
+| Before hour 0 | Native installation and clean CI checks; actual converter issue proof; local demo and safe own-file path; founder's 20–30s video | 5/5 first runs <60s, no hidden setup |
+| Hour 0–2 | Release README, pinned proof, founder video; one community launch where rules permit it | Unique visits, completed demo attempts, genuine questions |
+| Hour 2–6 | Respond to real issues, reproduce requested public examples and document verified outcomes; no repeated pitches | First own-data checks, actual reproduction success |
+| Hour 6–12 | Share case-specific findings, not repeated announcements; invite contributors through the project itself | Organic stars, contributor actions, unique activation |
+| Hour 12–24 | Publish concise factual evidence if authorized; fix onboarding blockers only after reproducing | Visitors-to-stars, users-to-first-check, second use separately |
+
+If no traffic comes, fix distribution and the launch asset. If traffic comes
+but no one completes an own-data check, fix onboarding. If people run it but
+don't return on another real delivery, change the value proposition rather
+than chase a vanity metric.
+
+A real first story: [MarkItDown #2532 and #2498](../lab/MARKITDOWN.md).
+The actual 0.1.10 converter corrupts exact numbers or literal strings on the
+published reproductions, and ReportRift blocks both via fixture-only adapters.
+No general competitor superiority claims.

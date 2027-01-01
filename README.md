@@ -183,6 +183,18 @@ This is not a correctness proof for the AI, a secure execution environment, a fi
 
 [Reproductions and clean controls](lab/UPSTREAM.md). No upstream adoption implied.
 
+### Verify AI ingestion, not just exports
+
+<img src="assets/markitdown-proof.png" width="100%" alt="Actual Microsoft MarkItDown 0.1.10 output loses precision and literal Excel values in two public issue fixtures; ReportRift flags both, faithful controls pass."/>
+
+We ran the actual Microsoft MarkItDown 0.1.10 converter on two public XLSX
+issue fixtures. [#2532](https://github.com/microsoft/markitdown/issues/2532)
+changes 123456789.123 to 123456800. [#2498](https://github.com/microsoft/markitdown/issues/2498)
+collapses NA, NULL and blank. ReportRift detects both via a strictly
+fixture-specific CSV extraction; faithful controls and equivalent numeric
+spelling pass. [Reproduce](lab/MARKITDOWN.md). This is a complementary
+verification workflow, not a claim to outperform MarkItDown as a converter.
+
 ### The full delivery, not just a table diff
 
 One pinned contract checks a 1,461-row CSV export, a grouped weather summary and

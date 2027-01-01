@@ -1,0 +1,150 @@
+{
+  "versions": {
+    "markitdown": "0.1.10",
+    "pandas": "3.1.2",
+    "openpyxl": "3.1.5"
+  },
+  "scope": "Two public issue fixtures, actual installed converter. Ordinal fixture keys and fixture-only table extraction; numeric exponent values normalized exactly. Not a general Markdown conversion benchmark. Faithful controls are hand-authored, not upstream fixes.",
+  "cases": [
+    {
+      "issue": "https://github.com/microsoft/markitdown/issues/2532",
+      "actual_markitdown_markdown": "## Sheet\n| money |\n| --- |\n| 1.234568e+08 |\n| 1.000000e-01 |",
+      "actual": {
+        "schema": "reportrift.compare.v1",
+        "status": "FAIL",
+        "source_sha256": "e7ad732dea05e8530a41a3eda27b9ef945d25d0bc4a680a569acb9a30ca8a7e5",
+        "candidate_sha256": "c4d9d752f6db9862abbf11da4c5772cf35b95fd7fcaa0312d36fadd848044fe2",
+        "source_rows": 2,
+        "candidate_rows": 2,
+        "matched_rows": 2,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 1,
+        "findings": [
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "money",
+            "expected": "123456789.123",
+            "actual": "123456800"
+          }
+        ],
+        "totals": [
+          {
+            "field": "money",
+            "source": "123456789.223",
+            "candidate": "123456800.1000000",
+            "equal": false
+          }
+        ],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      },
+      "faithful_control": {
+        "schema": "reportrift.compare.v1",
+        "status": "PASS",
+        "source_sha256": "e7ad732dea05e8530a41a3eda27b9ef945d25d0bc4a680a569acb9a30ca8a7e5",
+        "candidate_sha256": "e7ad732dea05e8530a41a3eda27b9ef945d25d0bc4a680a569acb9a30ca8a7e5",
+        "source_rows": 2,
+        "candidate_rows": 2,
+        "matched_rows": 2,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 0,
+        "findings": [],
+        "totals": [
+          {
+            "field": "money",
+            "source": "123456789.223",
+            "candidate": "123456789.223",
+            "equal": true
+          }
+        ],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      },
+      "equivalent_numeric_spelling_control": {
+        "schema": "reportrift.compare.v1",
+        "status": "PASS",
+        "source_sha256": "e7ad732dea05e8530a41a3eda27b9ef945d25d0bc4a680a569acb9a30ca8a7e5",
+        "candidate_sha256": "e7ad732dea05e8530a41a3eda27b9ef945d25d0bc4a680a569acb9a30ca8a7e5",
+        "source_rows": 2,
+        "candidate_rows": 2,
+        "matched_rows": 2,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 0,
+        "findings": [],
+        "totals": [
+          {
+            "field": "money",
+            "source": "123456789.223",
+            "candidate": "123456789.223",
+            "equal": true
+          }
+        ],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      }
+    },
+    {
+      "issue": "https://github.com/microsoft/markitdown/issues/2498",
+      "actual_markitdown_markdown": "## Sheet\n| region | status | empty |\n| --- | --- | --- |\n| NaN | NaN | NaN |",
+      "actual": {
+        "schema": "reportrift.compare.v1",
+        "status": "FAIL",
+        "source_sha256": "635891fb95c25dfda6cdee12556e85fb00ce4148c3b170f569e5279d8f3114fb",
+        "candidate_sha256": "5160ada363d6882f5be6742bc13268f6e2fedd834223b53f5aa212e34bfb53e3",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 1,
+        "findings": [
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "region",
+            "expected": "NA",
+            "actual": "NaN"
+          },
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "status",
+            "expected": "NULL",
+            "actual": "NaN"
+          },
+          {
+            "code": "CHANGED_CELL",
+            "row": "1",
+            "field": "empty",
+            "expected": "",
+            "actual": "NaN"
+          }
+        ],
+        "totals": [],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      },
+      "faithful_control": {
+        "schema": "reportrift.compare.v1",
+        "status": "PASS",
+        "source_sha256": "635891fb95c25dfda6cdee12556e85fb00ce4148c3b170f569e5279d8f3114fb",
+        "candidate_sha256": "635891fb95c25dfda6cdee12556e85fb00ce4148c3b170f569e5279d8f3114fb",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 0,
+        "findings": [],
+        "totals": [],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      },
+      "equivalent_numeric_spelling_control": null
+    }
+  ]
+}
