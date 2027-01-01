@@ -1,0 +1,300 @@
+{
+  "rowfox_version": "0.5.0",
+  "csv_reconcile_blob": "474a09fcdbd6a20c7442085a81f2d2395ed1ca99",
+  "python": "3.12.16",
+  "scope": "Same 32 cases from lab.competitive. Native report match reflects acceptance, duplicate/blank flags mapped INVALID; errors mapped INVALID. Different supported decimal syntax and schema semantics are policy differences, not upstream defects.",
+  "summary": {
+    "rowfox": {
+      "exact_status": 32,
+      "accept_block": 32,
+      "unsafe_passes": 0,
+      "false_alarms": 0
+    },
+    "csv_reconcile": {
+      "exact_status": 30,
+      "accept_block": 32,
+      "unsafe_passes": 0,
+      "false_alarms": 0
+    }
+  },
+  "cases": [
+    {
+      "case": "NOAA-identical",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "NOAA-row_reorder",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "NOAA-column_reorder",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "NOAA-decimal_spelling",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "NOAA-equal_total_transfer",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "NOAA-drop_zero_precipitation",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "NOAA-add_fake_day",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "NOAA-wrong_category",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "NOAA-max_temp_error",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "NOAA-wind_error",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "NOAA-missing_column",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "NOAA-extra_column",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "NOAA-duplicate_identical_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "NOAA-duplicate_conflicting_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "NOAA-empty_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "NOAA-invalid_decimal",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "NOAA-extra_cell",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "NOAA-duplicate_header",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "PRECISION-identity",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "PRECISION-reverse",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "PRECISION-equivalent_decimal",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "PRECISION-add_zero",
+      "expected": "PASS",
+      "rowfox": "PASS",
+      "csv_reconcile": "PASS"
+    },
+    {
+      "case": "PRECISION-high_precision_integer",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-fractional_precision",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-literal_na_to_blank",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-code_leading_zero",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-key_leading_zero",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-missing_row",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-unapproved_addition",
+      "expected": "FAIL",
+      "rowfox": "FAIL",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-duplicate_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    },
+    {
+      "case": "PRECISION-invalid_exponent",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "FAIL"
+    },
+    {
+      "case": "PRECISION-blank_key",
+      "expected": "INVALID",
+      "rowfox": "INVALID",
+      "csv_reconcile": "INVALID"
+    }
+  ],
+  "csv_reconcile_commit": "da3654740c2c97c515d9caba1d9df9783c11062a",
+  "rowfox_commit": "4249bdb99b0c889e09b8d11ef3d69c03ffdac475",
+  "timings": [
+    {
+      "tool": "rowfox",
+      "profile": "repeated",
+      "rows": 45000,
+      "median_ms": 401.411,
+      "samples_ms": [
+        401.411,
+        366.851,
+        367.469,
+        443.939,
+        408.094
+      ],
+      "peak_rss_kib": 82620
+    },
+    {
+      "tool": "csv_reconcile",
+      "profile": "repeated",
+      "rows": 45000,
+      "median_ms": 773.85,
+      "samples_ms": [
+        1012.495,
+        743.767,
+        708.755,
+        773.85,
+        800.952
+      ],
+      "peak_rss_kib": 99256
+    },
+    {
+      "tool": "rowfox",
+      "profile": "unique",
+      "rows": 45000,
+      "median_ms": 648.507,
+      "samples_ms": [
+        589.622,
+        648.507,
+        681.18,
+        672.132,
+        636.414
+      ],
+      "peak_rss_kib": 99372
+    },
+    {
+      "tool": "csv_reconcile",
+      "profile": "unique",
+      "rows": 45000,
+      "median_ms": 1046.83,
+      "samples_ms": [
+        846.858,
+        925.743,
+        1046.83,
+        1171.192,
+        1129.551
+      ],
+      "peak_rss_kib": 104728
+    }
+  ],
+  "additional_native_cli_controls": {
+    "composite_key": {
+      "fixture": "site,invoice,amount: A,001,5; B,001,7; reversed candidate",
+      "csv_reconcile": {
+        "match": true,
+        "exit": 0
+      },
+      "rowfox": {
+        "status": "INVALID",
+        "exit": 2,
+        "reason": "No native composite key. Individual columns may have duplicate values."
+      }
+    },
+    "equal_total_transfer": {
+      "fixture": "001:5 -> 6; 002:7 -> 6",
+      "csv_reconcile": {
+        "match": false,
+        "exit": 0
+      },
+      "rowfox": {
+        "status": "FAIL",
+        "exit": 1
+      },
+      "note": "csv-reconcile intentionally returns exit 0 for a completed comparison; callers must inspect match."
+    }
+  }
+}

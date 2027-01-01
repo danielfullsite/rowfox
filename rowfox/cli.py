@@ -2,6 +2,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -73,27 +74,42 @@ def junit_report(r):
     return ET.tostring(suite,encoding="utf-8",xml_declaration=True)+b"\n"
 
 def render(r,args):
-    if getattr(args,"junit",None):
-        path=Path(args.junit)
-        if path.suffix.lower()!=".xml": raise InvalidInput("JUnit output must have an .xml suffix.")
-        xml=junit_report(r)
-        try:
-            with path.open("xb") as f: f.write(xml)
-        except FileExistsError as e: raise InvalidInput("JUnit output already exists; choose a new path.") from e
-    if getattr(args,"receipt",None):
-        path=Path(args.receipt)
-        if path.suffix.lower()!=".json": raise InvalidInput("Receipt output must have a .json suffix.")
-        receipt=make_receipt(r,args.redact)
-        try:
-            with path.open("x",encoding="utf-8") as f: json.dump(receipt,f,indent=2,ensure_ascii=True);f.write("\n")
-        except FileExistsError as e: raise InvalidInput("Receipt already exists; choose a new path.") from e
-    if args.html:
-        path=Path(args.html)
-        if path.suffix.lower()!=".html": raise InvalidInput("HTML output must have .html suffix.")
-        # No accidental overwrite of source or previous report.
-        try:
-            with path.open("x",encoding="utf-8") as f: f.write(html_report(r))
-        except FileExistsError as e: raise InvalidInput("HTML output already exists; choose a new path.") from e
+    # Validate and serialize every requested output before creating any.
+    # The exclusive-create step still protects against a concurrent writer.
+    outputs=[]
+    for attr,suffix,label in (("junit",".xml","JUnit"),("receipt",".json","Receipt"),("html",".html","HTML")):
+        value=getattr(args,attr,None)
+        if not value:continue
+        path=Path(value)
+        if path.suffix.lower()!=suffix:raise InvalidInput(f"{label} output must have a {suffix} suffix.")
+        if os.path.lexists(path):raise InvalidInput(f"{label} output already exists; choose a new path.")
+        if attr=="junit": data=junit_report(r)
+        elif attr=="receipt": data=(json.dumps(make_receipt(r,args.redact),indent=2,ensure_ascii=True)+"\n").encode("utf-8")
+        else:data=html_report(r).encode("utf-8")
+        outputs.append((path,label,data))
+
+    # Roll back only files exclusively created by this invocation on ordinary
+    # write/open failures. Do not remove a file already present or replaced
+    # by another process. This is not a crash-atomic filesystem transaction.
+    created=[]
+    try:
+        for path,label,data in outputs:
+            try:
+                f=path.open("xb")
+            except FileExistsError as e:
+                raise InvalidInput(f"{label} output already exists; choose a new path.") from e
+            with f:
+                created.append((path,os.fstat(f.fileno())))
+                f.write(data)
+    except (InvalidInput,OSError):
+        cleanup_failed=False
+        for path,identity in reversed(created):
+            try:
+                if os.path.samestat(path.lstat(),identity):path.unlink()
+            except FileNotFoundError:pass
+            except OSError:cleanup_failed=True
+        if cleanup_failed:raise InvalidInput("Output creation failed and cleanup was incomplete; review the output files before using them.")
+        raise
     print(json.dumps(r,indent=2,ensure_ascii=True) if args.json else text_report(r))
     return 0 if r["status"]=="PASS" else 1
 
