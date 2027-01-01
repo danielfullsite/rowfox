@@ -91,6 +91,12 @@ class Deliverables(unittest.TestCase):
 
 
 class SkillInstallation(unittest.TestCase):
+    def test_single_canonical_skill_manifest(self):
+        from importlib.resources import files
+        root=Path(__file__).parents[1]
+        self.assertFalse((root/"rowfox"/"skill.md").exists())
+        self.assertEqual(files("rowfox").joinpath("bundled_skill.txt").read_bytes(),(root/"skills/rowfox/SKILL.md").read_bytes())
+
     def test_project_clients_and_no_overwrite(self):
         from rowfox.skill_install import install_skill
         with tempfile.TemporaryDirectory() as temp:

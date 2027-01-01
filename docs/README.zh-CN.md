@@ -11,6 +11,12 @@
 - 本地运行，不需要 API key，不发送文件。
 - 使用经过人工审核的交付契约及源数据 SHA-256。
 
+如果已安装 [uv](https://docs.astral.sh/uv/) 和 Git，可直接运行公开源码中的演示：
+
+```sh
+uvx --from git+https://github.com/danielfullsite/rowfox rowfox demo
+```
+
 在下载的源代码目录中运行：
 
 ```sh
@@ -19,6 +25,14 @@ python -m rowfox compare examples/source.csv examples/draft.json --key id --nume
 ```
 
 Demo 使用完全虚构的数据。第二条命令返回 FAIL（1）：汇总相同，但数据不同。改为 `examples/fixed.json` 后返回 PASS。
+
+如果使用 Node/npm，可将技能安装到当前项目：
+
+```sh
+npx --yes skills@1.12.2 add danielfullsite/rowfox --skill rowfox --agent codex claude-code --copy -y
+```
+
+此命令仅复制技能文件，不安装 CLI；请先审查技能内容，再单独安装 Rowfox。
 
 本地安装：`python -m pip install .`；可选 Excel 支持：`python -m pip install ".[xlsx]"`。可以按照客户端的文档复制 [Agent Skill](../skills/rowfox/SKILL.md)，不会自动修改客户端配置。
 

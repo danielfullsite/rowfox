@@ -17,7 +17,7 @@ def install_skill(project: Path,client: str):
         current.mkdir(exist_ok=True)
         if not current.is_dir():raise InvalidInput("Skill destination is not a directory.")
     target=current/"SKILL.md"
-    skill=files("rowfox").joinpath("skill.md").read_bytes()
+    skill=files("rowfox").joinpath("bundled_skill.txt").read_bytes()
     try:
         with target.open("xb") as f:f.write(skill)
     except FileExistsError as e:raise InvalidInput("Skill already exists; installer never overwrites.") from e

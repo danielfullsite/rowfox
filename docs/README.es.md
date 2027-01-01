@@ -11,6 +11,12 @@
 - Números declarados en un reporte de texto: recalcula conteos y sumas.
 - Contrato revisado: múltiples comprobaciones, hashes de fuentes y criterios.
 
+Con [uv](https://docs.astral.sh/uv/) y Git, puedes probarlo con un comando, sin descargar manualmente el código:
+
+```sh
+uvx --from git+https://github.com/danielfullsite/rowfox rowfox demo
+```
+
 Desde el repositorio descargado: 
 
 ```sh
@@ -19,6 +25,14 @@ python -m rowfox compare examples/source.csv examples/draft.json --key id --nume
 ```
 
 El primer comando muestra cinco pruebas sintéticas; el segundo devuelve FAIL (1) incluso cuando ambos totales son 200. Con `examples/fixed.json` devuelve PASS.
+
+Para instalar únicamente la skill en el proyecto (requiere Node/npm):
+
+```sh
+npx --yes skills@1.12.2 add danielfullsite/rowfox --skill rowfox --agent codex claude-code --copy -y
+```
+
+Revisa las instrucciones antes de usarla; instala el CLI por separado.
 
 Instalación local: `python -m pip install .`. Excel opcional: `python -m pip install ".[xlsx]"`. Copia [la skill](../skills/rowfox/SKILL.md) a la ubicación documentada por tu cliente. No se instala automáticamente ni se toca la configuración del agente.
 

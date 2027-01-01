@@ -18,6 +18,14 @@ Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV a
 
 ## Try it in seconds
 
+With [uv](https://docs.astral.sh/uv/) and Git, try Rowfox directly from the public source (no API key or account):
+
+```sh
+uvx --from git+https://github.com/danielfullsite/rowfox rowfox demo
+```
+
+For reproducible installs, append `@<reviewed-commit-SHA>` to the Git URL.
+
 From this source checkout (Python 3.10+):
 
 ```sh
@@ -187,6 +195,14 @@ a raw equivalence diff cannot distinguish an approved edit from a harmful one.
 [New check types and CI](docs/deliverables.md) · [Reproduce seven controls](lab/authorized_changes.py) · [Observed results](lab/authorized_changes_results.json).
 
 ## Make it an agent skill
+
+If you use the [skills](https://github.com/vercel-labs/skills) installer, install the canonical project skill explicitly (Node/npm required):
+
+```sh
+npx --yes skills@1.12.2 add danielfullsite/rowfox --skill rowfox --agent codex claude-code --copy -y
+```
+
+This copies the skill, not the CLI. Review its contents and install Rowfox separately, or use the bundled installer below. Actual model invocation in both clients is not yet certified.
 
 1. Install this local checkout with `python -m pip install .` in a dedicated environment, or use `python -m rowfox` from the checkout.
 2. For Excel value-only support: `python -m pip install ".[xlsx]"`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4
+- Fix third-party skill discovery: a lowercase bundled skill document conflicted with the canonical `skills/rowfox/SKILL.md`. Package the internal resource under a distinct .txt name.
+- Add a verified one-command Git-source demo and explicit project skill installation.
+
 ## 0.7.3
 - Bounded exact flat-key index for nonmonotone ASCII tables; use full key equality, fall back to deterministic sort on long probe chains, reverse strictly descending keys.
 - Large native scans validate both inputs in parallel and compare disordered keys with up to four worker threads. Additional seeded and collision controls.
