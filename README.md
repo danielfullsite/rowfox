@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <img src="assets/hero.png" width="100%" alt="Rowfox — Catch wrong rows, even when totals match.">
-</picture>
+<img src="./assets/avatar.png" width="80" height="80" alt="Rowfox fox logo" />
 
 # Rowfox
 
-**Check AI-generated files against their source.** Find missing rows, changed values and incorrect report totals before accepting the result.
+**Catch wrong rows, even when totals match.**
+
+Check AI-generated files against their source. Spot missing rows, changed values and incorrect report totals.
 
 Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
 
@@ -23,10 +22,14 @@ From this source checkout (Python 3.10+):
 python -m rowfox demo
 ```
 
-You will see the equal-total failure above, a corrected PASS, and a report with the correct revenue but the wrong order count, wrong regional totals with the same global total, and a stale receipt rejected. The demo runs entirely locally on invented data.
+One order disappears. Another goes from 90 to 100. The total stays at 200, but Rowfox flags both errors. Fix the export and the check passes.
+
+The demo also checks order counts, regional totals and a stale receipt. It runs locally on invented data.
 
 **No Python yet?** Download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
 
+
+![Rowfox — Catch wrong rows, even when totals match.](./assets/hero-dark.png)
 
 ## From an AI promise to reproducible work
 
@@ -122,7 +125,7 @@ A reproduced FAIL still returns 1. A stale or modified receipt returns INVALID (
 
 ## More than a diff: approve what may change
 
-<img src="assets/approved-change.png" width="100%" alt="Seven designed controls on public weather data: one approved change passes; unchanged, extra edits, missing rows, duplicates, bad metadata and incomplete report are blocked."/>
+![Seven designed controls on public weather data: one approved change passes; unchanged, extra edits, missing rows, duplicates, bad metadata and incomplete report are blocked.](./assets/approved-change.png)
 
 A file diff cannot know which edit was authorized. A reviewed `edit` check
 requires exact changes while protecting every other keyed cell; `json` verifies
@@ -171,7 +174,7 @@ This is not a correctness proof for the AI, a secure execution environment, a fi
 
 ## The benchmark that matters
 
-<img src="assets/real-benchmark.png" width="100%" alt="18 gate decisions over 1,461 real NOAA-derived observations. Rowfox 18/18, csv-diff 1.2 13/18, pandas 2.2.3 with custom validator 18/18."/>
+![18 gate decisions over 1,461 real NOAA-derived observations. Rowfox 18/18, csv-diff 1.2 13/18, pandas 2.2.3 with custom validator 18/18.](./assets/real-benchmark.png)
 
 **18/18 correct acceptance decisions.** Same historical weather data, same designed mutations and controls; three actual tool implementations. csv-diff is a literal diff tool, not a policy validator. A capable custom pandas validator ties Rowfox. No performance or generalized accuracy claims.
 
@@ -186,7 +189,7 @@ This is not a correctness proof for the AI, a secure execution environment, a fi
 
 ### Verify AI ingestion, not just exports
 
-<img src="assets/markitdown-proof.png" width="100%" alt="Actual Microsoft MarkItDown 0.1.10 output loses precision and literal Excel values in two public issue fixtures; Rowfox flags both, faithful controls pass."/>
+![Actual Microsoft MarkItDown 0.1.10 output loses precision and literal Excel values in two public issue fixtures; Rowfox flags both, faithful controls pass.](./assets/markitdown-proof.png)
 
 We ran the actual Microsoft MarkItDown 0.1.10 converter on two public XLSX
 issue fixtures. [#2532](https://github.com/microsoft/markitdown/issues/2532)
