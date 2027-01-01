@@ -18,3 +18,5 @@ Example client configuration (merge manually only in the client you use; no inst
 Local interoperability was tested with official MCP Python SDK 1.29.0, negotiated spec 2025-11-25 over stdio, including tool listing, structured results, redaction, group checks, rejection of traversal/hidden paths and pinned contract validation. Newer protocol revisions or native Claude/Codex/Cursor client setup are not independently certified. See https://modelcontextprotocol.io/specification and https://github.com/modelcontextprotocol/python-sdk .
 
 Use `gate_files` for counts-only, exact CSV/TSV checks. It accepts source, candidate, key and numeric. See [limits](gate.md) before giving the server large files.
+
+`inspect_xlsx_integrity(candidate, require_no_formulas=false)` performs read-only redacted mechanical inspection of an authorized XLSX and reports coverage. REVIEW blocks acceptance; no formula recalculation. See [workbook integrity](xlsx-integrity.md).

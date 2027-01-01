@@ -55,13 +55,17 @@ Repeat `--key store --key invoice` for up to eight key columns. MCP gate_files a
   and aligned simple-quoted/UTF-8 path have an additional 8 million cells per file limit. These are rejection
   thresholds, not tested capacities or guarantees that a machine has enough RAM.
 - For matching layouts with aligned, strictly increasing keys the native scanner validates both inputs in one paired scan after checking their encoding. Otherwise it indexes byte offsets and lengths,
-  sorts only nonmonotone keys, rejects duplicates, and merges exact keys.
+  reverses strictly descending keys, and uses a bounded exact flat index for
+  nonmonotone keys (full key bytes checked after hashing). Excessive probe
+  chains and oversized indexes fall back to deterministic sorting. Large inputs
+  may parse both files in parallel; disordered matching uses up to four workers.
   Equal validated rows use a byte comparison when layouts agree. Different
   rows are compared field by field, stripping redundant decimal zeros without
   converting through floating point. Digests are computed for reporting only.
 - Both files and any indices live in memory. Budget at least their combined
   size plus space for both growing index vectors (16 bytes per entry before
-  spare capacity). Python fallback can use substantially more RAM. Use a
+  spare capacity), plus bounded flat-key indexes (up to 32 MiB per index).
+  Python fallback can use substantially more RAM. Use a
   resource-limited process and stable, immutable inputs. No snapshot across
   concurrent file writes is guaranteed. The native call holds the GIL.
   The portable engine uses a paired streaming CSV-reader scan on aligned files,

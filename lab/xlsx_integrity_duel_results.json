@@ -1,0 +1,678 @@
+{
+  "rowfox_base_version": "0.7.3",
+  "addon": "unpublished integrity candidate",
+  "andon_source_commit": "d6615790343e07dc4c5b28163a3d298e9e0c1608",
+  "python": "3.12.16",
+  "openpyxl_fixture_version": "3.1.5",
+  "scope": "Crafted mechanical workbook fixtures, no source equivalence or formula recalculation. REVIEW is non-acceptance in candidate Rowfox; Andon strict review is also non-acceptance. A changed literal alone is outside both independent scans.",
+  "cases": [
+    {
+      "case": "correct",
+      "rowfox_candidate": "PASS",
+      "rowfox_findings": [],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 0,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 0,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 0,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 0,
+        "NUMERIC_TEXT": 0
+      },
+      "coverage": {
+        "worksheets_scanned": 1,
+        "worksheets_declared": 1,
+        "cell_elements": 14,
+        "nonempty_cells": 14,
+        "formula_cells_not_recalculated": 0,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 0,
+            "formula_with_cache": 0,
+            "formula_without_cache": 0
+          }
+        ]
+      },
+      "andon": "PASS",
+      "andon_exit": 0,
+      "andon_strict_exit": 0,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "pass",
+        "summary": "candidate.xlsx: no error cells, no hardcode/text-number/hidden findings in 1 sheet(s)",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary"
+          ],
+          "counts": {
+            "error_cells": 0,
+            "hardcoded": 0,
+            "numeric_text": 0,
+            "hidden": 0,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [],
+          "hardcoded_in_formula_columns": [],
+          "numbers_stored_as_text": [],
+          "hidden_rows_cols": [],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 12.7
+      }
+    },
+    {
+      "case": "numeric_change",
+      "rowfox_candidate": "PASS",
+      "rowfox_findings": [],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 0,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 0,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 0,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 0,
+        "NUMERIC_TEXT": 0
+      },
+      "coverage": {
+        "worksheets_scanned": 1,
+        "worksheets_declared": 1,
+        "cell_elements": 14,
+        "nonempty_cells": 14,
+        "formula_cells_not_recalculated": 0,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 0,
+            "formula_with_cache": 0,
+            "formula_without_cache": 0
+          }
+        ]
+      },
+      "andon": "PASS",
+      "andon_exit": 0,
+      "andon_strict_exit": 0,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "pass",
+        "summary": "candidate.xlsx: no error cells, no hardcode/text-number/hidden findings in 1 sheet(s)",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary"
+          ],
+          "counts": {
+            "error_cells": 0,
+            "hardcoded": 0,
+            "numeric_text": 0,
+            "hidden": 0,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [],
+          "hardcoded_in_formula_columns": [],
+          "numbers_stored_as_text": [],
+          "hidden_rows_cols": [],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 6.85
+      }
+    },
+    {
+      "case": "explicit_error",
+      "rowfox_candidate": "FAIL",
+      "rowfox_findings": [
+        {
+          "code": "ERROR_CELL",
+          "status": "FAIL",
+          "sheet": "Summary",
+          "location": "B3"
+        }
+      ],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 1,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 0,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 0,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 0,
+        "NUMERIC_TEXT": 0
+      },
+      "coverage": {
+        "worksheets_scanned": 1,
+        "worksheets_declared": 1,
+        "cell_elements": 14,
+        "nonempty_cells": 14,
+        "formula_cells_not_recalculated": 0,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 0,
+            "formula_with_cache": 0,
+            "formula_without_cache": 0
+          }
+        ]
+      },
+      "andon": "FAIL",
+      "andon_exit": 1,
+      "andon_strict_exit": 1,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "fail",
+        "summary": "1 error cell(s) in candidate.xlsx (first: Summary!B3 (#REF!))",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary"
+          ],
+          "counts": {
+            "error_cells": 1,
+            "hardcoded": 0,
+            "numeric_text": 0,
+            "hidden": 0,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [
+            "Summary!B3 (#REF!)"
+          ],
+          "hardcoded_in_formula_columns": [],
+          "numbers_stored_as_text": [],
+          "hidden_rows_cols": [],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 10.01
+      }
+    },
+    {
+      "case": "uncached_formula",
+      "rowfox_candidate": "REVIEW",
+      "rowfox_findings": [
+        {
+          "code": "MISSING_FORMULA_CACHE",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B3"
+        }
+      ],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 0,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 0,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 0,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 1,
+        "NUMERIC_TEXT": 0
+      },
+      "coverage": {
+        "worksheets_scanned": 1,
+        "worksheets_declared": 1,
+        "cell_elements": 14,
+        "nonempty_cells": 14,
+        "formula_cells_not_recalculated": 1,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 1,
+            "formula_with_cache": 0,
+            "formula_without_cache": 1
+          }
+        ]
+      },
+      "andon": "PASS",
+      "andon_exit": 0,
+      "andon_strict_exit": 0,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "pass",
+        "summary": "candidate.xlsx: no error cells, no hardcode/text-number/hidden findings in 1 sheet(s)",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary"
+          ],
+          "counts": {
+            "error_cells": 0,
+            "hardcoded": 0,
+            "numeric_text": 0,
+            "hidden": 0,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [],
+          "hardcoded_in_formula_columns": [],
+          "numbers_stored_as_text": [],
+          "hidden_rows_cols": [],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 7.43
+      }
+    },
+    {
+      "case": "hidden_row",
+      "rowfox_candidate": "REVIEW",
+      "rowfox_findings": [
+        {
+          "code": "HIDDEN_ROW",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "row 3"
+        }
+      ],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 0,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 0,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 1,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 0,
+        "NUMERIC_TEXT": 0
+      },
+      "coverage": {
+        "worksheets_scanned": 1,
+        "worksheets_declared": 1,
+        "cell_elements": 14,
+        "nonempty_cells": 14,
+        "formula_cells_not_recalculated": 0,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 0,
+            "formula_with_cache": 0,
+            "formula_without_cache": 0
+          }
+        ]
+      },
+      "andon": "REVIEW",
+      "andon_exit": 2,
+      "andon_strict_exit": 1,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "review",
+        "summary": "1 hidden row(s)/col(s)",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary"
+          ],
+          "counts": {
+            "error_cells": 0,
+            "hardcoded": 0,
+            "numeric_text": 0,
+            "hidden": 1,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [],
+          "hardcoded_in_formula_columns": [],
+          "numbers_stored_as_text": [],
+          "hidden_rows_cols": [
+            "Summary!row 3"
+          ],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 7.78
+      }
+    },
+    {
+      "case": "numeric_text",
+      "rowfox_candidate": "REVIEW",
+      "rowfox_findings": [
+        {
+          "code": "NUMERIC_TEXT",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B3"
+        }
+      ],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 0,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 0,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 0,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 0,
+        "NUMERIC_TEXT": 1
+      },
+      "coverage": {
+        "worksheets_scanned": 1,
+        "worksheets_declared": 1,
+        "cell_elements": 14,
+        "nonempty_cells": 14,
+        "formula_cells_not_recalculated": 0,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 0,
+            "formula_with_cache": 0,
+            "formula_without_cache": 0
+          }
+        ]
+      },
+      "andon": "REVIEW",
+      "andon_exit": 2,
+      "andon_strict_exit": 1,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "review",
+        "summary": "1 number(s) stored as text",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary"
+          ],
+          "counts": {
+            "error_cells": 0,
+            "hardcoded": 0,
+            "numeric_text": 1,
+            "hidden": 0,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [],
+          "hardcoded_in_formula_columns": [],
+          "numbers_stored_as_text": [
+            "Summary!B3 = '2'"
+          ],
+          "hidden_rows_cols": [],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 7.08
+      }
+    },
+    {
+      "case": "typed_over_formula",
+      "rowfox_candidate": "REVIEW",
+      "rowfox_findings": [
+        {
+          "code": "MISSING_FORMULA_CACHE",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B2"
+        },
+        {
+          "code": "MISSING_FORMULA_CACHE",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B4"
+        },
+        {
+          "code": "MISSING_FORMULA_CACHE",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B5"
+        },
+        {
+          "code": "MISSING_FORMULA_CACHE",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B6"
+        },
+        {
+          "code": "MISSING_FORMULA_CACHE",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B7"
+        },
+        {
+          "code": "FORMULA_RUN_INTERRUPTED",
+          "status": "REVIEW",
+          "sheet": "Summary",
+          "location": "B3"
+        }
+      ],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 0,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 1,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 0,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 5,
+        "NUMERIC_TEXT": 0
+      },
+      "coverage": {
+        "worksheets_scanned": 1,
+        "worksheets_declared": 1,
+        "cell_elements": 14,
+        "nonempty_cells": 14,
+        "formula_cells_not_recalculated": 5,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 5,
+            "formula_with_cache": 0,
+            "formula_without_cache": 5
+          }
+        ]
+      },
+      "andon": "REVIEW",
+      "andon_exit": 2,
+      "andon_strict_exit": 1,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "review",
+        "summary": "1 hardcoded value(s) in formula columns",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary"
+          ],
+          "counts": {
+            "error_cells": 0,
+            "hardcoded": 1,
+            "numeric_text": 0,
+            "hidden": 0,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [],
+          "hardcoded_in_formula_columns": [
+            "Summary!B3 = 2"
+          ],
+          "numbers_stored_as_text": [],
+          "hidden_rows_cols": [],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 5.31
+      }
+    },
+    {
+      "case": "unchecked_sheet_error",
+      "rowfox_candidate": "FAIL",
+      "rowfox_findings": [
+        {
+          "code": "ERROR_CELL",
+          "status": "FAIL",
+          "sheet": "Other",
+          "location": "A1"
+        }
+      ],
+      "rowfox_counts": {
+        "BROKEN_REFERENCE": 0,
+        "ERROR_CELL": 1,
+        "EXTERNAL_WORKBOOK_LINK": 0,
+        "EXTERNAL_WORKBOOK_REFERENCE": 0,
+        "FORMULA_NOT_RECALCULATED": 0,
+        "FORMULA_RUN_INTERRUPTED": 0,
+        "FORMULA_STRUCTURE_UNCHECKED": 0,
+        "HIDDEN_COLUMN": 0,
+        "HIDDEN_ROW": 0,
+        "HIDDEN_SHEET": 0,
+        "MISSING_FORMULA_CACHE": 0,
+        "NUMERIC_TEXT": 0
+      },
+      "coverage": {
+        "worksheets_scanned": 2,
+        "worksheets_declared": 2,
+        "cell_elements": 15,
+        "nonempty_cells": 15,
+        "formula_cells_not_recalculated": 0,
+        "formula_caches_not_validated": 0,
+        "sheets": [
+          {
+            "sheet": "Summary",
+            "state": "visible",
+            "cell_elements": 14,
+            "nonempty_cells": 14,
+            "formula_cells": 0,
+            "formula_with_cache": 0,
+            "formula_without_cache": 0
+          },
+          {
+            "sheet": "Other",
+            "state": "visible",
+            "cell_elements": 1,
+            "nonempty_cells": 1,
+            "formula_cells": 0,
+            "formula_with_cache": 0,
+            "formula_without_cache": 0
+          }
+        ]
+      },
+      "andon": "FAIL",
+      "andon_exit": 1,
+      "andon_strict_exit": 1,
+      "andon_check": {
+        "id": "c01",
+        "kind": "excel.integrity",
+        "name": "excel.integrity",
+        "status": "fail",
+        "summary": "1 error cell(s) in candidate.xlsx (first: Other!A1 (#REF!))",
+        "evidence": {
+          "workbook": "candidate.xlsx",
+          "sheets_scanned": [
+            "Summary",
+            "Other"
+          ],
+          "counts": {
+            "error_cells": 1,
+            "hardcoded": 0,
+            "numeric_text": 0,
+            "hidden": 0,
+            "external": 0,
+            "merged": 0,
+            "volatile": 0
+          },
+          "error_cells": [
+            "Other!A1 (#REF!)"
+          ],
+          "hardcoded_in_formula_columns": [],
+          "numbers_stored_as_text": [],
+          "hidden_rows_cols": [],
+          "external_references": [],
+          "merged_ranges": [],
+          "volatile_formulas": [],
+          "note": "error cells are deterministic failures; hardcoded/numeric-text/hidden/external are heuristics (review); merged/volatile are informational only"
+        },
+        "duration_ms": 11.11
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "baseline_commit": "1fb08fce723a2a1d451130375ee7f99884e64806",
+  "baseline": "0.7.2 scanner compiled separately, same Python gate wrapper",
+  "candidate": "0.7.3 scanner",
+  "duckdb": "2.0.1, 4 threads, narrower validated DECIMAL(38,12) NOAA domain",
+  "scope": "Same host, same process, one warm-up and three rotated measures, file reads + hashes + exact acceptance counts, no process startup",
+  "measurements": [
+    {
+      "rows": 500000,
+      "profile": "random",
+      "samples_ms": {
+        "rowfox_072": [
+          551.563,
+          447.324,
+          531.392
+        ],
+        "rowfox_candidate": [
+          299.14,
+          242.102,
+          374.238
+        ],
+        "duckdb_4": [
+          904.709,
+          668.006,
+          834.981
+        ]
+      },
+      "median_ms": {
+        "rowfox_072": 531.392,
+        "rowfox_candidate": 299.14,
+        "duckdb_4": 834.981
+      },
+      "expected": {
+        "status": "FAIL",
+        "source_rows": 500000,
+        "candidate_rows": 500000,
+        "changed_rows": 1,
+        "matched_rows": 500000,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "d1861acea6e155ddb3ce7ad2c105a81eab567412a50dcadf4d72025b1bc67ba5",
+        "candidate_sha256": "0fe3722e685ccce592cff5a6a1ba1b3787c238170406cbcb7707d140f4139bd0"
+      }
+    },
+    {
+      "rows": 2000000,
+      "profile": "random",
+      "samples_ms": {
+        "rowfox_072": [
+          2676.117,
+          3014.096,
+          3198.62
+        ],
+        "rowfox_candidate": [
+          1385.936,
+          1552.285,
+          1582.02
+        ],
+        "duckdb_4": [
+          2557.488,
+          2232.814,
+          2822.776
+        ]
+      },
+      "median_ms": {
+        "rowfox_072": 3014.096,
+        "rowfox_candidate": 1552.285,
+        "duckdb_4": 2557.488
+      },
+      "expected": {
+        "status": "FAIL",
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "changed_rows": 1,
+        "matched_rows": 2000000,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "5ccdbfe2442f0d7449aa7c1b977b51edfe74daa97372d283d069dfec5bda9e72",
+        "candidate_sha256": "99d61034a9b0d032cd4b72cf83f120bc1be4942cde3f37768c9f876c698c82ce"
+      }
+    },
+    {
+      "rows": 2000000,
+      "profile": "shuffled",
+      "samples_ms": {
+        "rowfox_072": [
+          1832.236,
+          1002.073,
+          1129.456
+        ],
+        "rowfox_candidate": [
+          1072.19,
+          882.712,
+          759.263
+        ],
+        "duckdb_4": [
+          4272.52,
+          4796.922,
+          2365.874
+        ]
+      },
+      "median_ms": {
+        "rowfox_072": 1129.456,
+        "rowfox_candidate": 882.712,
+        "duckdb_4": 4272.52
+      },
+      "expected": {
+        "status": "FAIL",
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "changed_rows": 1,
+        "matched_rows": 2000000,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "5ccdbfe2442f0d7449aa7c1b977b51edfe74daa97372d283d069dfec5bda9e72",
+        "candidate_sha256": "b4204ba153d8f51228ccee23ba9c68f9246144fe46f0b0ebbc5a58074bd3f0d9"
+      }
+    }
+  ],
+  "differential": {
+    "seeded_cases": 500,
+    "matched": 500,
+    "collision_control": "150 distinct C++ std::hash<string_view> keys in same 512-slot initial bucket; index fallback PASS, one altered cell FAIL, duplicate INVALID"
+  }
+}

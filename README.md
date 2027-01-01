@@ -93,6 +93,7 @@ identifiers should stay literal. No policy is approved automatically.
 |---|---|
 | CSV / TSV / flat JSON | Compare rows by explicit unique ID across formats, check column sets and values |
 | XLSX (optional) | Compare values in a named worksheet; reject formulas/error cells rather than trust a cached calculation |
+| Workbook integrity | Inspect all supported declared worksheets for mechanical errors and review findings; optional values-only policy |
 | XLSX/CSV to Markdown table | Native verifier for plain rectangular pipe tables, exact numeric normalization |
 | Text / Markdown | Recompute declared `Label: decimal` lines from source counts and sums |
 | Grouped report | Recompute sums and optional counts by segment, even when the overall total matches |
@@ -116,6 +117,17 @@ python -m rowfox compare examples/source.csv examples/fixed.json --key id --nume
 ```
 
 The exit code is **0**. Row order doesn't matter; IDs do. IDs repeated across stores? Use `--key store --key invoice`; Rowfox checks exact combinations without concatenation collisions (CLI/contract/MCP; gate uses Python for multiple keys, browser playground supports one key). Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
+
+### Check workbook integrity
+
+```sh
+python -m rowfox inspect-xlsx candidate.xlsx --json --redact
+```
+
+This checks every supported declared worksheet, including hidden sheets; REVIEW
+blocks acceptance. Formula calculation and cached result verification remain
+outside scope. Use `--require-no-formulas` for a values-only acceptance gate.
+[Coverage and contract options](docs/xlsx-integrity.md).
 
 ### 2 · Check what your report claims
 

@@ -11,6 +11,10 @@ if sys.platform == "linux" and "CXX" not in os.environ:
         os.environ["CXX"] = "g++"
 
 flags = ["/std:c++17", "/O2"] if sys.platform == "win32" else ["-std=c++17", "-O3"]
+link_flags=[]
+if sys.platform=="linux":
+    flags+=["-pthread"]
+    link_flags+=["-pthread"]
 extensions = [Extension("rowfox._scan", ["rowfox/_scan.cpp"], language="c++",
-                        optional=True, extra_compile_args=flags)]
+                        optional=True, extra_compile_args=flags,extra_link_args=link_flags)]
 setup(ext_modules=[] if os.getenv("ROWFOX_PURE") == "1" else extensions)

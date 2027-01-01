@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3
+- Bounded exact flat-key index for nonmonotone ASCII tables; use full key equality, fall back to deterministic sort on long probe chains, reverse strictly descending keys.
+- Large native scans validate both inputs in parallel and compare disordered keys with up to four worker threads. Additional seeded and collision controls.
+- Read-only XLSX mechanical integrity across all supported declared worksheets, including hidden sheets. No formula recalculation; REVIEW blocks delivery acceptance. Optional values-only policy refuses unverified formulas. CLI, reviewed contract and redacted MCP support.
+
 ## 0.7.2
 - Native paired scan for simple quoted/UTF-8 files with aligned strictly ordered ASCII keys; full UTF-8 scalar validation without allocating a decoded copy. Complex syntax falls back to Python.
 - Portable paired scan and bounded decimal cache for aligned files, preserving count/status semantics and limits.

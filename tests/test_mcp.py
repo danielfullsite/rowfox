@@ -11,7 +11,11 @@ class MCPAdapter(unittest.TestCase):
                 async with ClientSession(read,write) as session:
                     await session.initialize()
                     tools=await session.list_tools()
-                    self.assertEqual({t.name for t in tools.tools},{"gate_files","compare_tables","compare_group_totals","check_reviewed_contract"})
+                    self.assertEqual({t.name for t in tools.tools},{"gate_files","compare_tables","compare_group_totals","check_reviewed_contract","inspect_xlsx_integrity"})
+                    denied_xlsx=await session.call_tool("inspect_xlsx_integrity",{"candidate":"../outside.xlsx"})
+                    self.assertEqual(denied_xlsx.structuredContent["status"],"INVALID")
+                    malformed_xlsx=await session.call_tool("inspect_xlsx_integrity",{"candidate":"invalid.xlsx"})
+                    self.assertEqual(malformed_xlsx.structuredContent["status"],"INVALID")
                     result=await session.call_tool("gate_files",{"source":"a.csv","candidate":"b.csv","key":"id","numeric":["amount"]})
                     self.assertEqual(result.structuredContent["status"],"FAIL")
                     self.assertNotIn("findings",result.structuredContent)
@@ -52,6 +56,7 @@ class MCPAdapter(unittest.TestCase):
                     self.assertEqual(result.structuredContent["status"],"INVALID")
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)
+            (p/"invalid.xlsx").write_bytes(b"not a workbook")
             (p/"a.csv").write_text("id,amount\nsecret-id,10\n")
             (p/"b.csv").write_text("id,amount\nsecret-id,20\n")
             (p/".hidden.csv").write_text("id,amount\nX,10\n")

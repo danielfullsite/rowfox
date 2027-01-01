@@ -4,6 +4,10 @@
 #include <Python.h>
 #include <algorithm>
 #include <cstdint>
+#include <functional>
+#include <future>
+#include <thread>
+#include <utility>
 #include <string_view>
 #include <stdexcept>
 #include <vector>
@@ -42,6 +46,7 @@ struct Table {
     std::vector<Record> rows;
     std::vector<size_t> numbers;
     size_t id;
+    bool ordered=true;
     View key(const Record& r) const { return bytes.substr(r.key,r.length); }
     View line(const Record& r) const { return bytes.substr(r.start,r.size); }
     void split(View s, Fields& out) const {
@@ -64,7 +69,7 @@ struct Table {
         if (data.find('"')!=View::npos) throw Unsupported{};
         for (unsigned char c:data) if (c>=128) throw Unsupported{};
         Fields cells;
-        bool ordered=true;
+        bool descending=true;
         while (!data.empty()) {
             auto n=data.find('\n');
             View s=data.substr(0,n);
@@ -89,16 +94,60 @@ struct Table {
             require(cells.size()==names.size() && !blank(cells[id]));
             for (auto j:numbers) canonical(cells[j]);
             View k=cells[id];
-            if (!rows.empty() && key(rows.back())>=k) ordered=false;
+            if (!rows.empty()) {
+                auto previous=key(rows.back());
+                if(previous>=k)ordered=false;
+                if(previous<=k)descending=false;
+            }
             require(rows.size()<10000000);
             rows.push_back({uint32_t(k.data()-bytes.data()),uint32_t(k.size()),
                             uint32_t(s.data()-bytes.data()),uint32_t(s.size())});
         }
         require(!names.empty() && !rows.empty());
-        if (!ordered) {
-            std::sort(rows.begin(), rows.end(), [this](auto a,auto b){return key(a)<key(b);});
-            for (size_t i=1;i<rows.size();++i) require(key(rows[i-1])!=key(rows[i]));
+        if(!ordered && descending){std::reverse(rows.begin(),rows.end());ordered=true;}
+    }
+    void sort_and_validate() {
+        if(!ordered) {
+            std::sort(rows.begin(),rows.end(),[this](auto a,auto b){return key(a)<key(b);});
+            for(size_t i=1;i<rows.size();++i)require(key(rows[i-1])!=key(rows[i]));
+            ordered=true;
         }
+    }
+};
+// A bounded, exact flat index for disorder. Hashes locate candidates only;
+// full original key bytes are always compared. Poor probe distributions fall
+// back to the deterministic sorted path rather than weaken or hang a check.
+struct FlatKeys {
+    const Table& table;
+    std::vector<uint32_t> slots;
+    size_t mask=0;
+    explicit FlatKeys(const Table& t):table(t){}
+    size_t bucket(View k)const{return std::hash<View>{}(k)&mask;}
+    bool build() {
+        size_t capacity=1;
+        while(capacity<table.rows.size()*2)capacity*=2;
+        if(capacity>(size_t(1)<<23))return false;
+        slots.assign(capacity,0);mask=capacity-1;
+        for(size_t i=0;i<table.rows.size();++i) {
+            View k=table.key(table.rows[i]);size_t p=bucket(k);bool placed=false;
+            for(unsigned probes=0;probes<128;++probes,p=(p+1)&mask) {
+                uint32_t entry=slots[p];
+                if(!entry){slots[p]=uint32_t(i+1);placed=true;break;}
+                require(table.key(table.rows[entry-1])!=k);
+            }
+            if(!placed)return false;
+        }
+        return true;
+    }
+    // -1: absent. -2: bounded probe exceeded, caller must sort/retry.
+    int64_t find(View k)const {
+        size_t p=bucket(k);
+        for(unsigned probes=0;probes<128;++probes,p=(p+1)&mask) {
+            uint32_t entry=slots[p];
+            if(!entry)return -1;
+            if(table.key(table.rows[entry-1])==k)return int64_t(entry-1);
+        }
+        return -2;
     }
 };
 // For equal layouts with strictly increasing keys, merge in place. Fall
@@ -300,8 +349,15 @@ PyObject* run(PyObject*, PyObject* args) {
                 return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
             throw;
         }
-        Table a(View(left,la),char(sa),View(id,li),nums);
-        Table b(View(right,lb),char(sb),View(id,li),nums);
+        auto pair=[&](){
+            if(la+lb>=16*1024*1024 && std::thread::hardware_concurrency()>1) {
+                auto left_job=std::async(std::launch::async,[&](){return Table(View(left,la),char(sa),View(id,li),nums);});
+                Table right_table(View(right,lb),char(sb),View(id,li),nums);
+                return std::pair<Table,Table>{left_job.get(),std::move(right_table)};
+            }
+            return std::pair<Table,Table>{Table(View(left,la),char(sa),View(id,li),nums),Table(View(right,lb),char(sb),View(id,li),nums)};
+        }();
+        auto& a=pair.first;auto& b=pair.second;
         std::vector<std::pair<size_t,size_t>> common;
         std::vector<bool> number(a.names.size(),false);
         for (auto i:a.numbers) number[i]=true;
@@ -312,19 +368,50 @@ PyObject* run(PyObject*, PyObject* args) {
         require(!common.empty());
         bool schema=common.size()+1!=a.names.size() || a.names.size()!=b.names.size();
         bool aligned=a.names==b.names && sa==sb;
-        Fields x,y;
-        size_t i=0,j=0,matched=0,changed=0;
-        while (i<a.rows.size() && j<b.rows.size()) {
-            auto& r=a.rows[i]; auto& s=b.rows[j];
-            int cmp=a.key(r).compare(b.key(s));
-            if (cmp<0) {++i;continue;}
-            if (cmp>0) {++j;continue;}
-            ++matched; ++i; ++j;
-            if (aligned && a.line(r)==b.line(s)) continue;
-            a.split(a.line(r),x); b.split(b.line(s),y);
-            for (auto [u,v]:common) {
-                if (x[u]==y[v] || (number[u] && equal_decimal(x[u],y[v]))) continue;
-                ++changed; break;
+        auto differs=[&](const Record& r,const Record& s,Fields& x,Fields& y) {
+            if(aligned && a.line(r)==b.line(s))return false;
+            a.split(a.line(r),x);b.split(b.line(s),y);
+            for(auto [u,v]:common)
+                if(x[u]!=y[v] && !(number[u]&&equal_decimal(x[u],y[v])))return true;
+            return false;
+        };
+        size_t matched=0,changed=0;
+        bool hash_done=false;
+        if(!a.ordered||!b.ordered) {
+            // Ordered source keys are already strictly unique. Otherwise build
+            // an independent source index to validate every key, even absent ones.
+            FlatKeys ai(a),bi(b);
+            if((a.ordered||ai.build())&&bi.build()) {
+                struct Counts {size_t matched=0,changed=0;bool ok=true;};
+                auto scan=[&](size_t start,size_t end){
+                    Counts c;Fields x,y;
+                    for(size_t i=start;i<end;++i) {
+                        const auto& r=a.rows[i];
+                        int64_t j=bi.find(a.key(r));
+                        if(j==-2){c.ok=false;break;}
+                        if(j>=0){++c.matched;c.changed+=differs(r,b.rows[size_t(j)],x,y);}
+                    }
+                    return c;
+                };
+                unsigned workers=(a.rows.size()>=200000)?std::min(4u,std::max(1u,std::thread::hardware_concurrency())):1;
+                std::vector<std::future<Counts>> jobs;
+                for(unsigned n=1;n<workers;++n)
+                    jobs.emplace_back(std::async(std::launch::async,scan,a.rows.size()*n/workers,a.rows.size()*(n+1)/workers));
+                auto first=scan(0,a.rows.size()/workers);
+                hash_done=first.ok;matched=first.matched;changed=first.changed;
+                for(auto& job:jobs){auto c=job.get();hash_done&=c.ok;matched+=c.matched;changed+=c.changed;}
+            }
+        }
+        if(!hash_done) {
+            matched=changed=0;
+            a.sort_and_validate();b.sort_and_validate();
+            size_t i=0,j=0;Fields x,y;
+            while(i<a.rows.size() && j<b.rows.size()) {
+                auto& r=a.rows[i];auto& s=b.rows[j];
+                int cmp=a.key(r).compare(b.key(s));
+                if(cmp<0){++i;continue;}
+                if(cmp>0){++j;continue;}
+                ++matched;++i;++j;changed+=differs(r,s,x,y);
             }
         }
         return Py_BuildValue("(nnnni)",Py_ssize_t(a.rows.size()),Py_ssize_t(b.rows.size()),

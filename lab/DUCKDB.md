@@ -46,3 +46,40 @@ python -m unittest discover -s tests -v
 ```
 
 [Raw records and case decisions](duckdb-results.json).
+
+## 0.7.3: disordered native gate
+
+We then measured the exact same 0.7.2 native scanner, the 0.7.3 candidate
+scanner and DuckDB with four threads in one warm process, rotating order
+over three measured runs after one warm-up. All three verify the same
+counts and input digests.
+
+| Layout | Rowfox 0.7.2 | Rowfox 0.7.3 | DuckDB, 4 threads |
+|---|---:|---:|---:|
+| 500k seeded random | 531 ms | 299 ms | 835 ms |
+| 2M seeded random | 3,014 ms | 1,552 ms | 2,557 ms |
+| 2M reversed | 1,129 ms | 883 ms | 4,273 ms |
+
+The once-losing 2M random case is now 1.65x faster than that DuckDB adapter
+on this machine. The 0.7.3 native path uses an exact bounded flat index
+and up to four matching workers on large disordered ASCII tables, plus
+parallel parsing and reverse-order handling. Hashes never decide equality.
+Long probe chains fall back to exact deterministic sorting. The 500
+additional random parity cases, including duplicate absent keys and late
+invalid values, matched the portable result; a 150-key same-bucket
+collision test preserved PASS, FAIL and INVALID.
+
+To reproduce, save and compile the baseline's scanner from commit
+`1fb08fce723a2a1d451130375ee7f99884e64806` as a separate extension
+named `_scan` in a temporary folder. In this checkout build the candidate,
+then run (Linux example):
+
+```sh
+c++ -std=c++17 -O3 -shared -fPIC $(python3-config --includes) /path/to/baseline/_scan.cpp -o /tmp/baseline/_scan$(python3-config --extension-suffix)
+python setup.py build_ext --inplace
+python -m lab.random_duel /tmp/baseline/_scan$(python3-config --extension-suffix)
+```
+
+[Raw rotated measurements](random-results.json). The test is limited to
+native ASCII keyed fidelity and the same NOAA-derived records, not
+arbitrary SQL, contracts, or hardware.

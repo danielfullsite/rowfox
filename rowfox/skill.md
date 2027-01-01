@@ -10,6 +10,7 @@ description: Verify AI-generated tabular exports approved cell edits, nested JSO
 3. If key/numeric columns are unclear, run `rowfox inspect SOURCE --json` for local suggestions; confirm stable key and numeric policy before proceeding. Run the installed `rowfox` CLI, or `python -m rowfox` from its checkout. If absent, ask before installing.
 4. Commands:
    - `rowfox gate SOURCE.csv CANDIDATE.csv --key id --numeric amount --json` for exact counts on CSV/TSV. No tolerance, totals, per-cell details or reviewed contract checks. Never substitute for an approved contract. For large unquoted ASCII files build the native extension and add `--engine native`.
+   - `rowfox inspect-xlsx CANDIDATE.xlsx --json --redact` for mechanical integrity of every declared sheet; REVIEW blocks acceptance, and PASS does not calculate formulas or compare source values. Use `--require-no-formulas` for a values-only acceptance rule.
    - `rowfox compare SOURCE CANDIDATE --key id --numeric amount --json`
    - `rowfox group SOURCE AGGREGATE --by region --amount amount --total total --count orders --json`
    - `rowfox claims SOURCE REPORT --spec SPEC --json`

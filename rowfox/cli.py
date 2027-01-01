@@ -36,6 +36,14 @@ def text_report(r):
     elif r["schema"].endswith("edit.v1"):
         lines.append(f"Approved edits: {r['approved_edits']}")
         lines.append(text_report(r["comparison"]))
+    elif r["schema"].endswith("xlsx_integrity.v1"):
+        coverage=r["coverage"]
+        lines.append(f"Worksheets: {coverage['worksheets_scanned']}/{coverage['worksheets_declared']} | nonempty cells: {coverage['nonempty_cells']}")
+        lines.append(f"Formulas not recalculated: {coverage['formula_cells_not_recalculated']} | caches not validated: {coverage['formula_caches_not_validated']}")
+        lines.append(f"Failures: {r['failure_count']} | review findings: {r['review_count']}")
+        for finding in r["findings"]:
+            lines.append("  "+json.dumps(finding,ensure_ascii=True))
+        if r["findings_truncated"]:lines.append(f"Showing first {len(r['findings'])} of {r['findings_total']} findings.")
     elif r["schema"].endswith(("json.v1","artifact.v1")):
         for finding in r["findings"]:
             lines.append("  "+json.dumps(finding,ensure_ascii=True))
@@ -186,7 +194,10 @@ def parser():
     draft.add_argument("--json",action="store_true")
     contract.add_argument("--receipt",help="Write a new JSON receipt; requires a contract SHA-256 pin")
     contract.add_argument("--junit",help="Write a new minimal JUnit XML result (never overwrites)")
-    for c in (comp,claims,contract,group,replay,markdown):
+    xlsx=sub.add_parser("inspect-xlsx",help="Inspect every worksheet for mechanical workbook issues; no formula evaluation")
+    xlsx.add_argument("candidate")
+    xlsx.add_argument("--require-no-formulas",action="store_true",help="Require reviewed value-only workbook; formulas block instead of accepting unverified caches.")
+    for c in (comp,claims,contract,group,replay,markdown,xlsx):
         c.add_argument("--json",action="store_true");c.add_argument("--html",help="Write a new local HTML report (never overwrites)")
         if c is not replay: c.add_argument("--redact",action="store_true",help="Redact keys, values and column names in output; hashes and counts remain.")
     sub.add_parser("demo",help="Run five synthetic, offline demonstrations")
@@ -214,6 +225,9 @@ def main(argv=None):
                   "added {added_rows} | changed {changed_rows} | columns changed {columns_changed}".format(**r))
             return 0 if r["status"] == "PASS" else 1
         if args.cmd=="demo": return demo()
+        if args.cmd=="inspect-xlsx":
+            from .xlsx_integrity import inspect_xlsx
+            return render(inspect_xlsx(Path(args.candidate),args.redact,args.require_no_formulas),args)
         if args.cmd=="inspect":
             from .inspect_table import inspect_table
             r=inspect_table(read_table(Path(args.source),args.source_sheet),args.redact)

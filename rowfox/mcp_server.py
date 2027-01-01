@@ -50,6 +50,11 @@ def create_server(root: Path):
     def compare_group_totals(source: str,candidate: str,by: list[str],amount: str,total: str,count: str|None=None)->dict[str, Any]:
         """Recompute authorized grouped totals and optional counts. Root-relative inputs; result masks groups and amounts."""
         return guard(lambda:group_compare(read_table(file(source)),read_table(file(candidate)),by,amount,total,count,redact=True))
+    @server.tool(structured_output=True,annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,openWorldHint=False,idempotentHint=True))
+    def inspect_xlsx_integrity(candidate: str, require_no_formulas: bool = False) -> dict[str, Any]:
+        """Inspect every declared worksheet in authorized workbook; redacted mechanical findings, no formula calculation."""
+        from .xlsx_integrity import inspect_xlsx
+        return guard(lambda:inspect_xlsx(file(candidate),redact=True,require_no_formulas=require_no_formulas))
     def contract_check(contract, approved_sha256):
         path=file(contract)
         data=read_bytes(path)

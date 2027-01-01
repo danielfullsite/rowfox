@@ -37,3 +37,15 @@ PYTHONDONTWRITEBYTECODE=1 python /path/to/rowfox/lab/andon_timing.py
 ```
 
 The runner writes results in the scratch directory. Third-party source is not bundled. [Full case results](andon-results.json) · [Precision](andon-edge-results.json) · [Timing](andon-timing-results.json). Temp directory paths in original missing-file errors are redacted.
+
+## 0.7.3: workbook integrity added
+
+The new independent workbook scan (not a source diff) was run against the
+same eight synthetic workbook fixtures: clean and ordinary changed literal
+PASS/PASS (source fidelity is a separate check); explicit error FAIL/FAIL;
+missing formula cache REVIEW/PASS; hidden row, numeric text and a constant
+interrupting a formula column REVIEW/REVIEW; error in another sheet FAIL/FAIL.
+The stricter missing-cache review is a deliberate coverage policy, not a claim
+to evaluate formulas. The values-only contract option blocks every formula.
+
+[Workbook integrity scope](../docs/xlsx-integrity.md) · [Eight-fixture runner](xlsx_integrity_duel.py) · [Raw results](xlsx_integrity_duel_results.json).

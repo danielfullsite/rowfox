@@ -377,6 +377,13 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
         seen.add(cid)
         from .deliverables import assert_json, assert_artifact, verify_edits
         kind=row.get("kind")
+        if kind=="xlsx_integrity":
+            from .xlsx_integrity import inspect_xlsx
+            if not {"id","kind","candidate"}<=set(row) or set(row)-{"id","kind","candidate","require_no_formulas"}:
+                raise InvalidInput("Unknown or missing XLSX integrity check fields.")
+            result=inspect_xlsx(resolve(row["candidate"]),redact,row.get("require_no_formulas",False))
+            results.append({"id":f"check-{len(results)+1}" if redact else cid,"result":result})
+            continue
         if kind in ("json","artifact"):
             prop="assertions" if kind=="json" else "rules"
             if set(row)!={"id","kind","candidate",prop}:

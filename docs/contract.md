@@ -42,3 +42,7 @@ A receipt is deterministic JSON of the versioned result including hashes. `check
 
 For larger CSV/TSV pairs, [gate](gate.md) has separate limits and semantics.
 A gate success cannot substitute for this contract or create a replay receipt.
+
+## Workbook integrity
+
+A candidate-only check `{"id":"workbook","kind":"xlsx_integrity","candidate":"delivery.xlsx","require_no_formulas":true}` inspects all supported declared sheets. The optional boolean requires a values-only workbook; any formula yields REVIEW. REVIEW blocks overall PASS. [Full scope and limits](xlsx-integrity.md).
