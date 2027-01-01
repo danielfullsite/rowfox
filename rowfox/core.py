@@ -102,6 +102,29 @@ class Table:
     sha256: str
     format: str
 
+class _SheetBounds:
+    """Check coordinates on start events without building a second element tree."""
+
+    def start(self, tag, attrs):
+        kind = tag.rsplit("}", 1)[-1]
+        raw = attrs.get("r")
+        if kind == "row" and raw is not None:
+            if not raw.isdigit() or len(raw) > 6 or int(raw) > MAX_ROWS + 1:
+                raise InvalidInput("XLSX row coordinate exceeds limits.")
+        elif kind == "c" and raw:
+            match = re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]{0,5})", raw)
+            if not match:
+                raise InvalidInput("Unsupported XLSX cell coordinate.")
+            n = 0
+            for letter in match.group(1):
+                n = n * 26 + ord(letter) - 64
+            if n > MAX_COLS or int(match.group(2)) > MAX_ROWS + 1:
+                raise InvalidInput("XLSX cell coordinate exceeds limits.")
+
+    def doctype(self, name, pubid, system):
+        raise InvalidInput("XLSX DTDs/entities unsupported.")
+
+
 def read_table(path: Path, sheet: str | None = None) -> Table:
     path = Path(path)
     data = read_bytes(path)
@@ -126,9 +149,16 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
             raise InvalidInput("JSON must be a nonempty array of flat objects.")
         if len(obj) > MAX_ROWS: raise InvalidInput("Input exceeds 50,000 data rows.")
         cols = names(list(obj[0]))
+        # The decoder owns these dictionaries. Preserve input order and normalize
+        # only non-text values, without allocating a second set of rows.
+        header = obj[0].keys()
         for row in obj:
-            if set(row) != set(cols): raise InvalidInput("JSON rows must have identical columns.")
-            rows.append({k: scalar(v) for k,v in row.items()})
+            if row.keys() != header:
+                raise InvalidInput("JSON rows must have identical columns.")
+            for k, value in row.items():
+                if type(value) is not str:
+                    row[k] = scalar(value)
+        rows = obj
     elif ext == ".xlsx":
         try:
             import openpyxl
@@ -147,22 +177,9 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
                         payload=z.read(entry)
                         if b"<!DOCTYPE" in payload.upper() or b"<!ENTITY" in payload.upper():
                             raise InvalidInput("XLSX DTDs/entities unsupported.")
-                        for _,elem in ET.iterparse(io.BytesIO(payload),events=("end",)):
-                            tag=elem.tag.rsplit("}",1)[-1]
-                            if tag=="row":
-                                raw=elem.get("r")
-                                if raw is not None and (not raw.isdigit() or len(raw)>6 or int(raw)>MAX_ROWS+1):
-                                    raise InvalidInput("XLSX row coordinate exceeds limits.")
-                            if tag=="c":
-                                raw=elem.get("r")
-                                if raw:
-                                    match=re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]{0,5})",raw)
-                                    if not match: raise InvalidInput("Unsupported XLSX cell coordinate.")
-                                    n=0
-                                    for letter in match.group(1): n=n*26+ord(letter)-64
-                                    if n>MAX_COLS or int(match.group(2))>MAX_ROWS+1:
-                                        raise InvalidInput("XLSX cell coordinate exceeds limits.")
-                            elem.clear()
+                        parser = ET.XMLParser(target=_SheetBounds())
+                        parser.feed(payload)
+                        parser.close()
             wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
             try:
                 if sheet is None and len(wb.sheetnames) != 1:
