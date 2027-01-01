@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="472" viewBox="0 0 960 472" font-family="Arial, sans-serif">
+<title>Historical exports · Rowfox checkout versus the next lowest median for each pair</title>
+<rect width="960" height="472" rx="20" fill="#101113"/>
+<text x="38" y="55" fill="#fff9ed" font-size="35" font-weight="bold" letter-spacing="-1">Six datasets. Twelve original files.</text>
+<g font-size="17" fill="#acafb7"><text x="40" y="99">DATASET</text><text x="300" y="99" fill="#ff854d">ROWFOX</text><text x="488" y="99">NEXT FASTEST</text><text x="920" y="99" text-anchor="end">SPEEDUP</text></g>
+<path d="M40 114H920" stroke="#303136"/>
+<g font-size="22" fill="#fbf9f6"><text x="40" y="145">Airports</text><text x="300" y="145" fill="#ff8959" font-weight="bold">99.86 ms</text><text x="488" y="145">Polars · 141.48 ms</text><text x="920" y="145" text-anchor="end" font-weight="bold">1.42×</text></g>
+<path d="M40 162H920" stroke="#303136"/>
+<g font-size="22" fill="#fbf9f6"><text x="40" y="193">Earthquakes</text><text x="300" y="193" fill="#ff8959" font-weight="bold">20.76 ms</text><text x="488" y="193">Polars · 30.39 ms</text><text x="920" y="193" text-anchor="end" font-weight="bold">1.46×</text></g>
+<path d="M40 210H920" stroke="#303136"/>
+<g font-size="22" fill="#fbf9f6"><text x="40" y="241">VIX</text><text x="300" y="241" fill="#ff8959" font-weight="bold">5.57 ms</text><text x="488" y="241">Polars · 14.52 ms</text><text x="920" y="241" text-anchor="end" font-weight="bold">2.61×</text></g>
+<path d="M40 258H920" stroke="#303136"/>
+<g font-size="22" fill="#fbf9f6"><text x="40" y="289">WTI oil</text><text x="300" y="289" fill="#ff8959" font-weight="bold">3.21 ms</text><text x="488" y="289">Polars · 13.07 ms</text><text x="920" y="289" text-anchor="end" font-weight="bold">4.07×</text></g>
+<path d="M40 306H920" stroke="#303136"/>
+<g font-size="22" fill="#fbf9f6"><text x="40" y="337">S&amp;P 500 history</text><text x="300" y="337" fill="#ff8959" font-weight="bold">2.75 ms</text><text x="488" y="337">Polars · 12.24 ms</text><text x="920" y="337" text-anchor="end" font-weight="bold">4.46×</text></g>
+<path d="M40 354H920" stroke="#303136"/>
+<g font-size="22" fill="#fbf9f6"><text x="40" y="385">S&amp;P constituents</text><text x="300" y="385" fill="#ff8959" font-weight="bold">1.19 ms</text><text x="488" y="385">csv-diff · 4.12 ms</text><text x="920" y="385" text-anchor="end" font-weight="bold">3.47×</text></g>
+<text x="40" y="441" fill="#bfc1c8" font-size="18">Native checkout · Median of six warm runs · One Linux host · Keyed text comparisons</text></svg>

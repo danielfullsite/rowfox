@@ -1,0 +1,50 @@
+{
+  "airport-codes0.csv": {
+    "sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+    "url": "https://raw.githubusercontent.com/datasets/airport-codes/6d98b626111c246ee52dc5a1213be63a1ef1954b/data/airport-codes.csv"
+  },
+  "airport-codes1.csv": {
+    "sha256": "e234ec8d62379c32e879bb25894e33f30b7a78651bc40132155d14db88811d0c",
+    "url": "https://raw.githubusercontent.com/datasets/airport-codes/53a3d349e014541c1b59add7930e6a6dc30381ee/data/airport-codes.csv"
+  },
+  "earthquakes0.csv": {
+    "sha256": "0a106579056d4c29904cde865c2032143497c07f8d3a18a18658680ef0bbc44d",
+    "url": "https://raw.githubusercontent.com/datasets/earthquakes/6d8c8ac79c286c58e3ec695746a142e1bc351c47/data/earthquakes.csv"
+  },
+  "earthquakes1.csv": {
+    "sha256": "4866d5c2d595239458d209e521bda496bb0cc3dca19ade3dd47474e052256579",
+    "url": "https://raw.githubusercontent.com/datasets/earthquakes/819e2025a115831af085907d79ae868b147c7fe8/data/earthquakes.csv"
+  },
+  "finance-vix0.csv": {
+    "sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+    "url": "https://raw.githubusercontent.com/datasets/finance-vix/5d5a85fe11c73253b6ea3be4de633c5dba210fc6/data/vix-daily.csv"
+  },
+  "finance-vix1.csv": {
+    "sha256": "6b49ff0f1560170c9739b63f8decaafd893049d65b84c32b6af1ee05b575493a",
+    "url": "https://raw.githubusercontent.com/datasets/finance-vix/b7ebd12e087bea0afdcbbcba1a6836743f9ab592/data/vix-daily.csv"
+  },
+  "oil-prices0.csv": {
+    "sha256": "f7a687a1e2da7f340e161bd4083562719b86472657c5e060a59a0d97a39e818d",
+    "url": "https://raw.githubusercontent.com/datasets/oil-prices/7e822ead810d8bc0048b3f503936d13ae55ae765/data/wti-daily.csv"
+  },
+  "oil-prices1.csv": {
+    "sha256": "ed673088f577315da28ee0369ee14121778aeec8cd4802db9d40bacfbb5fa8a2",
+    "url": "https://raw.githubusercontent.com/datasets/oil-prices/82674f57889539bb6980a8cde7a648ec5a9183d1/data/wti-daily.csv"
+  },
+  "s-and-p-500-companies0.csv": {
+    "sha256": "2d77a78a569d00c0ecc915d982c023d3a91598f21045877dd975c364eb276c0f",
+    "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/328d40321202751ccb1ebdd5b906eb0830959b4f/data/constituents.csv"
+  },
+  "s-and-p-500-companies1.csv": {
+    "sha256": "bbd1860d3d57b2de6165790d33fa589bc1886c2b04ca8284db310a7a059eb039",
+    "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/286a5b556d260bf5a23755c213080803f8184633/data/constituents.csv"
+  },
+  "s-and-p-5000.csv": {
+    "sha256": "fbc16004c823bea62372940ca733ead0a84a1f24d8a55862ef059f63551ecf1d",
+    "url": "https://raw.githubusercontent.com/datasets/s-and-p-500/90342ecb7cca73d1379e16b746304c8b84d79c01/data/data.csv"
+  },
+  "s-and-p-5001.csv": {
+    "sha256": "37295feda0e5b94395725b8e3bee41fae65648bed4fd1d0bf80bf8805969c197",
+    "url": "https://raw.githubusercontent.com/datasets/s-and-p-500/5a3bd7ef14cf402cb91d139035548f74f67822d0/data/data.csv"
+  }
+}

@@ -8,7 +8,7 @@
 
 Rowfox checks AI-generated exports against your source files, one ID at a time.
 
-[**Play the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**Try the CSV playground ↗**](https://danielfullsite.github.io/rowfox/) · [Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](#check-a-large-csv-locally)
+[**Play the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**Try the CSV playground ↗**](https://danielfullsite.github.io/rowfox/) · [Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](lab/history/)
 
 </div>
 
@@ -80,6 +80,18 @@ python -m rowfox demo
 **No Python yet?** [Try the demo in your browser](https://danielfullsite.github.io/rowfox/). Load the corrected example to see FAIL turn into PASS. For offline use, download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
 
 </details>
+
+## Check an export on every pull request
+
+[Install the GitHub Action](docs/action.md) · [See a real CLI regression test](examples/llm-cost-ledger/)
+
+Compare a reviewed file with a generated export. Reordered rows pass. A changed amount, missing record or invalid key fails the check. The action uses the published 0.7.4 wheel and compares text literally.
+
+## On real exports
+
+[![Historical CSV comparisons. The native checkout had the lowest median on six file pairs. Open all timings and source files.](lab/history/results.svg)](lab/history/)
+
+We compared twelve unmodified CSVs from six public datasets. All six methods agreed on the changes. Times are specific to this checkout, these files and one host. [Reproduce the comparison](lab/history/) · [Inspect the slower initial run](lab/history/released.json)
 
 ## Your data, your rules
 

@@ -1,0 +1,32 @@
+name: Rowfox action and native CSV checks
+on:
+  push:
+    branches: [main]
+    paths: ['action.yml', 'rowfox/_scan.cpp', 'tests/test_gate_history.py', '.github/workflows/rowfox-action.yml']
+  pull_request:
+    paths: ['action.yml', 'rowfox/_scan.cpp', 'tests/test_gate_history.py', '.github/workflows/rowfox-action.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Accept the reordered export
+        uses: ./
+        with:
+          source: examples/swap/source.csv
+          candidate: examples/swap/fixed.csv
+          key: id
+      - name: Compile the checkout and compare with the Python reader
+        run: |
+          python -m pip install setuptools
+          python setup.py build_ext --inplace
+          python -c "from rowfox import _scan"
+          python -m unittest discover -s tests -p 'test_gate*.py' -v

@@ -224,10 +224,10 @@ bool lockstep(View a, View b, char sep, View key, const Fields& numeric,
     }
     return rows && a.empty() && b.empty();
 }
-// Conservative aligned simple-quoted/UTF-8 path. Unsupported syntax is
+// Conservative single-line quoted/UTF-8 path. Unsupported syntax is
 // delegated to Python's strict CSV reader; never guess at CSV dialects.
-bool simple_utf8_lockstep(View a, View b, char sep, View key, const Fields& numeric,
-                          size_t& rows, size_t& changed) {
+bool utf8_compare(View a, View b, char sep, View key, const Fields& numeric,
+                          size_t& rows, size_t& changed, size_t& outputs, size_t& matches) {
     auto validate=[](View v) {
         // Strict scalar UTF-8 validation without allocating a decoded copy.
         // Invalid sequences fall through to the Python decoder and fail closed.
@@ -264,13 +264,17 @@ bool simple_utf8_lockstep(View a, View b, char sep, View key, const Fields& nume
         if (line.empty() || line.find('\r')!=View::npos)throw Unsupported{};
         return line;
     };
-    auto fields=[sep](View line, Fields& out) {
+    auto fields=[sep,&numeric](View line, Fields& out) {
         out.clear();
         for (;;) {
             View field;
             size_t end;
             if (!line.empty() && line.front()=='"') {
                 auto close=line.find('"',1);
+                // Retain doubled quotes in place. Unquoted fields containing
+                // quotes fall back, so the encoding is injective for accepted cells.
+                while (numeric.empty() && close!=View::npos && close+1<line.size() && line[close+1]=='"')
+                    close=line.find('"',close+2);
                 if (close==View::npos || (close+1<line.size() && line[close+1]!=sep))throw Unsupported{};
                 field=line.substr(1,close-1);end=close+1;
             } else {
@@ -287,14 +291,15 @@ bool simple_utf8_lockstep(View a, View b, char sep, View key, const Fields& nume
     auto ascii=[](View v){for(unsigned char c:v)if(c>=128)return false;return true;};
     if(a.empty()||b.empty())return false;
     View ah=next(a),bh=next(b);
-    if(ah!=bh)return false;
     Fields names,x,y;
     fields(ah,names);
+    fields(bh,y);
+    if (names!=y) return false;
     if(names.size()<2)return false;
     size_t id=names.size();
     std::vector<unsigned char> number(names.size());
     for(size_t j=0;j<names.size();++j) {
-        if(!ascii(names[j])||blank(names[j])||std::find(names.begin(),names.begin()+j,names[j])!=names.begin()+j)return false;
+        if(names[j].find('"')!=View::npos||!ascii(names[j])||blank(names[j])||std::find(names.begin(),names.begin()+j,names[j])!=names.begin()+j)return false;
         if(names[j]==key)id=j;
     }
     if(id==names.size())return false;
@@ -302,6 +307,51 @@ bool simple_utf8_lockstep(View a, View b, char sep, View key, const Fields& nume
         auto it=std::find(names.begin(),names.end(),n);
         if(it==names.end()||n==key)return false;
         number[it-names.begin()]=1;
+    }
+    if (numeric.empty()) {
+        // Text-only exports may be in any order, with additions and removals.
+        // Store views into the two live Python byte buffers, never copies.
+        using Entry=std::pair<View,View>;
+        auto index=[&](View data) {
+            std::vector<Entry> entries;
+            Fields cells;
+            bool ordered=true;
+            while (!data.empty()) {
+                auto line=next(data);
+                fields(line,cells);
+                if (cells.size()!=names.size() || !ascii(cells[id]) || blank(cells[id]) ||
+                    cells[id].find('"')!=View::npos ||
+                    (entries.size()+1)*names.size()>8000000) throw Unsupported{};
+                if (!entries.empty() && entries.back().first>=cells[id]) ordered=false;
+                entries.emplace_back(cells[id],line);
+            }
+            if (entries.empty()) throw Unsupported{};
+            if (!ordered) {
+                std::sort(entries.begin(),entries.end(),[](const Entry& x,const Entry& y){
+                    return x.first<y.first;
+                });
+                for (size_t j=1;j<entries.size();++j)
+                    require(entries[j-1].first!=entries[j].first);
+            }
+            return entries;
+        };
+        auto left=index(a),right=index(b);
+        rows=left.size();
+        outputs=right.size();
+        for (size_t i=0,j=0;i<rows && j<outputs;) {
+            int cmp=left[i].first.compare(right[j].first);
+            if (cmp<0) {++i;continue;}
+            if (cmp>0) {++j;continue;}
+            ++matches;
+            if (left[i].second!=right[j].second) {
+                fields(left[i].second,x);
+                fields(right[j].second,y);
+                changed+=x!=y;
+            }
+            ++i;
+            ++j;
+        }
+        return true;
     }
     View previous;
     while(!a.empty()&&!b.empty()) {
@@ -322,6 +372,7 @@ bool simple_utf8_lockstep(View a, View b, char sep, View key, const Fields& nume
             changed+=difference;
         }
     }
+    matches=outputs=rows;
     return rows && a.empty()&&b.empty();
 }
 PyObject* run(PyObject*, PyObject* args) {
@@ -345,8 +396,9 @@ PyObject* run(PyObject*, PyObject* args) {
                 return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
         } catch (Unsupported&) {
             count=diff=0;
-            if (sa==sb && simple_utf8_lockstep(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff))
-                return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
+            size_t outputs=0,matches=0;
+            if (sa==sb && utf8_compare(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff,outputs,matches))
+                return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(outputs),Py_ssize_t(matches),Py_ssize_t(diff),0);
             throw;
         }
         auto pair=[&](){

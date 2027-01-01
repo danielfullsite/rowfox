@@ -45,7 +45,7 @@ Repeat `--key store --key invoice` for up to eight key columns. MCP gate_files a
 - Auto selects optional C++17 for unquoted ASCII CSV/TSV. It also accepts
   aligned and disordered simple-quoted/UTF-8 files with ASCII headers
   and keys, validating the full UTF-8 byte stream. Embedded newlines,
-  escaped quotes and Unicode keys or headers fall back to Python's
+  Unicode keys or headers, and most escaped quotes fall back to Python's
   strict CSV reader. Ask for
   `--engine native` to require native execution or `--engine python` to
   force the portable implementation. Use `ROWFOX_PURE=1` at installation
@@ -72,3 +72,7 @@ Repeat `--key store --key invoice` for up to eight key columns. MCP gate_files a
 - The CLI, Python API and MCP tool never include raw cell values in a gate
   result. Counts and digests may still be sensitive. Keep the original
   root and file permissions narrow. Existing contract limits are unchanged.
+
+### Single-key text files in this checkout
+
+With no numeric columns, the native gate also handles doubled quotes in single-line value cells when both headers have the same field order and the headers and keys are ASCII without embedded quotes. It indexes records, sorts keys only when necessary and validates duplicates even among unmatched rows. Unsupported layouts use the other gate paths. See the [historical CSV benchmark](../lab/history/).
