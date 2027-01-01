@@ -6,7 +6,7 @@ The AI got the total right. It still lost an order.
 
 Rowfox checks AI-generated exports against the original data, catches silent row-level changes, and replays a reviewed delivery contract. One CLI. A portable skill. No API keys.
 
-Try the synthetic demo: github.com/danielfullsite/reportrift
+Try the synthetic demo: github.com/danielfullsite/rowfox
 
 #OpenSource #AI #AIAgents #DeveloperTools #DataQuality
 

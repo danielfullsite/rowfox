@@ -19,8 +19,8 @@ reportrift-mcp = "rowfox.mcp_server:main"
 rowfox = "rowfox.cli:main"
 rowfox-mcp = "rowfox.mcp_server:main"
 [project.urls]
-Repository = "https://github.com/danielfullsite/reportrift"
-Issues = "https://github.com/danielfullsite/reportrift/issues"
+Repository = "https://github.com/danielfullsite/rowfox"
+Issues = "https://github.com/danielfullsite/rowfox/issues"
 [tool.setuptools.packages.find]
 include = ["rowfox*", "reportrift*"]
 
