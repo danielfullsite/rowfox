@@ -1,4 +1,4 @@
-# Check a CSV automatically on pull requests
+# Check CSV, TSV, JSON and Excel exports on pull requests
 
 Save this workflow as `.github/workflows/orders.yml` in a project with a reviewed baseline and an export. Adjust both paths and the key. If the export is generated, run the generator before the comparison.
 
@@ -17,14 +17,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: danielfullsite/rowfox@9706d1bd387c3606a4164cd820d7894a56f6cc56
+      - uses: danielfullsite/rowfox@2499ba071bb3855dda1d430bce8b62e4208c10de
         with:
           source: approved.csv
           candidate: export.csv
           key: id
 ```
 
-The [action](../action.yml) runs in a temporary environment, installing the published 0.7.6 wheel from PyPI. No CSVs are uploaded by Rowfox. It emits counts, compares cell text literally, ignores row order and requires one nonblank unique key. A difference or invalid input fails the step. If `10` and `10.00` should match, use the [numeric CLI](gate.md) instead.
+To check an Excel export against JSON, replace the last step with this one. Omit the sheet name for a single-sheet file. For an Excel baseline use `source-sheet`.
+
+```yaml
+      - uses: danielfullsite/rowfox@2499ba071bb3855dda1d430bce8b62e4208c10de
+        with:
+          source: approved.json
+          candidate: export.xlsx
+          candidate-sheet: Orders
+          key: id
+```
+
+The [action](../action.yml) runs in a temporary environment on Linux. CSV and TSV pairs use the published 0.7.6 wheel. JSON and Excel use the portable code at the pinned Action commit, with openpyxl and et-xmlfile installed only for Excel. They use the [table limits](../rowfox/core.py) of 16 MiB per file and 50,000 data rows. XLSX formulas and errors block comparison. JSON input must be a nonempty array of flat objects with consistent columns. Cell values are redacted. Rowfox does not upload the files. It emits counts, compares cell text literally, ignores row order and requires one nonblank unique key. A difference or invalid input fails the step. If `10` and `10.00` should match, use the [numeric CLI](gate.md) instead.
 
 Use a trusted, independently reviewed baseline. If a contributor can replace both files, a passing comparison alone cannot authorize deployment. The project owner chooses whether to make this check mandatory.
 
