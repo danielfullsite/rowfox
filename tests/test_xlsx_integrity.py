@@ -68,6 +68,33 @@ class WorkbookIntegrityTests(unittest.TestCase):
                 b.writestr(extra[0],extra[1])
         self.file.write_bytes(result.getvalue())
 
+    def set_formula_cache(self):
+        # openpyxl uses <v></v> with lxml and <v /> without lxml.
+        # Modify the actual XML node and assert the fixture was created.
+        def set_cache(payload):
+            root=ET.fromstring(payload)
+            ns={"m":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+            cell=root.find(".//m:c[@r='B3']",ns)
+            self.assertIsNotNone(cell)
+            self.assertEqual(cell.find("m:f",ns).text,"1+1")
+            value=cell.find("m:v",ns)
+            self.assertIsNotNone(value)
+            value.text="999"
+            return ET.tostring(root,encoding="utf-8")
+        self.modify("xl/worksheets/sheet1.xml",set_cache)
+
+    def set_shared_formula(self):
+        def set_shared(payload):
+            root=ET.fromstring(payload)
+            ns={"m":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+            formula=root.find(".//m:c[@r='B3']/m:f",ns)
+            self.assertIsNotNone(formula)
+            self.assertEqual(formula.text,"1+1")
+            formula.text=None
+            formula.attrib.update({"t":"shared","si":"999"})
+            return ET.tostring(root,encoding="utf-8")
+        self.modify("xl/worksheets/sheet1.xml",set_shared)
+
     def test_andon_shared_fixture_results(self):
         expected = {"clean":"PASS","numeric_change":"PASS","explicit_error":"FAIL",
                     "uncached_formula":"REVIEW","hidden_row":"REVIEW","numeric_text":"REVIEW",
@@ -104,7 +131,7 @@ class WorkbookIntegrityTests(unittest.TestCase):
 
     def test_cached_formula_coverage_untrusted(self):
         self.workbook("uncached_formula")
-        self.modify("xl/worksheets/sheet1.xml",lambda content:content.replace(b"<f>1+1</f><v></v>",b"<f>1+1</f><v>999</v>"))
+        self.set_formula_cache()
         r=inspect_xlsx(self.file)
         self.assertEqual(r["status"],"PASS")
         self.assertEqual(r["coverage"]["formula_cells_not_recalculated"],1)
@@ -112,7 +139,7 @@ class WorkbookIntegrityTests(unittest.TestCase):
         strict=inspect_xlsx(self.file,require_no_formulas=True)
         self.assertEqual(strict["status"],"REVIEW")
         self.assertEqual(strict["counts"]["FORMULA_NOT_RECALCULATED"],1)
-        self.modify("xl/worksheets/sheet1.xml",lambda x:x.replace(b'<f>1+1</f>',b'<f t="shared" si="999"/>'))
+        self.set_shared_formula()
         self.assertEqual(inspect_xlsx(self.file)["status"],"REVIEW")
         self.assertEqual(inspect_xlsx(self.file)["counts"]["FORMULA_STRUCTURE_UNCHECKED"],1)
 
@@ -135,7 +162,7 @@ class WorkbookIntegrityTests(unittest.TestCase):
         with self.assertRaises(InvalidInput):inspect_xlsx(self.file)
     def test_strict_formula_contract_blocks(self):
         self.workbook("uncached_formula")
-        self.modify("xl/worksheets/sheet1.xml",lambda x:x.replace(b"<f>1+1</f><v></v>",b"<f>1+1</f><v>999</v>"))
+        self.set_formula_cache()
         c=self.root/"contract.json";c.write_text(json.dumps({"version":1,"checks":[{"id":"workbook","kind":"xlsx_integrity","candidate":"candidate.xlsx","require_no_formulas":True}]}))
         r=run_contract(c);self.assertEqual(r["status"],"FAIL")
         self.assertEqual(r["checks"][0]["result"]["status"],"REVIEW")
