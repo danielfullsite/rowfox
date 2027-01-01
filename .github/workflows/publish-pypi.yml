@@ -16,6 +16,10 @@ on:
         type: choice
         options: ['0.7.6', '0.7.5']
         default: '0.7.6'
+      native_windows_only:
+        description: Retry only the Windows native platform
+        type: boolean
+        default: false
       native_source_sha256:
         description: Exact source archive SHA-256 for the selected release
         type: string
@@ -157,7 +161,7 @@ jobs:
     env:
       ROWFOX_NATIVE_VERSION: ${{ inputs.native_release_version }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: ${{ matrix.platform == 'windows-amd64' && 90 || 35 }}
     environment: pypi
     permissions:
       contents: read
@@ -165,27 +169,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            platform: linux-x86_64
-            arch: x86_64
-            pattern: manylinux_x86_64
-          - os: ubuntu-24.04-arm
-            platform: linux-aarch64
-            arch: aarch64
-            pattern: manylinux_aarch64
-          - os: macos-15
-            platform: macos-arm64
-            arch: arm64
-            pattern: macosx_arm64
-          - os: macos-15-intel
-            platform: macos-x86_64
-            arch: x86_64
-            pattern: macosx_x86_64
-          - os: windows-2025
-            platform: windows-amd64
-            arch: AMD64
-            pattern: win_amd64
+        include: ${{ fromJSON(inputs.native_windows_only && '[{"os":"windows-2025","platform":"windows-amd64","arch":"AMD64","pattern":"win_amd64"}]' || '[{"os":"ubuntu-24.04","platform":"linux-x86_64","arch":"x86_64","pattern":"manylinux_x86_64"},{"os":"ubuntu-24.04-arm","platform":"linux-aarch64","arch":"aarch64","pattern":"manylinux_aarch64"},{"os":"macos-15","platform":"macos-arm64","arch":"arm64","pattern":"macosx_arm64"},{"os":"macos-15-intel","platform":"macos-x86_64","arch":"x86_64","pattern":"macosx_x86_64"},{"os":"windows-2025","platform":"windows-amd64","arch":"AMD64","pattern":"win_amd64"}]') }}
     steps:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
