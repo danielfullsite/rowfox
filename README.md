@@ -14,7 +14,7 @@ Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV a
 
 [**Try the live CSV demo**](https://danielfullsite.github.io/rowfox/) · [English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/rowfox/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
 
-[**Download 0.7.3**](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3) · [**Shuffled CSV benchmark**](#two-million-shuffled-rows) · [**Excel integrity**](docs/xlsx-integrity.md)
+[**PyPI 0.7.4**](https://pypi.org/project/rowfox/0.7.4/) · [**Official MCP Registry**](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Native benchmark release 0.7.3](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3) · [**Shuffled CSV benchmark**](#two-million-shuffled-rows) · [**Excel integrity**](docs/xlsx-integrity.md)
 
 </div>
 
@@ -24,13 +24,15 @@ If Rowfox caught a mistake in your export, **star this repo** so you can find it
 
 ## Try it in seconds
 
-With [uv](https://docs.astral.sh/uv/) and Git, try Rowfox directly from the public source (no API key or account):
+With [uv](https://docs.astral.sh/uv/), try the published package in one command (no Git checkout, API key or Rowfox account):
 
 ```sh
-uvx --from git+https://github.com/danielfullsite/rowfox rowfox demo
+uvx rowfox==0.7.4 demo
 ```
 
-For reproducible installs, append `@<reviewed-commit-SHA>` to the Git URL.
+Or install in a dedicated Python environment with `python -m pip install rowfox==0.7.4`. The PyPI wheel is portable, pure Python; the native CSV benchmark uses the compiled extension, not this wheel.
+
+For a reviewed Git commit, use `uvx --from git+https://github.com/danielfullsite/rowfox@<reviewed-commit-SHA> rowfox demo`.
 
 From this source checkout (Python 3.10+):
 
@@ -220,8 +222,8 @@ npx --yes skills@1.12.2 add danielfullsite/rowfox --skill rowfox --agent codex c
 
 This copies the skill, not the CLI. Review its contents and install Rowfox separately, or use the bundled installer below. Actual model invocation in both clients is not yet certified.
 
-1. Install this local checkout with `python -m pip install .` in a dedicated environment, or use `python -m rowfox` from the checkout.
-2. For Excel value-only support: `python -m pip install ".[xlsx]"`.
+1. Install `python -m pip install rowfox==0.7.4` in a dedicated environment, or `python -m pip install .` from a reviewed checkout.
+2. For Excel value-only support: `python -m pip install "rowfox[xlsx]==0.7.4"`.
 3. Install the bundled skill into a specific existing project (no global changes, never overwrites):
    ```sh
    rowfox install-skill --client codex --project .
@@ -235,7 +237,11 @@ This skill is plain Markdown plus a CLI. It works in agents capable of executing
 
 ## Connect with MCP (optional)
 
-An official-SDK stdio adapter exposes four read-only tools for local clients, with a required explicit project root and redacted results. [MCP configuration and tested protocol](docs/mcp.md).
+An official-SDK stdio adapter exposes five read-only tools for local clients, with a required explicit project root and redacted results. [Official registry entry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [MCP configuration and tested protocol](docs/mcp.md).
+
+```sh
+uvx --with 'rowfox[mcp]==0.7.4' rowfox==0.7.4 mcp --root /absolute/path/to/authorized/project
+```
 
 ## Designed for privacy
 
