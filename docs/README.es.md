@@ -3,6 +3,10 @@
 # Rowfox
 [**Probar la demo sin instalar nada**](https://danielfullsite.github.io/rowfox/) · Los archivos se procesan en tu navegador.
 
+**0.7.3** · Dos millones de filas desordenadas por CSV. Rowfox detectó el cambio en 1.552 s y el adaptador de DuckDB con cuatro hilos en 2.557 s. Medianas de tres corridas en caliente en un equipo. [Método](../lab/DUCKDB.md) · [Inspección de Excel](xlsx-integrity.md) · [Descargar](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3)
+
+Si Rowfox te ayudó a detectar un error, dale una estrella en GitHub.
+
 
 **Dale a cualquier agente de IA pruebas ejecutables para su trabajo.** Un total de ventas puede ser correcto aunque una fila desaparezca y otro monto aumente. Rowfox detecta ambos cambios antes de que la IA entregue el archivo.
 

@@ -1,5 +1,7 @@
 # Rowfox launch kit
 
+**0.7.3** · Two million shuffled rows, one changed value. [Landscape](wide/rowfox-073.png) · [Portrait](feed/rowfox-073.png) · [Protocol and limitations](../../lab/DUCKDB.md)
+
 Pick [landscape](wide/) for social links, [portrait](feed/) for a carousel or [vertical](stories/) for stories. Each image includes the repository address. Keep the methods and version labels visible when sharing.
 
 | Topic | 1600 × 800 | 1080 × 1350 | 1080 × 1920 | Evidence |

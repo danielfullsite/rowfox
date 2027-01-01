@@ -3,6 +3,10 @@
 # Rowfox
 [**在线试用，无需安装**](https://danielfullsite.github.io/rowfox/) · 文件仅在浏览器本地处理。
 
+**0.7.3** · 每个 CSV 含 200 万行打乱顺序的数据。Rowfox 和四线程 DuckDB 适配器都找到了唯一的改动。同一台机器上预热后三次运行的中位数分别为 1.552 秒和 2.557 秒。[测试方法](../lab/DUCKDB.md) · [Excel 检查](xlsx-integrity.md) · [下载](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3)
+
+如果 Rowfox 帮你发现了错误，欢迎在 GitHub 上给项目点星。
+
 
 **让 AI Agent 为自己的交付结果运行可执行的测试。** 即使汇总金额相同，数据中也可能有丢失的行和被修改的数值。Rowfox 按显式主键核对数据，并重新计算报告中明确声明的计数和总和。
 

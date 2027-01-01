@@ -12,9 +12,13 @@ Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV a
 
 [**Try the live CSV demo**](https://danielfullsite.github.io/rowfox/) · [English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/rowfox/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
 
+[**Download 0.7.3**](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3) · [**Shuffled CSV benchmark**](#two-million-shuffled-rows) · [**Excel integrity**](docs/xlsx-integrity.md)
+
 </div>
 
 ![Rowfox — Same total. Wrong rows. Check AI exports locally.](./assets/launch/wide/1-intro.png)
+
+If Rowfox caught a mistake in your export, **star this repo** so you can find it next time. [Report a missed case](https://github.com/danielfullsite/rowfox/issues/new) with synthetic data.
 
 ## Try it in seconds
 
@@ -53,7 +57,17 @@ detailed findings and totals on smaller files. Only **check** verifies a
 reviewed contract. [Build the optional C++17 engine](docs/gate.md) for
 large ASCII inputs and aligned simple quoted/UTF-8 files. Complex CSV syntax or Unicode keys use Python.
 
-### Two million rows per file
+### Two million shuffled rows
+
+**One changed value. All three implementations found it.** The native Rowfox 0.7.3 gate took **1.552 s**, down from **3.014 s** with 0.7.2. A DuckDB 2.0.1 adapter with four threads took **2.557 s**.
+
+![Median time checking two shuffled CSVs with two million rows each. Rowfox 0.7.3 took 1.552 s, DuckDB took 2.557 s, Rowfox 0.7.2 took 3.014 s.](assets/launch/wide/rowfox-073.png)
+
+Three warm runs per method in rotating order on one Linux host. Each CSV repeats 1,461 NOAA observations with generated IDs. All methods read both files, validate keys and numbers, compare counts and hash both inputs. The DuckDB adapter uses a narrower decimal range appropriate for this fixture. Other files and machines can change the ranking.
+
+[Reproduce this test](lab/DUCKDB.md#073-disordered-native-gate) · [Every sample](lab/random-results.json) · [Tested wheels and checksums](https://github.com/danielfullsite/rowfox/releases/tag/v0.7.3)
+
+### Earlier ordered-file benchmark (0.7.1)
 
 **0.638 s vs 20.31 s** on one Linux machine. Our pandas 2.2.3 validator took **31.9× as long** on this ordered pair. It checks CSV structure in Python before calling read_csv, mapping Decimal and sorting. Both accepted the files.
 
@@ -328,7 +342,7 @@ python -m rowfox demo
 
 Thanks to the open-source ecosystem. Agent Reach inspired the distribution pattern (one CLI, one skill, immediate demo); data reconciliation and deterministic testing are well-established ideas. Rowfox is an independent implementation, not a fork or a claim to invent them.
 
-[Download the 15 launch graphics](assets/launch/) · [Try your own files offline](lab/PILOT.md).
+[Browse the launch graphics](assets/launch/) · [Try your own files offline](lab/PILOT.md).
 
 MIT license.
 
