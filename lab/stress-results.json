@@ -1,0 +1,44 @@
+[
+  {
+    "source_rows": 2000000,
+    "case": "equivalent",
+    "expected": "PASS",
+    "actual": "PASS"
+  },
+  {
+    "source_rows": 2000000,
+    "case": "missing_last",
+    "expected": "FAIL",
+    "actual": "FAIL"
+  },
+  {
+    "source_rows": 2000000,
+    "case": "change_last",
+    "expected": "FAIL",
+    "actual": "FAIL"
+  },
+  {
+    "source_rows": 2000000,
+    "case": "extra",
+    "expected": "FAIL",
+    "actual": "FAIL"
+  },
+  {
+    "source_rows": 2000000,
+    "case": "duplicate",
+    "expected": "INVALID",
+    "actual": "INVALID"
+  },
+  {
+    "source_rows": 2000000,
+    "case": "invalid_added_decimal",
+    "expected": "INVALID",
+    "actual": "INVALID"
+  },
+  {
+    "source_rows": 2000000,
+    "case": "extra_cell_last",
+    "expected": "INVALID",
+    "actual": "INVALID"
+  }
+]

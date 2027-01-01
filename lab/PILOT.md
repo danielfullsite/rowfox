@@ -62,3 +62,23 @@ Choose a rule, run one correct and one intentionally wrong output, then tell
 us whether it caught the difference and roughly how long it took. If it helps,
 repeat it on your next ordinary task. No star or endorsement requested; no
 problem if you decline. Share only sanitized metrics if you consent.
+
+## Blind test worksheet
+
+Run `python -m lab.pilot_score --template > pilot-local.csv` outside the files
+you share. A reviewer privately assigns the same frozen 30 case labels for
+each participant before work starts. Use two comparably difficult batches of
+15, with valid and invalid deliveries in each. The assigned tool order
+alternates across five teams. Hide the answers until the reviewer scores
+the first decision. Enter PASS or BLOCK (FAIL and INVALID both block).
+Record ABANDON explicitly. Time to first correct decision includes setup
+on the first case, diagnosing mistakes and fixing rules. Record time for
+a proposed rule change separately. Use positive seconds for both fields.
+Record 0/1 for own data and a later voluntary automatic run, with consent.
+Leave all source data and actual identities out. A self-report needs
+independent evidence before counting a recurring user.
+
+Run `python -m lab.pilot_score pilot-local.csv`. Missing, duplicated or
+inconsistent records invalidate the worksheet. Any abandonment prevents
+a win. Review the individual team medians too. These 150 observations
+come from five teams, not 150 independent users.

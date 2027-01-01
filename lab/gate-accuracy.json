@@ -1,0 +1,325 @@
+{
+  "pandas": "2.2.3",
+  "cases": [
+    {
+      "case": "NOAA-identical",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "NOAA-row_reorder",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "NOAA-column_reorder",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "NOAA-decimal_spelling",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "NOAA-equal_total_transfer",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "NOAA-drop_zero_precipitation",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "NOAA-add_fake_day",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "NOAA-wrong_category",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "NOAA-max_temp_error",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "NOAA-wind_error",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "NOAA-missing_column",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "NOAA-extra_column",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "NOAA-duplicate_identical_key",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "NOAA-duplicate_conflicting_key",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "NOAA-empty_key",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "NOAA-invalid_decimal",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "NOAA-extra_cell",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "NOAA-duplicate_header",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "PRECISION-identity",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "PRECISION-reverse",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "PRECISION-equivalent_decimal",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "PRECISION-add_zero",
+      "expected": "PASS",
+      "observed": {
+        "auto": "PASS",
+        "python": "PASS",
+        "detail": "PASS",
+        "pandas": "PASS"
+      }
+    },
+    {
+      "case": "PRECISION-high_precision_integer",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "PRECISION-fractional_precision",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "PRECISION-literal_na_to_blank",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "PRECISION-code_leading_zero",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "PRECISION-key_leading_zero",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "PRECISION-missing_row",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "PRECISION-unapproved_addition",
+      "expected": "FAIL",
+      "observed": {
+        "auto": "FAIL",
+        "python": "FAIL",
+        "detail": "FAIL",
+        "pandas": "FAIL"
+      }
+    },
+    {
+      "case": "PRECISION-duplicate_key",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "PRECISION-invalid_exponent",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    },
+    {
+      "case": "PRECISION-blank_key",
+      "expected": "INVALID",
+      "observed": {
+        "auto": "INVALID",
+        "python": "INVALID",
+        "detail": "INVALID",
+        "pandas": "INVALID"
+      }
+    }
+  ]
+}

@@ -38,6 +38,11 @@ def create_server(root: Path):
         except InvalidInput as e:return {"status":"INVALID","error":str(e)}
         except OSError:return {"status":"INVALID","error":"Input could not be safely read."}
     @server.tool(structured_output=True,annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,openWorldHint=False,idempotentHint=True))
+    def gate_files(source: str, candidate: str, key: str, numeric: list[str] | None = None) -> dict[str, Any]:
+        """Count exact CSV/TSV differences within the authorized root. No row values returned."""
+        from .gate import gate
+        return guard(lambda: gate(file(source), file(candidate), key, numeric or []))
+    @server.tool(structured_output=True,annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,openWorldHint=False,idempotentHint=True))
     def compare_tables(source: str,candidate: str,key: str,numeric: list[str]|None=None,source_sheet: str|None=None,candidate_sheet: str|None=None)->dict[str, Any]:
         """Compare authorized tables by a stable key. Source/candidate are root-relative; result masks row keys and values."""
         return guard(lambda:compare(read_table(file(source),source_sheet),read_table(file(candidate),candidate_sheet),key,numeric or [],redact=True))

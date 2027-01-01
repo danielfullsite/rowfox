@@ -5,3 +5,7 @@ build/
 dist/
 .venv/
 .env
+*.so
+*.pyd
+pilot-local.csv
+launch-local.csv

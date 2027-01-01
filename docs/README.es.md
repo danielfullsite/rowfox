@@ -33,3 +33,11 @@ de la skill por proyecto: `rowfox install-skill --client codex --project .`
 [Benchmark público NOAA](../lab/REAL_WORLD.md): 18/18 decisiones correctas,
 csv-diff 13/18 como gate y pandas personalizado 18/18; casos diseñados sobre
 datos reales, no tasa de fallas de IA.
+
+## Rowfox gate
+
+Archivos grandes CSV o TSV con clave única. Ver [instalación y límites](gate.md) y [pruebas a escala](../lab/SCALE.md).
+
+```sh
+python -m rowfox gate examples/source.csv examples/equivalent.csv --key id --numeric amount --json
+```

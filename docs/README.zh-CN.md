@@ -33,3 +33,11 @@ PASS 只适用于已声明的检查，不代表事实、来源、自然语言或
 [公开 NOAA 基准](../lab/REAL_WORLD.md)：在真实历史数据上构造 18 个测试，
 Rowfox 18/18，csv-diff 13/18，自定义 pandas 验证器 18/18；
 不是实际 AI 错误率的统计。
+
+## Rowfox gate
+
+按唯一键核对大型 CSV 或 TSV 文件。[安装及限制](gate.md) · [性能测试](../lab/SCALE.md)
+
+```sh
+python -m rowfox gate examples/source.csv examples/equivalent.csv --key id --numeric amount --json
+```

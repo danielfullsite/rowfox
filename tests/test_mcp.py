@@ -11,7 +11,12 @@ class MCPAdapter(unittest.TestCase):
                 async with ClientSession(read,write) as session:
                     await session.initialize()
                     tools=await session.list_tools()
-                    self.assertEqual({t.name for t in tools.tools},{"compare_tables","compare_group_totals","check_reviewed_contract"})
+                    self.assertEqual({t.name for t in tools.tools},{"gate_files","compare_tables","compare_group_totals","check_reviewed_contract"})
+                    result=await session.call_tool("gate_files",{"source":"a.csv","candidate":"b.csv","key":"id","numeric":["amount"]})
+                    self.assertEqual(result.structuredContent["status"],"FAIL")
+                    self.assertNotIn("findings",result.structuredContent)
+                    denied=await session.call_tool("gate_files",{"source":"../a.csv","candidate":"b.csv","key":"id"})
+                    self.assertEqual(denied.structuredContent["status"],"INVALID")
                     result=await session.call_tool("compare_tables",{"source":"a.csv","candidate":"b.csv","key":"id","numeric":["amount"]})
                     r=result.structuredContent
                     self.assertEqual(r["status"],"FAIL")

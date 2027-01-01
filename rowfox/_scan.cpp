@@ -1,0 +1,155 @@
+// Exact, unquoted ASCII CSV/TSV gate. All views refer to immutable Python bytes.
+// Keep keys and record offsets only. Never use a digest to decide equivalence.
+#define PY_SSIZE_T_CLEAN
+#include <Python.h>
+#include <algorithm>
+#include <cstdint>
+#include <string_view>
+#include <stdexcept>
+#include <vector>
+using View = std::string_view;
+using Fields = std::vector<View>;
+namespace {
+struct Unsupported {};
+void require(bool ok) { if (!ok) throw std::invalid_argument("Invalid CSV"); }
+bool blank(View s) { return s.find_first_not_of(" \t\r\n\v\f\x1c\x1d\x1e\x1f")==View::npos; }
+bool digit(char c) { return c >= '0' && c <= '9'; }
+View canonical(View v) {
+    bool neg = !v.empty() && v.front()=='-';
+    if (neg || (!v.empty() && v.front()=='+')) v.remove_prefix(1);
+    size_t i=0;
+    while (i<v.size() && digit(v[i])) ++i;
+    require(i>0 && i<=60);
+    if (i<v.size()) {
+        require(v[i]=='.' && i+1<v.size() && v.size()-i-1<=30);
+        for (size_t j=i+1; j<v.size(); ++j) require(digit(v[j]));
+        while (v.back()=='0') v.remove_suffix(1);
+        if (v.back()=='.') v.remove_suffix(1);
+    }
+    // Sign is compared separately except for zero.
+    while (!v.empty() && v.front()=='0') v.remove_prefix(1);
+    return v;
+}
+bool equal_decimal(View a, View b) {
+    auto x=canonical(a), y=canonical(b);
+    return x==y && (x.empty() || (a.front()=='-')==(b.front()=='-'));
+}
+struct Record { uint32_t key, length, start, size; };
+struct Table {
+    View bytes;
+    char sep;
+    Fields names;
+    std::vector<Record> rows;
+    std::vector<size_t> numbers;
+    size_t id;
+    View key(const Record& r) const { return bytes.substr(r.key,r.length); }
+    View line(const Record& r) const { return bytes.substr(r.start,r.size); }
+    void split(View s, Fields& out) const {
+        out.clear();
+        while (true) {
+            auto n=s.find(sep);
+            auto field=s.substr(0,n);
+            require(field.size()<=131072 && out.size()<1000);
+            out.push_back(field);
+            if (n==View::npos) break;
+            s.remove_prefix(n+1);
+        }
+    }
+    size_t locate(View s) const {
+        return std::find(names.begin(),names.end(),s)-names.begin();
+    }
+    Table(View data, char delim, View keyname, const Fields& numeric):bytes(data),sep(delim) {
+        require(data.size()<=512u*1024*1024);
+        if (data.substr(0,3)=="\xef\xbb\xbf") data.remove_prefix(3);
+        if (data.find('"')!=View::npos) throw Unsupported{};
+        for (unsigned char c:data) if (c>=128) throw Unsupported{};
+        Fields cells;
+        bool ordered=true;
+        while (!data.empty()) {
+            auto n=data.find('\n');
+            View s=data.substr(0,n);
+            if (!s.empty() && s.back()=='\r') s.remove_suffix(1);
+            if (s.find('\r')!=View::npos) throw Unsupported{};
+            require(!s.empty());
+            data.remove_prefix(n==View::npos ? data.size() : n+1);
+            if (names.empty()) {
+                split(s,names);
+                for (size_t i=0;i<names.size();++i)
+                    require(!blank(names[i]) && locate(names[i])==i);
+                id=locate(keyname);
+                require(id<names.size());
+                for (auto name:numeric) {
+                    auto pos=locate(name);
+                    require(pos<names.size() && pos!=id);
+                    numbers.push_back(pos);
+                }
+                continue;
+            }
+            split(s,cells);
+            require(cells.size()==names.size() && !blank(cells[id]));
+            for (auto j:numbers) canonical(cells[j]);
+            View k=cells[id];
+            if (!rows.empty() && key(rows.back())>=k) ordered=false;
+            require(rows.size()<10000000);
+            rows.push_back({uint32_t(k.data()-bytes.data()),uint32_t(k.size()),
+                            uint32_t(s.data()-bytes.data()),uint32_t(s.size())});
+        }
+        require(!names.empty() && !rows.empty());
+        if (!ordered) {
+            std::sort(rows.begin(), rows.end(), [this](auto a,auto b){return key(a)<key(b);});
+            for (size_t i=1;i<rows.size();++i) require(key(rows[i-1])!=key(rows[i]));
+        }
+    }
+};
+PyObject* run(PyObject*, PyObject* args) {
+    const char *left,*right,*id;
+    Py_ssize_t la,lb,li;
+    int sa,sb;
+    PyObject* numeric;
+    if (!PyArg_ParseTuple(args,"y#y#iis#O!",&left,&la,&right,&lb,&sa,&sb,&id,&li,&PyTuple_Type,&numeric))
+        return nullptr;
+    try {
+        Fields nums;
+        for (Py_ssize_t i=0;i<PyTuple_GET_SIZE(numeric);++i) {
+            Py_ssize_t n;
+            auto p=PyUnicode_AsUTF8AndSize(PyTuple_GET_ITEM(numeric,i),&n);
+            if (!p) return nullptr;
+            nums.emplace_back(p,n);
+        }
+        Table a(View(left,la),char(sa),View(id,li),nums);
+        Table b(View(right,lb),char(sb),View(id,li),nums);
+        std::vector<std::pair<size_t,size_t>> common;
+        std::vector<bool> number(a.names.size(),false);
+        for (auto i:a.numbers) number[i]=true;
+        for (size_t i=0;i<a.names.size();++i) {
+            auto j=b.locate(a.names[i]);
+            if (i!=a.id && j<b.names.size()) common.emplace_back(i,j);
+        }
+        require(!common.empty());
+        bool schema=common.size()+1!=a.names.size() || a.names.size()!=b.names.size();
+        bool aligned=a.names==b.names && sa==sb;
+        Fields x,y;
+        size_t i=0,j=0,matched=0,changed=0;
+        while (i<a.rows.size() && j<b.rows.size()) {
+            auto& r=a.rows[i]; auto& s=b.rows[j];
+            int cmp=a.key(r).compare(b.key(s));
+            if (cmp<0) {++i;continue;}
+            if (cmp>0) {++j;continue;}
+            ++matched; ++i; ++j;
+            if (aligned && a.line(r)==b.line(s)) continue;
+            a.split(a.line(r),x); b.split(b.line(s),y);
+            for (auto [u,v]:common) {
+                if (x[u]==y[v] || (number[u] && equal_decimal(x[u],y[v]))) continue;
+                ++changed; break;
+            }
+        }
+        return Py_BuildValue("(nnnni)",Py_ssize_t(a.rows.size()),Py_ssize_t(b.rows.size()),
+                             Py_ssize_t(matched),Py_ssize_t(changed),int(schema));
+    } catch (Unsupported&) { Py_RETURN_NONE; }
+    catch (const std::bad_alloc&) {return PyErr_NoMemory();}
+    catch (const std::exception&) {return PyErr_Format(PyExc_ValueError,"Invalid key, decimal, column, row width or size limit.");}
+}
+PyMethodDef methods[]={{"run",run,METH_VARARGS,"Internal keyed file comparison."},{nullptr,nullptr,0,nullptr}};
+PyModuleDef mod={PyModuleDef_HEAD_INIT,"_scan",nullptr,-1,methods};
+}
+PyMODINIT_FUNC PyInit__scan() {return PyModule_Create(&mod);}

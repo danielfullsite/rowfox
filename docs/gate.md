@@ -1,0 +1,64 @@
+# Large CSV and TSV checks
+
+Use `gate` when the rule is **preserve every row and value by key**.
+This command returns counts and the two file digests. It does not approve
+edits, evaluate a contract, compute totals, emit every difference, tolerate
+numeric drift or certify semantic accuracy. For those other tasks use
+`compare`, `check`, or the corresponding verifier with its own documented limits.
+
+## Run it
+
+Install the local checkout in a clean environment with Python 3.10+,
+Python headers and a C++17 compiler. Run outside the source directory after
+a regular install so the package in the checkout does not shadow the wheel.
+For development, build in place with `python setup.py build_ext --inplace`.
+On Linux, set `CC=gcc CXX=g++` if the configured compiler is unavailable.
+
+```sh
+python -m pip install .
+rowfox doctor
+rowfox gate source.csv export.csv --key order_id --numeric amount --json
+```
+
+From the checkout, try an exact small example with intentionally reordered
+keys, columns and different decimal spellings:
+
+```sh
+python -m rowfox gate examples/source.csv examples/equivalent.csv --key id --numeric amount --json
+python -m rowfox gate examples/source.csv examples/missing.csv --key id --numeric amount --json
+```
+
+Expect PASS (exit 0), then FAIL (exit 1, one missing and one changed row).
+INVALID exits 2. Treat any other nonzero exit as an execution failure.
+In CI allow only 0. Repeat `--numeric` for each numeric field. Preserve
+leading zeros in IDs. A header-only file, missing declared numeric column,
+duplicate or blank key, malformed row or invalid number anywhere blocks
+acceptance. Added/missing ordinary columns are differences. Files with
+no common value column cannot pass. Fields outside the numerical policy
+are exact decoded strings. Negative zero equals zero. Exponents are invalid.
+
+## Engine and boundaries
+
+- Auto selects the optional C++17 path for unquoted ASCII CSV/TSV (optional
+  UTF-8 BOM, LF or CRLF). On other inputs it uses Python's strict CSV reader,
+  including quoted delimiters, embedded newlines and Unicode. Ask for
+  `--engine native` to require native execution or `--engine python` to
+  force the portable implementation. Use `ROWFOX_PURE=1` at installation
+  to opt out of native compilation. Check the result's engine field.
+- Each file has a 512 MiB and 10 million record ceiling. Header limit 1,000
+  fields. Default field limit 131,072 characters. The portable implementation
+  has an additional 8 million cells per file limit. These are rejection
+  thresholds, not tested capacities or guarantees that a machine has enough RAM.
+- The native scanner validates both files, indexes byte offsets and lengths,
+  sorts only nonmonotone keys, rejects duplicates, and merges exact keys.
+  Equal validated rows use a byte comparison when layouts agree. Different
+  rows are compared field by field, stripping redundant decimal zeros without
+  converting through floating point. Digests are computed for reporting only.
+- Both files and both indices live in memory. Budget at least their combined
+  size plus space for both growing index vectors (16 bytes per entry before
+  spare capacity). Python fallback can use substantially more RAM. Use a
+  resource-limited process and stable, immutable inputs. No snapshot across
+  concurrent file writes is guaranteed. The native call holds the GIL.
+- The CLI, Python API and MCP tool never include raw cell values in a gate
+  result. Counts and digests may still be sensitive. Keep the original
+  root and file permissions narrow. Existing contract limits are unchanged.

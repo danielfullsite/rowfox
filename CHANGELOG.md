@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — private release candidate
+- Exact CSV/TSV gate, optional C++17 scanner and read-only MCP gate_files.
+- Reproducible warm-process scale tests, correctness and pilot scoring.
+- Detailed compare and reviewed contract limits remain unchanged. Replay prior receipts with the engine version that created them.
+
 ## 0.5.0 — private release candidate
 - Streaming decimal totals, bounded numeric cache and 5,000-diagnostic cap with exact total findings and changed-row counts.
 - 32/32 whole-result regression against 0.4, separate 12,000-finding stress control.

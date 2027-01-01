@@ -116,3 +116,29 @@ A real first story: [MarkItDown #2532 and #2498](../lab/MARKITDOWN.md).
 The actual 0.1.10 converter corrupts exact numbers or literal strings on the
 published reproductions, and Rowfox blocks both directly with its native Markdown table verifier.
 No general competitor superiority claims.
+
+## 24-hour measurement sheet
+
+Before launch, review every revision for private content, including this strategy.
+Prepare a separate reviewed snapshot if the existing history is unsuitable.
+Confirm permission before publishing. Do not start the clock for a private demo.
+After public opening, record UTC counts from GitHub in a local CSV with
+`observed_utc,stars` columns, ISO timestamps ending in Z and integer totals.
+Start with the actual baseline. Capture H+1, 3, 6, 12, 18 and 24.
+Run `python -m lab.launch_score launch-local.csv`. It reports net change, pace
+and the remaining hourly requirement. Only the exact 24-hour observation
+closes the run. Missing evidence means no verified result. No background
+collection, posting, attribution, tracking pixels or vote requests.
+
+- H+0 · Check the logged-out clone and mobile README. Release the 15-second
+  [challenge](../release-media/README.md) only on authorized channels.
+- H+1 · Show HN draft: “Show HN: Rowfox – Catch missing rows even when totals match”.
+  Provide runnable files and answer technical questions personally.
+- H+3 · Python community draft: “When 123456789.123 becomes 123456800 in
+  Markdown, how do you verify a spreadsheet export?” Link both fixture
+  outputs and faithful controls. Follow each community's self-promotion rules.
+- H+6 · If traffic arrives but users stall, fix the first failed command.
+- H+12 · Spanish draft: “El total sigue en 200. ¿Qué pedido desapareció?”
+  Share a new verified example or a limitation. No repeated announcements.
+- H+24 · Close the window. Separate earned stars, first checks with own
+  data and voluntary automated rechecks. Review actual retention at day 30.

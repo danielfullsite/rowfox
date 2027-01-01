@@ -39,3 +39,6 @@ A receipt is deterministic JSON of the versioned result including hashes. `check
 ## Draft before the candidate exists
 
 `rowfox draft original.csv future.csv --key id --numeric amount --out contract.json` validates the original source and writes an unapproved draft, without reading or creating future.csv. Source and candidate must be under the manifest folder. It never overwrites a contract. The returned digest should be stored by the reviewer and explicitly approved before the agent produces future.csv. A draft is not approval.
+
+For larger CSV/TSV pairs, [gate](gate.md) has separate limits and semantics.
+A gate success cannot substitute for this contract or create a replay receipt.

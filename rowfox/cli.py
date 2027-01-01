@@ -149,6 +149,13 @@ def parser():
     p=argparse.ArgumentParser(prog="rowfox",description="Catch silent changes in AI-generated tables and report numbers.")
     p.add_argument("--version",action="version",version=__version__)
     sub=p.add_subparsers(dest="cmd",required=True)
+    fast = sub.add_parser("gate", help="Exact keyed CSV/TSV check with counts, up to 10M rows per file")
+    fast.add_argument("source")
+    fast.add_argument("candidate")
+    fast.add_argument("--key", required=True)
+    fast.add_argument("--numeric", action="append", default=[])
+    fast.add_argument("--engine", choices=["auto","native","python"], default="auto")
+    fast.add_argument("--json", action="store_true")
     comp=sub.add_parser("compare",help="Compare two tabular datasets by a stable unique key")
     comp.add_argument("source");comp.add_argument("candidate");comp.add_argument("--key",required=True)
     comp.add_argument("--numeric",action="append",default=[],help="Exact decimal column; repeat as needed")
@@ -198,6 +205,13 @@ def parser():
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.cmd == "gate":
+            from .gate import gate
+            r = gate(args.source, args.candidate, args.key, args.numeric, engine=args.engine)
+            print(json.dumps(r) if args.json else
+                  "Rowfox {status} ({engine}) | matched {matched_rows} | missing {missing_rows} | "
+                  "added {added_rows} | changed {changed_rows} | columns changed {columns_changed}".format(**r))
+            return 0 if r["status"] == "PASS" else 1
         if args.cmd=="demo": return demo()
         if args.cmd=="inspect":
             from .inspect_table import inspect_table
@@ -216,7 +230,9 @@ def main(argv=None):
             return 0
         if args.cmd=="doctor":
             import importlib.util
-            print(f"Rowfox {__version__}\nCSV/TSV/JSON: ready\nXLSX: {'ready (optional openpyxl)' if importlib.util.find_spec('openpyxl') else 'unavailable; install rowfox[xlsx] or export CSV'}\nNetwork: not used\nNo files changed.")
+            from .gate import _scan
+            engine = "native + python" if _scan is not None else "python only"
+            print(f"Rowfox {__version__}\nCSV/TSV/JSON: ready\nFile gate: {engine}\nXLSX: {'ready (optional openpyxl)' if importlib.util.find_spec('openpyxl') else 'unavailable; install rowfox[xlsx] or export CSV'}\nNetwork: not used\nNo files changed.")
             return 0
         if args.cmd=="draft":
             r=draft_compare_contract(Path(args.source),Path(args.candidate),Path(args.out),args.key,args.numeric,args.tolerance,args.source_sheet,args.candidate_sheet)

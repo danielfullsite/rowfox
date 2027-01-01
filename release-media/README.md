@@ -12,3 +12,16 @@ Try the synthetic demo: github.com/danielfullsite/rowfox
 
 ## Optional voiceover
 Your AI says the work is done. The total is correct. But it lost an order and changed another amount. Rowfox finds both with one command. Fix the file and run it again. Now the checks pass. Pin the original data, check the output, and replay the receipt. Give your AI agent unit tests for its work.
+
+## 15-second challenge
+
+From the repository root, with Rowfox, Node, sharp, FFmpeg, Inter and DM Mono
+available, run `node release-media/challenge.cjs /tmp/Rowfox-15s.mp4`.
+The silent vertical clip uses only the synthetic orders. The renderer checks
+the expected FAIL and PASS with the real CLI before rendering.
+
+Draft caption: Both exports total 200. One order disappeared. Can you spot it?
+Run `python -m rowfox demo` from a checkout. What would your checks catch?
+
+Borrador: Las dos versiones suman 200. Desapareció un pedido. ¿Lo ves?
+Prueba el ejemplo local con `python -m rowfox demo` desde el repositorio.

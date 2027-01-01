@@ -31,6 +31,25 @@ The demo also checks order counts, regional totals and a stale receipt. It runs 
 
 ![Rowfox — Catch wrong rows, even when totals match.](./assets/hero-dark.png)
 
+## Check a large CSV locally
+
+```sh
+python -m rowfox gate examples/source.csv examples/equivalent.csv --key id --numeric amount --json
+```
+
+The **gate** returns exact counts by key. The **compare** command gives
+detailed findings and totals on smaller files. Only **check** verifies a
+reviewed contract. [Build the optional C++17 engine](docs/gate.md) for
+large, unquoted ASCII inputs. Quoted and Unicode CSVs use Python.
+
+On a **2,000,000-row** pair derived from Seattle weather data, the
+native gate took **1.04 s** versus **20.67 s** for our pandas 2.2.3
+read_csv + Decimal validator. Median of three alternating warm runs on
+one machine. This measures file checks, not raw DataFrame speed.
+All 32 designed cases tied against a second, stricter pandas adapter.
+
+[Million-row results and raw samples](lab/SCALE.md) · [Excel → Markdown example](lab/MARKITDOWN.md)
+
 ## From an AI promise to reproducible work
 
 ```mermaid
@@ -165,7 +184,7 @@ This skill is plain Markdown plus a CLI. It works in agents capable of executing
 
 ## Connect with MCP (optional)
 
-An official-SDK stdio adapter exposes three read-only tools for local clients, with a required explicit project root and redacted results. [MCP configuration and tested protocol](docs/mcp.md).
+An official-SDK stdio adapter exposes four read-only tools for local clients, with a required explicit project root and redacted results. [MCP configuration and tested protocol](docs/mcp.md).
 
 ## Designed for privacy
 
