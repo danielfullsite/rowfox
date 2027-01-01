@@ -101,6 +101,80 @@ struct Table {
         }
     }
 };
+// For equal layouts with strictly increasing keys, merge in place. Fall
+// back to indexing both original buffers on the first alignment violation.
+bool lockstep(View a, View b, char sep, View key, const Fields& numeric,
+              size_t& rows, size_t& changed) {
+    auto next = [](View& data) {
+        auto n=data.find('\n');
+        View s=data.substr(0,n);
+        data.remove_prefix(n==View::npos ? data.size() : n+1);
+        if (!s.empty() && s.back()=='\r') s.remove_suffix(1);
+        if (s.find('\r')!=View::npos) throw Unsupported{};
+        require(!s.empty());
+        return s;
+    };
+    auto check = [](View& data) {
+        if (data.substr(0,3)=="\xef\xbb\xbf") data.remove_prefix(3);
+        if (data.find('"')!=View::npos) throw Unsupported{};
+        // Unsigned OR allows vectorization without relying on platform SIMD.
+        unsigned char high=0;
+        for (unsigned char c:data) high|=c;
+        if (high>=128) throw Unsupported{};
+    };
+    check(a); check(b);
+    auto header=next(a);
+    if (header!=next(b)) return false;
+    Fields names,x,y;
+    auto fields = [sep](View s, Fields& out) {
+        out.clear();
+        for (;;) {
+            auto n=s.find(sep);
+            View part=s.substr(0,n);
+            require(part.size()<=131072 && out.size()<1000);
+            out.push_back(part);
+            if (n==View::npos) return;
+            s.remove_prefix(n+1);
+        }
+    };
+    fields(header,names);
+    require(names.size()>1);
+    size_t id=names.size();
+    std::vector<unsigned char> number(names.size());
+    for (size_t j=0;j<names.size();++j) {
+        require(!blank(names[j]) && std::find(names.begin(),names.begin()+j,names[j])==names.begin()+j);
+        if (names[j]==key) id=j;
+    }
+    require(id<names.size());
+    for (auto n:numeric) {
+        auto pos=std::find(names.begin(),names.end(),n);
+        require(pos!=names.end() && n!=key);
+        number[pos-names.begin()]=1;
+    }
+    View previous;
+    while (!a.empty() && !b.empty()) {
+        auto left=next(a),right=next(b);
+        fields(left,x);
+        require(x.size()==names.size() && !blank(x[id]));
+        if (previous>=x[id]) return false;
+        previous=x[id];
+        require(++rows<=10000000);
+        if (left==right) {
+            for (size_t j=0;j<x.size();++j) if (number[j]) canonical(x[j]);
+        } else {
+            fields(right,y);
+            require(y.size()==names.size());
+            if (x[id]!=y[id]) return false;
+            bool difference=false;
+            for (size_t j=0;j<x.size();++j) {
+                bool same=number[j] ? equal_decimal(x[j],y[j]) : x[j]==y[j];
+                difference |= !same;
+            }
+            changed+=difference;
+        }
+    }
+    return rows && a.empty() && b.empty();
+}
 PyObject* run(PyObject*, PyObject* args) {
     const char *left,*right,*id;
     Py_ssize_t la,lb,li;
@@ -116,6 +190,9 @@ PyObject* run(PyObject*, PyObject* args) {
             if (!p) return nullptr;
             nums.emplace_back(p,n);
         }
+        size_t count=0,diff=0;
+        if (sa==sb && lockstep(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff))
+            return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
         Table a(View(left,la),char(sa),View(id,li),nums);
         Table b(View(right,lb),char(sb),View(id,li),nums);
         std::vector<std::pair<size_t,size_t>> common;

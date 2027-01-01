@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+- Scan aligned, ordered CSV pairs without building key indexes. Fall back on reordered inputs.
+- Support repeated key columns in gate and gate_files through the Python parser.
+- [Reproduce the launch measurements](lab/LAUNCH.md).
+
 ## 0.7.0 — private release candidate
 - Native composite keys across CLI, checked contracts, drafts, Markdown, approved edits and the MCP table comparator; no concatenation collisions.
 - Report requests preflight all destinations; ordinary write failures roll back newly created outputs without overwriting existing reports.

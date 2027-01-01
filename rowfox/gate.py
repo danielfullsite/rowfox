@@ -34,9 +34,9 @@ def _portable(left, right, sa, sb, key, numeric):
         reader = csv.reader(io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig",
                                              newline=""), delimiter=sep, strict=True)
         header = names(next(reader, []))
-        if key not in header or not set(numeric).issubset(header):
+        if not set(key).issubset(header) or not set(numeric).issubset(header):
             raise InvalidInput("Missing required column.")
-        idx = header.index(key)
+        idx = [header.index(k) for k in key]
         numbers = [header.index(n) for n in numeric]
         rows = {}
         for fields in reader:
@@ -44,8 +44,8 @@ def _portable(left, right, sa, sb, key, numeric):
                 raise InvalidInput("Portable gate exceeds 8 million cells per file.")
             if len(fields) != len(header) or len(rows) >= MAX_ROWS:
                 raise InvalidInput("Invalid row width or too many rows.")
-            k = fields[idx]
-            if not k.strip() or k in rows:
+            k = tuple(fields[j] for j in idx)
+            if any(not part.strip() for part in k) or k in rows:
                 raise InvalidInput("Blank or duplicate key.")
             for j in numbers:
                 fields[j] = decimal(fields[j])
@@ -59,7 +59,7 @@ def _portable(left, right, sa, sb, key, numeric):
         b, output = parse(right, sb)
     except (csv.Error, UnicodeError) as exc:
         raise InvalidInput("Malformed CSV or UTF-8.") from exc
-    common = [(i, b.index(name)) for i, name in enumerate(a) if name != key and name in b]
+    common = [(i, b.index(name)) for i, name in enumerate(a) if name not in key and name in b]
     if not common:
         raise InvalidInput("No shared value column.")
     matched = changed = 0
@@ -74,22 +74,24 @@ def _portable(left, right, sa, sb, key, numeric):
 def gate(source, candidate, key, numeric=(), *, engine="auto"):
     """Return exact keyed equivalence. No tolerance, receipts or semantic claims."""
     numeric = tuple(numeric)
-    if not isinstance(key, str) or not key.strip() or key in numeric or len(set(numeric)) != len(numeric):
-        raise InvalidInput("Use one text key and distinct numeric columns.")
+    keys = tuple(key) if isinstance(key,(tuple,list)) else (key,)
+    if (not 1 <= len(keys) <= 8 or any(not isinstance(k,str) or not k.strip() for k in keys+numeric)
+            or len(set(keys+numeric)) != len(keys)+len(numeric)):
+        raise InvalidInput("Use distinct key and numeric columns.")
     if engine not in ("auto", "native", "python"):
         raise InvalidInput("Unknown gate engine.")
     a, sa = _read(source)
     b, sb = _read(candidate)
     counts = None
-    if engine != "python" and _scan is not None:
+    if engine != "python" and _scan is not None and len(keys) == 1:
         try:
-            counts = _scan.run(a, b, ord(sa), ord(sb), key, numeric)
+            counts = _scan.run(a, b, ord(sa), ord(sb), keys[0], numeric)
         except ValueError as exc:
             raise InvalidInput(str(exc)) from exc
     if counts is None:
         if engine == "native":
             raise InvalidInput("Native module unavailable or file requires the Python parser.")
-        counts = _portable(a, b, sa, sb, key, numeric)
+        counts = _portable(a, b, sa, sb, keys, numeric)
         used = "python"
     else:
         used = "native"

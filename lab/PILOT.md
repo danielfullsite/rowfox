@@ -1,9 +1,7 @@
-# Rowfox private pilot: reproduce, then try your own files
+# Rowfox field test: reproduce, then try your own files
 
 **Voluntary validation.** No account, model APIs, uploads, production access,
-payment, star, endorsement, or meeting required. The repository remains private
-until its owner approves public release. Testers may use an owner-authorized ZIP
-or invitable private access. Never send actual customer data or secret values.
+payment, star, endorsement, or meeting required. Never send actual customer data or secret values.
 
 ## 5 pilot archetypes (not confirmed users)
 

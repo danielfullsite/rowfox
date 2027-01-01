@@ -39,6 +39,9 @@ are exact decoded strings. Negative zero equals zero. Exponents are invalid.
 
 ## Engine and boundaries
 
+Repeat `--key store --key invoice` for up to eight key columns. MCP gate_files accepts a string or a list. Composite keys use the portable engine and its cell limit.
+
+
 - Auto selects the optional C++17 path for unquoted ASCII CSV/TSV (optional
   UTF-8 BOM, LF or CRLF). On other inputs it uses Python's strict CSV reader,
   including quoted delimiters, embedded newlines and Unicode. Ask for
@@ -49,12 +52,12 @@ are exact decoded strings. Negative zero equals zero. Exponents are invalid.
   fields. Default field limit 131,072 characters. The portable implementation
   has an additional 8 million cells per file limit. These are rejection
   thresholds, not tested capacities or guarantees that a machine has enough RAM.
-- The native scanner validates both files, indexes byte offsets and lengths,
+- For matching layouts with aligned, strictly increasing keys the native scanner validates both inputs in one paired scan after checking their encoding. Otherwise it indexes byte offsets and lengths,
   sorts only nonmonotone keys, rejects duplicates, and merges exact keys.
   Equal validated rows use a byte comparison when layouts agree. Different
   rows are compared field by field, stripping redundant decimal zeros without
   converting through floating point. Digests are computed for reporting only.
-- Both files and both indices live in memory. Budget at least their combined
+- Both files and any indices live in memory. Budget at least their combined
   size plus space for both growing index vectors (16 bytes per entry before
   spare capacity). Python fallback can use substantially more RAM. Use a
   resource-limited process and stable, immutable inputs. No snapshot across

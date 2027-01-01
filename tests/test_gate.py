@@ -100,3 +100,21 @@ class TestGate(unittest.TestCase):
                               "--key","id","--numeric","x","--json"],capture_output=True)
             self.assertEqual(r.returncode,rc)
             self.assertEqual(json.loads(r.stdout)["status"],["PASS","FAIL","INVALID"][rc])
+
+    def test_composite_gate(self):
+        self.a.write_text("shop,id,x\na:b,c,1\na,b:c,2\na,c,3\n")
+        self.b.write_text("id,x,shop\nc,3,a\nb:c,2.0,a\nc,1,a:b\n")
+        r=subprocess.run([sys.executable,"-m","rowfox","gate",str(self.a),str(self.b),
+                          "--key","shop","--key","id","--numeric","x","--json"],capture_output=True)
+        self.assertEqual(r.returncode,0,r.stdout)
+        self.assertEqual(json.loads(r.stdout)["matched_rows"],3)
+        for extra in ("c,4,a\n", "d,5, \n"):
+            self.b.write_text("id,x,shop\nc,3,a\n"+extra)
+            with self.assertRaises(InvalidInput):
+                gate(self.a,self.b,["shop","id"],["x"])
+
+    def test_late_invalid_number(self):
+        for val in ("1","2"):
+            self.a.write_text("id,x\n01,1\n02,bad\n")
+            self.b.write_text(f"id,x\n01,{val}\n02,bad\n")
+            self.check_pair(self.a,self.b)

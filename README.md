@@ -14,11 +14,15 @@ Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV a
 
 </div>
 
+![Order B changed from 90 to 100 and order C vanished. Both files total 200.](./assets/order-check.png)
+
 ## Try it in seconds
 
 From this source checkout (Python 3.10+):
 
 ```sh
+git clone https://github.com/danielfullsite/rowfox.git
+cd rowfox
 python -m rowfox demo
 ```
 
@@ -29,7 +33,6 @@ The demo also checks order counts, regional totals and a stale receipt. It runs 
 **No Python yet?** Download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
 
 
-![Rowfox — Catch wrong rows, even when totals match.](./assets/hero-dark.png)
 
 ## Check a large CSV locally
 
@@ -42,13 +45,15 @@ detailed findings and totals on smaller files. Only **check** verifies a
 reviewed contract. [Build the optional C++17 engine](docs/gate.md) for
 large, unquoted ASCII inputs. Quoted and Unicode CSVs use Python.
 
-On a **2,000,000-row** pair derived from Seattle weather data, the
-native gate took **1.04 s** versus **20.67 s** for our pandas 2.2.3
-read_csv + Decimal validator. Median of three alternating warm runs on
-one machine. This measures file checks, not raw DataFrame speed.
-All 32 designed cases tied against a second, stricter pandas adapter.
+### Two million rows per file
 
-[Million-row results and raw samples](lab/SCALE.md) · [Excel → Markdown example](lab/MARKITDOWN.md)
+**0.638 s vs 20.31 s** on one Linux machine. Our pandas 2.2.3 validator took **31.9× as long** on this ordered pair. It checks CSV structure in Python before calling read_csv, mapping Decimal and sorting. Both accepted the files.
+
+![Native gate 0.638 seconds versus a custom pandas validator 20.31 seconds](./assets/warm-benchmark.png)
+
+Median of three alternating warm runs, including file reads. We repeated 1,461 weather observations with generated IDs and changed decimal formatting. This measures one validation task. Different ordering, quoting, hardware or a different pandas implementation can change the result.
+
+[Reproduce the run](lab/LAUNCH.md) · [Raw samples and hashes](lab/launch-duel.json) · [Earlier scale tests](lab/SCALE.md) · [Excel → Markdown example](lab/MARKITDOWN.md)
 
 ## From an AI promise to reproducible work
 
@@ -108,7 +113,7 @@ The exit code is **1**, even when revenue matches. Fix the lost row and changed 
 python -m rowfox compare examples/source.csv examples/fixed.json --key id --numeric amount
 ```
 
-The exit code is **0**. Row order doesn't matter; IDs do. IDs repeated across stores? Use `--key store --key invoice`; Rowfox checks exact combinations without concatenation collisions (CLI/contract/MCP; browser playground and high-scale gate remain single-key). Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
+The exit code is **0**. Row order doesn't matter; IDs do. IDs repeated across stores? Use `--key store --key invoice`; Rowfox checks exact combinations without concatenation collisions (CLI/contract/MCP; gate uses Python for multiple keys, browser playground supports one key). Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
 
 ### 2 · Check what your report claims
 
@@ -200,7 +205,7 @@ The source and output are yours. We only read paths you explicitly pass, never s
 
 This is not a correctness proof for the AI, a secure execution environment, a financial audit, an OCR tool, or formula calculator. Wrong source data can produce a matching report. XLSX formulas are deliberately rejected (export reviewed values first). Locale-specific/grouped/currency numbers require explicit conversion to plain decimals. Artifacts outside the declared checks still need human review.
 
-## Competitive benchmark
+## Earlier detailed comparison (0.5)
 
 **32/32 designed acceptance decisions**, zero unsafe passes, with a strict
 policy. Competent custom pandas, DataComPy, daff and DuckDB adapters also
@@ -222,7 +227,7 @@ not a universal speed or quality claim. Raw tool outcomes, all samples, source
 data, high-cardinality caveat and reproduction commands:
 [benchmark](lab/COMPETITIVE.md) · [competitor scope](docs/competition.md).
 
-## The benchmark that matters
+## Weather data controls
 
 ![18 gate decisions over 1,461 real NOAA-derived observations. Rowfox 18/18, csv-diff 1.2 13/18, pandas 2.2.3 with custom validator 18/18.](./assets/real-benchmark.png)
 
@@ -291,9 +296,7 @@ python -m rowfox demo
 
 Thanks to the open-source ecosystem. Agent Reach inspired the distribution pattern (one CLI, one skill, immediate demo); data reconciliation and deterministic testing are well-established ideas. Rowfox is an independent implementation, not a fork or a claim to invent them.
 
-[100k earned-star roadmap and launch research](docs/100k-launch.md).
-
-[Private pilot and independent human benchmark](lab/PILOT.md).
+[Try your own files offline](lab/PILOT.md).
 
 MIT license.
 

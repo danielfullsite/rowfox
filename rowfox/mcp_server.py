@@ -38,7 +38,7 @@ def create_server(root: Path):
         except InvalidInput as e:return {"status":"INVALID","error":str(e)}
         except OSError:return {"status":"INVALID","error":"Input could not be safely read."}
     @server.tool(structured_output=True,annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,openWorldHint=False,idempotentHint=True))
-    def gate_files(source: str, candidate: str, key: str, numeric: list[str] | None = None) -> dict[str, Any]:
+    def gate_files(source: str, candidate: str, key: str | list[str], numeric: list[str] | None = None) -> dict[str, Any]:
         """Count exact CSV/TSV differences within the authorized root. No row values returned."""
         from .gate import gate
         return guard(lambda: gate(file(source), file(candidate), key, numeric or []))

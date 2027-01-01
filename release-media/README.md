@@ -1,5 +1,5 @@
 # Launch video
-The 26-second 1080x1920 silent demo is rendered from the actual synthetic CLI example. The source script uses Pillow, FFmpeg and the supplied local fonts (not runtime dependencies of Rowfox). The final MP4 is delivered separately. No private data or copyrighted music. For publication, make the repo public only after owner approval.
+The 26-second 1080x1920 silent demo is rendered from the actual synthetic CLI example. The source script uses Pillow, FFmpeg and the supplied local fonts (not runtime dependencies of Rowfox). The final MP4 is delivered separately. No private data or copyrighted music.
 
 ## English caption draft
 The AI got the total right. It still lost an order.
