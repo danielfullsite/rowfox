@@ -1,7 +1,7 @@
 import hashlib,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
-from reportrift.core import read_table,run_contract,InvalidInput,make_receipt,replay_receipt
-from reportrift.markdown_tables import verify_markdown,read_markdown
+from rowfox.core import read_table,run_contract,InvalidInput,make_receipt,replay_receipt
+from rowfox.markdown_tables import verify_markdown,read_markdown
 
 class MarkdownTables(unittest.TestCase):
     def setUp(self):
@@ -36,7 +36,7 @@ class MarkdownTables(unittest.TestCase):
         for content in ["    | id | value |\n    | --- | --- |\n    | A | one |","| id | value |\n| --- | --- |\n| A | *one* |","| id | _value_ |\n| --- | --- |\n| A | one |","```\n| id | value |\n| --- | --- |\n| A | one |\n```","| id | value |\n| -- | --- |\n| A | one |","| id | value |\n| --- | --- |\n| A |","| id | value |\n| --- | --- |\n| A | **one** |","| id | value |\n| --- | --- |\n| A | one","| id | id |\n| --- | --- |\n| A | one |"]:
             with self.subTest(content=content),self.assertRaises(InvalidInput):verify_markdown(a,self.file("b.md",content),key="id")
     def test_markdown_escape_and_null_policy(self):
-        from reportrift.core import Table
+        from rowfox.core import Table
         a=Table(["id","value"],[{"id":"A","value":"a|b"},{"id":"B","value":None}],"a"*64,"xlsx")
         b=self.file("b.md","| id | value |\n| --- | --- |\n| A | a\\|b |\n| B | |")
         self.assertEqual(verify_markdown(a,b,key="id")["status"],"FAIL")
@@ -49,7 +49,7 @@ class MarkdownTables(unittest.TestCase):
         pin=hashlib.sha256(p.read_bytes()).hexdigest();r=run_contract(p,pin);self.assertEqual(r["status"],"PASS")
         receipt=self.file("receipt.json",json.dumps(make_receipt(r)))
         self.assertTrue(replay_receipt(p,receipt,pin)["receipt_reproduced"])
-        result=subprocess.run([sys.executable,"-m","reportrift","verify-markdown",str(a),str(b),"--key","id","--numeric","value","--json"],capture_output=True,text=True)
+        result=subprocess.run([sys.executable,"-m","rowfox","verify-markdown",str(a),str(b),"--key","id","--numeric","value","--json"],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr+result.stdout)
         self.assertEqual(json.loads(result.stdout)["candidate_sha256"],hashlib.sha256(b.read_bytes()).hexdigest())
         b.write_text(b.read_text().replace('1e0','2e0'))

@@ -1,6 +1,6 @@
 # Contract format (v1)
 
-`reportrift check path/to/contract.json` reads a user-reviewed manifest, not code. It must contain exactly `version: 1` and a nonempty array `checks` (max 20). Check IDs are unique. All paths are relative to the manifest folder, existing, and constrained below it. Source SHA-256 is required; claim specification SHA-256 is required when applicable. An independent contract digest is optional at invocation, but necessary when you need to establish that the approved contract did not change.
+`rowfox check path/to/contract.json` reads a user-reviewed manifest, not code. It must contain exactly `version: 1` and a nonempty array `checks` (max 20). Check IDs are unique. All paths are relative to the manifest folder, existing, and constrained below it. Source SHA-256 is required; claim specification SHA-256 is required when applicable. An independent contract digest is optional at invocation, but necessary when you need to establish that the approved contract did not change.
 
 Compare check example:
 
@@ -38,4 +38,4 @@ A receipt is deterministic JSON of the versioned result including hashes. `check
 
 ## Draft before the candidate exists
 
-`reportrift draft original.csv future.csv --key id --numeric amount --out contract.json` validates the original source and writes an unapproved draft, without reading or creating future.csv. Source and candidate must be under the manifest folder. It never overwrites a contract. The returned digest should be stored by the reviewer and explicitly approved before the agent produces future.csv. A draft is not approval.
+`rowfox draft original.csv future.csv --key id --numeric amount --out contract.json` validates the original source and writes an unapproved draft, without reading or creating future.csv. Source and candidate must be under the manifest folder. It never overwrites a contract. The returned digest should be stored by the reviewer and explicitly approved before the agent produces future.csv. A draft is not approval.

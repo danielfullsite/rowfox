@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="518" viewBox="0 0 920 518">
 <rect width="920" height="518" rx="22" fill="#101424"/>
-<g font-family="system-ui,Arial,sans-serif"><text x="32" y="50" fill="#9ea7cb" font-size="18" font-weight="700" letter-spacing="2">REPORTRIFT / DATA RECONCILIATION</text>
+<g font-family="system-ui,Arial,sans-serif"><text x="32" y="50" fill="#9ea7cb" font-size="18" font-weight="700" letter-spacing="2">ROWFOX / DATA RECONCILIATION</text>
 <text x="32" y="114" fill="#fff" font-size="46" font-weight="700">Same total. Different truth.</text>
 <rect x="32" y="143" width="411" height="94" rx="14" fill="#1b223c"/><text x="52" y="174" fill="#a0accb" font-size="16">ORIGINAL SOURCE</text><text x="52" y="214" font-size="35" fill="#fff" font-weight="bold">200.00</text><text x="287" y="214" font-size="17" fill="#9ea7cb">3 rows</text>
 <rect x="461" y="143" width="427" height="94" rx="14" fill="#1b223c"/><text x="481" y="174" fill="#a0accb" font-size="16">AI-GENERATED EXPORT</text><text x="481" y="214" font-size="35" fill="#fff" font-weight="bold">200.00</text><text x="721" y="214" font-size="17" fill="#9ea7cb">2 rows</text>
@@ -8,4 +8,4 @@
 <text x="159" y="295" font-size="18" fill="#f4c3be">The totals match. The records do not.</text>
 <g font-family="ui-monospace,monospace"><text x="54" y="348" font-size="19" fill="#f6acaa">− MISSING_ROW    C    10.00</text><text x="54" y="386" font-size="19" fill="#f6acaa">~ CHANGED_CELL   B    90.00 → 100.00</text></g>
 <text x="54" y="438" fill="#b1b9d7" font-size="16">Missing: 1 • Changed: 1 • Exit code: 1</text>
-<text x="32" y="496" fill="#a0accb" font-size="13">Synthetic fixture, computed using the actual ReportRift CLI engine. No AI API calls.</text></g></svg>
+<text x="32" y="496" fill="#a0accb" font-size="13">Synthetic fixture, computed using the actual Rowfox CLI engine. No AI API calls.</text></g></svg>

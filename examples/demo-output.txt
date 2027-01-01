@@ -1,5 +1,5 @@
 DEMO 1/5 • Same total, different truth
-ReportRift FAIL
+Rowfox FAIL
 Rows: source 3 | candidate 2 | matched 2
 Missing: 1 | added: 0 | changed: 1
 Total "amount": 200.00 -> 200.00 (same)
@@ -8,20 +8,20 @@ Total "amount": 200.00 -> 200.00 (same)
 Scope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.
 
 DEMO 2/5 • Reconcile the corrected file
-ReportRift PASS
+Rowfox PASS
 Rows: source 3 | candidate 3 | matched 3
 Missing: 0 | added: 0 | changed: 0
 Total "amount": 200.00 -> 200 (same)
 Scope: Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.
 
 DEMO 3/5 • Check the report's stated numbers
-ReportRift FAIL
+Rowfox FAIL
   PASS "Revenue": source "200.00" / report "200"
   MISMATCH "Orders": source "3" / report "2"
 Scope: Exact label: decimal lines only. Recomputes declared sums/counts; no claim extraction, prose verification, OCR, or semantic validation.
 
 DEMO 4/5 • The global total matches; the regional totals do not
-ReportRift FAIL
+Rowfox FAIL
 Groups: source 3 | candidate 3 | rows 3
 Overall total: 200.00 -> 200 (same)
   {"code": "GROUP_TOTAL_MISMATCH", "group": ["North"], "metric": "sum", "expected": "100.00", "actual": "110"}

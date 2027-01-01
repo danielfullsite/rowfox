@@ -1,6 +1,6 @@
 import hashlib,json,tempfile,unittest
 from pathlib import Path
-from reportrift.core import draft_compare_contract,run_contract,InvalidInput
+from rowfox.core import draft_compare_contract,run_contract,InvalidInput
 class Draft(unittest.TestCase):
  def setUp(self):
     self.d=tempfile.TemporaryDirectory();self.p=Path(self.d.name)

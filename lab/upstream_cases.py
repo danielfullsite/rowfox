@@ -5,7 +5,7 @@ import json
 import tempfile
 import warnings
 from pathlib import Path
-from reportrift.core import compare, read_table, InvalidInput
+from rowfox.core import compare, read_table, InvalidInput
 
 def gate(source, candidate, key):
     try: return {'status':compare(read_table(source), read_table(candidate),key,[])['status']}

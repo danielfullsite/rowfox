@@ -6,7 +6,7 @@ No model/API calls. Install exact external dependencies in a disposable env.
 import csv,io,json,tempfile,importlib.metadata as md
 from decimal import Decimal,InvalidOperation
 from pathlib import Path
-from reportrift.core import compare,read_table
+from rowfox.core import compare,read_table
 
 def write_csv(path, header, rows, numeric):
     with path.open('w',newline='',encoding='utf-8') as f:

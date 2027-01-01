@@ -1,8 +1,8 @@
-"""Render a silent 9:16 launch demo from ReportRift's actual synthetic results."""
+"""Render a silent 9:16 launch demo from Rowfox's actual synthetic results."""
 import math,subprocess
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
-from reportrift.core import read_table,compare
+from rowfox.core import read_table,compare
 W,H=1080,1920
 FPS=24
 ROOT=Path(__file__).resolve().parents[1]
@@ -37,15 +37,13 @@ def multiline(d,xy,lines,size,color=WHITE,bold=True,spacing=None):
         y+=spacing or int(size*1.12)
 def label(d,xy,s):txt(d,xy,s,24,PURPLE,True)
 def logo(d,x,y,scale=1):
-    n=int(76*scale);box(d,(x,y,x+n,y+n),int(18*scale),"#2b3258","#6c6fac",2)
-    for i in range(3):
-        yy=y+int((20+i*17)*scale)
-        d.line((x+int(14*scale),yy,x+int(34*scale),yy),fill="#e4e6f7",width=int(6*scale))
-        d.line((x+int(43*scale),yy,x+int(62*scale),yy),fill=RED if i==1 else "#e4e6f7",width=int(6*scale))
+    n=int(76*scale)
+    icon=Image.open(ROOT/"assets/avatar.png").convert("RGBA").resize((n,n))
+    d._image.paste(icon,(x,y),icon)
 def progress(d,t):
     d.rounded_rectangle((68,1645,1012,1653),radius=4,fill="#2b3550")
     d.rounded_rectangle((68,1645,68+int(944*t/26),1653),radius=4,fill=PURPLE)
-    logo(d,68,1680,.45);txt(d,(112,1680),"ReportRift",29,WHITE,True)
+    logo(d,68,1680,.45);txt(d,(112,1680),"Rowfox",29,WHITE,True)
     txt(d,(1012,1680),"SYNTHETIC DEMO",20,MUTED,True,anchor="ra")
 def tag(d,xy,s,fill="#203d39",color=GREEN):
     x,y=xy;w=font(28,True).getlength(s)+46;box(d,(x,y,x+w,y+56),23,fill,fill);txt(d,(x+23,y+11),s,28,color,True)
@@ -95,7 +93,7 @@ def frame(t):
         heading(d,["One command.","Real evidence."],["No AI judge, no API fees."])
         box(d,(68,624,1012,1490),26,"#0e1729","#39425e")
         for i,c in enumerate(["#fb8586","#f1d07b","#74d8a8"]):d.ellipse((94+i*27,647,111+i*27,664),fill=c)
-        txt(d,(100,703),"$ reportrift compare source.csv",29,PURPLE,True,True)
+        txt(d,(100,703),"$ rowfox compare source.csv",29,PURPLE,True,True)
         txt(d,(100,750),"  draft.json --key id --numeric amount",25,PURPLE,False,True)
         tag(d,(99,840),bad["status"],"#452b3c",RED)
         txt(d,(100,944),f"source {bad['source_rows']} rows -> candidate {bad['candidate_rows']}",34,WHITE,True,True)
@@ -123,17 +121,17 @@ def frame(t):
             txt(d,(211,y+101),b,29,MUTED)
     else:
         logo(d,68,277,1.65)
-        multiline(d,(68,443),["ReportRift."],102,WHITE,True,113)
+        multiline(d,(68,443),["Rowfox."],102,WHITE,True,113)
         multiline(d,(68,594),["Give your AI agent","unit tests for its work."],62,WHITE,True,72)
         box(d,(68,835,1012,1069),24,"#151e37","#4e4b8a")
         txt(d,(100,875),"One CLI + one portable skill",41,PURPLE,True)
         txt(d,(100,958),"Local • no API keys • open-source license",31,WHITE,True)
         box(d,(68,1173,1012,1356),25,"#a79cff","#a79cff")
         txt(d,(540,1213),"github.com/danielfullsite",37,"#131830",True,anchor="ma")
-        txt(d,(540,1270),"/reportrift",55,"#131830",True,anchor="ma")
+        txt(d,(540,1270),"/rowfox",55,"#131830",True,anchor="ma")
         txt(d,(68,1453),"Run the synthetic demo in seconds.",39,MUTED,False)
     return im
-out=ROOT.parent/"ReportRift_Launch_Reel.mp4"
+out=ROOT.parent/"Rowfox_Launch_Reel.mp4"
 cmd=["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pixel_format","rgb24","-video_size",f"{W}x{H}","-framerate",str(FPS),"-i","-","-c:v","libx264","-preset","fast","-crf","22","-pix_fmt","yuv420p","-movflags","+faststart",str(out)]
 proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
 for i in range(FPS*26):

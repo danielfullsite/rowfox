@@ -1,6 +1,6 @@
 import json,hashlib,tempfile,unittest,subprocess,sys
 from pathlib import Path
-from reportrift.core import run_contract, InvalidInput
+from rowfox.core import run_contract, InvalidInput
 class Contract(unittest.TestCase):
     def setUp(self):
         self.t=tempfile.TemporaryDirectory();self.p=Path(self.t.name)
@@ -40,6 +40,6 @@ class Contract(unittest.TestCase):
         self.data["version"]=True
         with self.assertRaises(InvalidInput):run_contract(self.manifest())
     def test_cli_contract(self):
-        p=self.manifest();r=subprocess.run([sys.executable,"-m","reportrift","check",str(p),"--json","--contract-sha256",self.sha(p)],capture_output=True,text=True)
+        p=self.manifest();r=subprocess.run([sys.executable,"-m","rowfox","check",str(p),"--json","--contract-sha256",self.sha(p)],capture_output=True,text=True)
         self.assertEqual(r.returncode,0);self.assertEqual(json.loads(r.stdout)["schema"],"reportrift.contract.v1")
 if __name__=="__main__":unittest.main()

@@ -5,7 +5,7 @@ comparison is explicit; blank cells are explicitly equivalent to empty text.
 """
 import json,importlib.metadata as md,tempfile,subprocess,sys
 from pathlib import Path
-from reportrift import __version__
+from rowfox import __version__
 
 def run():
     from openpyxl import Workbook
@@ -25,7 +25,7 @@ def run():
             with src.open("rb") as f:md_result=MarkItDown().convert_stream(f,stream_info=StreamInfo(extension=".xlsx")).markdown
             def check(markdown):
                 dest.write_text(markdown,encoding="utf8")
-                command=[sys.executable,"-m","reportrift","verify-markdown",str(src),str(dest),"--ordered",*flags,"--json"]
+                command=[sys.executable,"-m","rowfox","verify-markdown",str(src),str(dest),"--ordered",*flags,"--json"]
                 proc=subprocess.run(command,check=False,capture_output=True,text=True)
                 result=json.loads(proc.stdout)
                 return {"exit_code":proc.returncode,"status":result["status"],"findings":result.get("comparison",{}).get("findings",[]),"candidate_sha256":result.get("candidate_sha256")}
@@ -33,5 +33,5 @@ def run():
             assert actual["exit_code"]==1 and fixed["exit_code"]==0
             assert same is None or same["exit_code"]==0
             observations.append({"issue":issue,"converter_output":md_result,"actual":actual,"faithful":fixed,"equivalent_spelling":same})
-    return {"engine":__version__,"dependencies":{x:md.version(x) for x in ["markitdown","pandas","openpyxl"]},"scope":"Exact public workbooks; real converter output; native ReportRift CLI with explicit ordered and blank policy. Faithful output controls are authored, not upstream fixes.", "cases":observations}
+    return {"engine":__version__,"dependencies":{x:md.version(x) for x in ["markitdown","pandas","openpyxl"]},"scope":"Exact public workbooks; real converter output; native Rowfox CLI with explicit ordered and blank policy. Faithful output controls are authored, not upstream fixes.", "cases":observations}
 if __name__=="__main__":print(json.dumps(run(),indent=2))

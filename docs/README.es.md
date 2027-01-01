@@ -1,6 +1,8 @@
-# ReportRift
+<img src="../assets/logo.svg" width="72" alt="Rowfox">
 
-**Dale a cualquier agente de IA pruebas ejecutables para su trabajo.** Un total de ventas puede ser correcto aunque una fila desaparezca y otro monto aumente. ReportRift detecta ambos cambios antes de que la IA entregue el archivo.
+# Rowfox
+
+**Dale a cualquier agente de IA pruebas ejecutables para su trabajo.** Un total de ventas puede ser correcto aunque una fila desaparezca y otro monto aumente. Rowfox detecta ambos cambios antes de que la IA entregue el archivo.
 
 - CSV, TSV y JSON: sin dependencias de ejecución.
 - Excel XLSX: adaptador opcional de valores; rechaza fórmulas.
@@ -10,13 +12,13 @@
 Desde el repositorio descargado: 
 
 ```sh
-python -m reportrift demo
-python -m reportrift compare examples/source.csv examples/draft.json --key id --numeric amount
+python -m rowfox demo
+python -m rowfox compare examples/source.csv examples/draft.json --key id --numeric amount
 ```
 
 El primer comando muestra cinco pruebas sintéticas; el segundo devuelve FAIL (1) incluso cuando ambos totales son 200. Con `examples/fixed.json` devuelve PASS.
 
-Instalación local: `python -m pip install .`. Excel opcional: `python -m pip install ".[xlsx]"`. Copia [la skill](../skills/reportrift/SKILL.md) a la ubicación documentada por tu cliente. No se instala automáticamente ni se toca la configuración del agente.
+Instalación local: `python -m pip install .`. Excel opcional: `python -m pip install ".[xlsx]"`. Copia [la skill](../skills/rowfox/SKILL.md) a la ubicación documentada por tu cliente. No se instala automáticamente ni se toca la configuración del agente.
 
 PASS se limita a los criterios declarados. INVALID (2) significa que no se pudo comprobar algo. No implica exactitud semántica, datos de origen correctos ni auditoría financiera. Los datos permanecen locales; revisa los reportes antes de compartir.
 
@@ -26,7 +28,7 @@ Versión 0.2: [playground local](playground.html) para CSV sin instalar Python (
 
 **0.3:** cambios de celdas autorizados (todo lo demás debe permanecer igual),
 reglas para JSON anidado y artefactos, JUnit para CI y una instalación explícita
-de la skill por proyecto: `reportrift install-skill --client codex --project .`
+de la skill por proyecto: `rowfox install-skill --client codex --project .`
 (o `--client claude`). [Ejemplos y límites](deliverables.md).
 [Benchmark público NOAA](../lab/REAL_WORLD.md): 18/18 decisiones correctas,
 csv-diff 13/18 como gate y pandas personalizado 18/18; casos diseñados sobre

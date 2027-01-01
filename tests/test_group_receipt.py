@@ -1,6 +1,6 @@
 import hashlib,json,tempfile,unittest,subprocess,sys
 from pathlib import Path
-from reportrift.core import group_compare,read_table,InvalidInput,run_contract,make_receipt,replay_receipt
+from rowfox.core import group_compare,read_table,InvalidInput,run_contract,make_receipt,replay_receipt
 class GroupReceipt(unittest.TestCase):
     def setUp(self):
         self.t=tempfile.TemporaryDirectory();self.p=Path(self.t.name)
@@ -61,8 +61,8 @@ class GroupReceipt(unittest.TestCase):
         r=replay_receipt(c,receipt,pin);self.assertTrue(r["receipt_reproduced"]);self.assertEqual(r["status"],"FAIL")
     def test_cli_receipt_and_replay(self):
         c=self.contract();pin=self.sha(c);out=self.p/"receipt.json"
-        r=subprocess.run([sys.executable,"-m","reportrift","check",str(c),"--contract-sha256",pin,"--receipt",str(out),"--json"],capture_output=True,text=True)
+        r=subprocess.run([sys.executable,"-m","rowfox","check",str(c),"--contract-sha256",pin,"--receipt",str(out),"--json"],capture_output=True,text=True)
         self.assertEqual(r.returncode,0);self.assertTrue(out.exists())
-        r=subprocess.run([sys.executable,"-m","reportrift","replay",str(c),str(out),"--contract-sha256",pin,"--json"],capture_output=True,text=True)
+        r=subprocess.run([sys.executable,"-m","rowfox","replay",str(c),str(out),"--contract-sha256",pin,"--json"],capture_output=True,text=True)
         self.assertEqual(r.returncode,0);self.assertTrue(json.loads(r.stdout)["receipt_reproduced"])
 if __name__=="__main__": unittest.main()

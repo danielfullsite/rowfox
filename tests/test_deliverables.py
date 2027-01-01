@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from decimal import Decimal
-from reportrift.core import read_table, InvalidInput, run_contract, make_receipt, replay_receipt
-from reportrift.deliverables import assert_json, assert_artifact, verify_edits
+from rowfox.core import read_table, InvalidInput, run_contract, make_receipt, replay_receipt
+from rowfox.deliverables import assert_json, assert_artifact, verify_edits
 
 class Deliverables(unittest.TestCase):
     def setUp(self):
@@ -66,7 +66,7 @@ class Deliverables(unittest.TestCase):
         p=self.file("contract.json",json.dumps({"version":1,"checks":checks}))
         sha=hashlib.sha256(p.read_bytes()).hexdigest()
         receipt=self.root/"receipt.json";xml=self.root/"junit.xml"
-        result=subprocess.run([sys.executable,"-m","reportrift","check",str(p),"--contract-sha256",sha,"--receipt",str(receipt),"--junit",str(xml),"--json"],capture_output=True,text=True)
+        result=subprocess.run([sys.executable,"-m","rowfox","check",str(p),"--contract-sha256",sha,"--receipt",str(receipt),"--junit",str(xml),"--json"],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         self.assertEqual(json.loads(result.stdout)["status"],"PASS")
         self.assertEqual(ET.parse(xml).getroot().attrib["failures"],"0")
@@ -77,10 +77,10 @@ class Deliverables(unittest.TestCase):
         self.assertEqual([x["result"]["status"] for x in result["checks"]],["PASS","FAIL","FAIL"])
         with self.assertRaises(InvalidInput):replay_receipt(p,receipt,sha)
         failxml=self.root/"failed.xml"
-        proc=subprocess.run([sys.executable,"-m","reportrift","check",str(p),"--contract-sha256",sha,"--junit",str(failxml)],capture_output=True,text=True)
+        proc=subprocess.run([sys.executable,"-m","rowfox","check",str(p),"--contract-sha256",sha,"--junit",str(failxml)],capture_output=True,text=True)
         self.assertEqual(proc.returncode,1,proc.stdout+proc.stderr)
         self.assertEqual(ET.parse(failxml).getroot().attrib["failures"],"2")
-        proc=subprocess.run([sys.executable,"-m","reportrift","check",str(p),"--contract-sha256",sha,"--junit",str(failxml)],capture_output=True,text=True)
+        proc=subprocess.run([sys.executable,"-m","rowfox","check",str(p),"--contract-sha256",sha,"--junit",str(failxml)],capture_output=True,text=True)
         self.assertEqual(proc.returncode,2)
     def test_manifest_rejects_paths_and_unknown(self):
         p=self.file("contract.json",json.dumps({"version":1,"checks":[{"id":"x","kind":"artifact","candidate":"../private","rules":{"min_bytes":1}}]}))
@@ -92,17 +92,17 @@ class Deliverables(unittest.TestCase):
 
 class SkillInstallation(unittest.TestCase):
     def test_project_clients_and_no_overwrite(self):
-        from reportrift.skill_install import install_skill
+        from rowfox.skill_install import install_skill
         with tempfile.TemporaryDirectory() as temp:
             project=Path(temp)
-            for client,dest in [("codex",".agents/skills/reportrift/SKILL.md"),("claude",".claude/skills/reportrift/SKILL.md")]:
+            for client,dest in [("codex",".agents/skills/rowfox/SKILL.md"),("claude",".claude/skills/rowfox/SKILL.md")]:
                 r=install_skill(project,client)
                 self.assertEqual(r["relative_path"],dest)
-                self.assertEqual((project/dest).read_text(),(Path(__file__).parents[1]/"skills/reportrift/SKILL.md").read_text())
+                self.assertEqual((project/dest).read_text(),(Path(__file__).parents[1]/"skills/rowfox/SKILL.md").read_text())
                 with self.assertRaises(InvalidInput):install_skill(project,client)
     def test_destination_symlink_rejected(self):
         import os
-        from reportrift.skill_install import install_skill
+        from rowfox.skill_install import install_skill
         with tempfile.TemporaryDirectory() as temp,tempfile.TemporaryDirectory() as elsewhere:
             project=Path(temp)
             try:(project/".agents").symlink_to(elsewhere,target_is_directory=True)

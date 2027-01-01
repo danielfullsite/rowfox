@@ -14,7 +14,7 @@ function run(){
  reset();
  try{
   let n=$("numeric").value.split(",").map(x=>x.trim()).filter(Boolean);
-  let r=ReportRift.compareCSV($("source").value,$("candidate").value,$("key").value,n);current=r;
+  let r=Rowfox.compareCSV($("source").value,$("candidate").value,$("key").value,n);current=r;
   $("status").className="status "+r.status.toLowerCase();$("status").textContent=r.status;
   $("message").textContent=r.status==="PASS"?"All declared CSV checks matched.":"These differences need attention before delivery.";
   $("stats").hidden=false;
@@ -45,5 +45,5 @@ for(const id of ["source","candidate"])$(id+"-file").addEventListener("change",a
  catch(err){$("status").className="status invalid";$("status").textContent="INVALID";$("message").textContent=err.message;}
  e.target.value="";
 });
-$("download").addEventListener("click",()=>{if(!current)return;const blob=new Blob([JSON.stringify(current,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="reportrift-result.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+$("download").addEventListener("click",()=>{if(!current)return;const blob=new Blob([JSON.stringify(current,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rowfox-result.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
 load(bad);

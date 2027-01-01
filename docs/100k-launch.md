@@ -2,7 +2,7 @@
 
 **Positioning:** Your AI says done. Prove it. One portable skill and deterministic
 CLI for evidence before accepting an AI-generated deliverable. Do not market
-ReportRift as a general AI correctness oracle.
+Rowfox as a general AI correctness oracle.
 
 ## What actual 100k repos did
 
@@ -39,7 +39,7 @@ caused the growth.
   News as a guaranteed acquisition mechanism.
 
 Microsoft, Anthropic and well-known individuals have built-in audiences.
-ReportRift starts without that distribution or proof of product-market fit.
+Rowfox starts without that distribution or proof of product-market fit.
 
 ## The first minute
 
@@ -73,7 +73,7 @@ video, or automated download is not an active user.
    the first five seconds, not a generic introductory logo.
 2. **The silent duplicate:** cite [csv-diff #31](https://github.com/simonw/csv-diff/issues/31).
    Show an identical duplicate accepted by a literal diff wrapper and rejected by
-   ReportRift; credit csv-diff's intended scope. No unsupported accusations.
+   Rowfox; credit csv-diff's intended scope. No unsupported accusations.
 3. **The approved edit:** the agent may change one cell, not a second; even
    an unchanged output must fail. Demonstrate the seven actual cases in
    [this lab](../lab/authorized_changes_results.json).
@@ -114,5 +114,5 @@ than chase a vanity metric.
 
 A real first story: [MarkItDown #2532 and #2498](../lab/MARKITDOWN.md).
 The actual 0.1.10 converter corrupts exact numbers or literal strings on the
-published reproductions, and ReportRift blocks both directly with its native Markdown table verifier.
+published reproductions, and Rowfox blocks both directly with its native Markdown table verifier.
 No general competitor superiority claims.

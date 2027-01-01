@@ -5,7 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 import hashlib,json,tempfile
 from lab.real_world import SOURCE, KEY, NUM, generate,write
-from reportrift.core import run_contract, make_receipt, replay_receipt, InvalidInput
+from rowfox.core import run_contract, make_receipt, replay_receipt, InvalidInput
 
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def dump(path, obj): path.write_text(json.dumps(obj,indent=2)+'\n',encoding='utf8')

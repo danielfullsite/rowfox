@@ -13,7 +13,7 @@ No claims about spontaneous AI errors, real production traffic, or a random samp
 
 | Tool & tested version | Correct gate decisions | Unsafe passes | False alarms | Exact three-way status |
 |---|---:|---:|---:|---:|
-| ReportRift 0.4.0 | 18/18 | 0/14 | 0/4 | 18/18 |
+| Rowfox 0.4.0 | 18/18 | 0/14 | 0/4 | 18/18 |
 | [csv-diff 1.2](https://github.com/simonw/csv-diff) as a gate (diff empty = allow) | 13/18 | 4/14 | 1/4 | 10/18 |
 | [pandas 2.2.3](https://pandas.pydata.org/docs/) + custom exact validator | 18/18 | 0/14 | 0/4 | 18/18 |
 
@@ -24,7 +24,7 @@ header; decimal spelling is one false alarm. It correctly detects valid row-leve
 changes. It was used with its documented public Python API and an explicit date
 key; no code was modified. pandas is an intentionally strong baseline using
 schema/row/key validation, exact Decimal values, sorted index and column alignment.
-It ties ReportRift. The difference is ReportRift packages the policy, CLI status,
+It ties Rowfox. The difference is Rowfox packages the policy, CLI status,
 source-pinned contract and replayable receipt; the benchmark does **not** establish
 an accuracy advantage over the custom pandas validator.
 
@@ -35,7 +35,7 @@ python -m pip install 'csv-diff==1.2' 'pandas==2.2.3'
 python -m lab.real_world > observed.json
 ```
 
-ReportRift core has no third-party runtime dependency; the two packages above
+Rowfox core has no third-party runtime dependency; the two packages above
 are needed only for the benchmark. Compare `observed.json` with the committed
 [case-by-case result](real_world_results.json). Python version may differ.
 No timing/speed claims are made because startup, I/O, implementations and output

@@ -6,7 +6,7 @@ class MCPAdapter(unittest.TestCase):
         from mcp import ClientSession,StdioServerParameters
         from mcp.client.stdio import stdio_client
         async def check(root):
-            params=StdioServerParameters(command=sys.executable,args=["-m","reportrift.mcp_server","--root",str(root)])
+            params=StdioServerParameters(command=sys.executable,args=["-m","rowfox.mcp_server","--root",str(root)])
             async with stdio_client(params) as (read,write):
                 async with ClientSession(read,write) as session:
                     await session.initialize()

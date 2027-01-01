@@ -1,4 +1,4 @@
-/* ReportRift browser engine: exact CSV comparison, intentionally smaller than Python CLI. */
+/* Rowfox browser engine: exact CSV comparison, intentionally smaller than Python CLI. */
 (function (global) {
   "use strict";
   const LIMIT = 1024 * 1024, MAX_ROWS=5000, MAX_COLS=200;
@@ -72,5 +72,5 @@
   }
   const api={parseCSV,compareCSV,format,decimal};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
-  else global.ReportRift=api;
+  else global.Rowfox=global.ReportRift=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

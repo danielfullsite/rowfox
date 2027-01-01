@@ -1,6 +1,8 @@
-# ReportRift
+<img src="../assets/logo.svg" width="72" alt="Rowfox">
 
-**让 AI Agent 为自己的交付结果运行可执行的测试。** 即使汇总金额相同，数据中也可能有丢失的行和被修改的数值。ReportRift 按显式主键核对数据，并重新计算报告中明确声明的计数和总和。
+# Rowfox
+
+**让 AI Agent 为自己的交付结果运行可执行的测试。** 即使汇总金额相同，数据中也可能有丢失的行和被修改的数值。Rowfox 按显式主键核对数据，并重新计算报告中明确声明的计数和总和。
 
 - CSV、TSV、平面 JSON：运行时无需第三方依赖。
 - XLSX：可选适配器，仅核对单元格值，不计算公式。
@@ -10,13 +12,13 @@
 在下载的源代码目录中运行：
 
 ```sh
-python -m reportrift demo
-python -m reportrift compare examples/source.csv examples/draft.json --key id --numeric amount
+python -m rowfox demo
+python -m rowfox compare examples/source.csv examples/draft.json --key id --numeric amount
 ```
 
 Demo 使用完全虚构的数据。第二条命令返回 FAIL（1）：汇总相同，但数据不同。改为 `examples/fixed.json` 后返回 PASS。
 
-本地安装：`python -m pip install .`；可选 Excel 支持：`python -m pip install ".[xlsx]"`。可以按照客户端的文档复制 [Agent Skill](../skills/reportrift/SKILL.md)，不会自动修改客户端配置。
+本地安装：`python -m pip install .`；可选 Excel 支持：`python -m pip install ".[xlsx]"`。可以按照客户端的文档复制 [Agent Skill](../skills/rowfox/SKILL.md)，不会自动修改客户端配置。
 
 PASS 只适用于已声明的检查，不代表事实、来源、自然语言或整个报告正确。INVALID（2）必须停止并先解决输入问题。
 
@@ -26,8 +28,8 @@ PASS 只适用于已声明的检查，不代表事实、来源、自然语言或
 
 **0.3：** 支持明确批准的单元格修改（其他内容必须保持一致）、嵌套 JSON
 断言、文件规则及 JUnit 输出。可显式安装项目级技能：
-`reportrift install-skill --client codex --project .`
+`rowfox install-skill --client codex --project .`
 （或 `--client claude`）。[契约示例与限制](deliverables.md)。
 [公开 NOAA 基准](../lab/REAL_WORLD.md)：在真实历史数据上构造 18 个测试，
-ReportRift 18/18，csv-diff 13/18，自定义 pandas 验证器 18/18；
+Rowfox 18/18，csv-diff 13/18，自定义 pandas 验证器 18/18；
 不是实际 AI 错误率的统计。

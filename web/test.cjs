@@ -17,7 +17,7 @@ let tmp=fs.mkdtempSync(path.join(os.tmpdir(),"rift-parity-"));
 try{
  for(const [a,b,num] of cases){
   fs.writeFileSync(path.join(tmp,"a.csv"),a);fs.writeFileSync(path.join(tmp,"b.csv"),b);
-  let args=["-m","reportrift","compare",path.join(tmp,"a.csv"),path.join(tmp,"b.csv"),"--key","id","--json"];
+  let args=["-m","rowfox","compare",path.join(tmp,"a.csv"),path.join(tmp,"b.csv"),"--key","id","--json"];
   for(const n of num)args.push("--numeric",n);
   let proc=spawnSync(process.env.PYTHON||"python",args,{encoding:"utf8"});
   if(proc.error)throw proc.error;

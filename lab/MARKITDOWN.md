@@ -4,7 +4,7 @@ We independently reproduced both published Excel fixtures using installed
 **Microsoft MarkItDown 0.1.10**, pandas 3.1.2 and openpyxl 3.1.5. No model,
 API keys or network conversion.
 
-| Public issue | Actual converter output | ReportRift |
+| Public issue | Actual converter output | Rowfox |
 |---|---|---|
 | [#2532](https://github.com/microsoft/markitdown/issues/2532) | 123456789.123 → 1.234568e+08 (123456800) | FAIL, one changed numeric cell (+10.877); 0.1 is unchanged |
 | [#2498](https://github.com/microsoft/markitdown/issues/2498) | NA, NULL and blank all become NaN | FAIL, three altered cells |
@@ -20,7 +20,7 @@ Both hand-authored faithful outputs pass. The precision fixture also has a
 numerically equivalent scientific-notation control which passes. The point is
 loss of information, not differences in display spelling.
 
-MarkItDown is a useful converter addressing a different problem. ReportRift
+MarkItDown is a useful converter addressing a different problem. Rowfox
 can act as an independent verification layer alongside it. No claim of
 better conversion or upstream adoption, and no contact with its maintainers.
 
@@ -33,14 +33,14 @@ python -m lab.markitdown_cases > observed.json
 
 ## Native verifier (0.4+)
 
-The original fixture-only adapter remains as historical evidence. ReportRift
+The original fixture-only adapter remains as historical evidence. Rowfox
 now verifies the actual Markdown file directly against XLSX, no CSV extraction
 step. The two original fixtures have no unique key, so `--ordered` is explicit:
 
 ```sh
-reportrift verify-markdown source.xlsx converted.md --ordered --numeric money
+rowfox verify-markdown source.xlsx converted.md --ordered --numeric money
 # Second fixture: normalize blank cells only when the approved policy says so.
-reportrift verify-markdown source.xlsx converted.md --ordered --blank-as-empty
+rowfox verify-markdown source.xlsx converted.md --ordered --blank-as-empty
 python -m lab.markitdown_native
 ```
 

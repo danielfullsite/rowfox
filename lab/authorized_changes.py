@@ -2,8 +2,8 @@
 import csv,copy,json,hashlib,tempfile
 from pathlib import Path
 from lab.real_world import SOURCE,KEY,NUM,write
-from reportrift.core import read_table,compare,run_contract,make_receipt,replay_receipt,InvalidInput
-from reportrift import __version__
+from rowfox.core import read_table,compare,run_contract,make_receipt,replay_receipt,InvalidInput
+from rowfox import __version__
 
 def outcome():
     with tempfile.TemporaryDirectory() as temp:

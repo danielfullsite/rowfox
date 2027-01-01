@@ -10,4 +10,4 @@ as the source, and the license as U.S. Government Dataset (public domain).
 The weather category is synthesized upstream from NOAA fields; the dataset is intended
 for instructional purposes. Numeric weather observations are real historical data.
 The MIT code license does not replace the dataset's original license.
-Every candidate corruption in ReportRift's lab is deliberately injected.
+Every candidate corruption in Rowfox's lab is deliberately injected.

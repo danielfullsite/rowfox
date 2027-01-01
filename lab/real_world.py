@@ -15,8 +15,8 @@ from decimal import Decimal
 from pathlib import Path
 import platform
 
-from reportrift import __version__
-from reportrift.core import compare, read_table, InvalidInput
+from rowfox import __version__
+from rowfox.core import compare, read_table, InvalidInput
 
 HERE = Path(__file__).parent
 SOURCE = HERE / 'data/seattle-weather.csv'

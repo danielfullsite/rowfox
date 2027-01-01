@@ -2,7 +2,7 @@
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
-name = "reportrift"
+name = "rowfox"
 version = "0.4.0"
 description = "Catch silent changes in AI-generated data and reports."
 requires-python = ">=3.10"
@@ -14,13 +14,15 @@ dependencies = []
 xlsx = ["openpyxl>=3.1,<4"]
 mcp = ["mcp>=1.29,<2"]
 [project.scripts]
-reportrift = "reportrift.cli:main"
-reportrift-mcp = "reportrift.mcp_server:main"
+reportrift = "rowfox.cli:main"
+reportrift-mcp = "rowfox.mcp_server:main"
+rowfox = "rowfox.cli:main"
+rowfox-mcp = "rowfox.mcp_server:main"
 [project.urls]
 Repository = "https://github.com/danielfullsite/reportrift"
 Issues = "https://github.com/danielfullsite/reportrift/issues"
 [tool.setuptools.packages.find]
-include = ["reportrift*"]
+include = ["rowfox*", "reportrift*"]
 
 [tool.setuptools.package-data]
-reportrift = ["skill.md"]
+rowfox = ["skill.md"]

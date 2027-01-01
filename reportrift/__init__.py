@@ -1,2 +1,2 @@
-"""ReportRift: a deterministic, local data reconciliation tool."""
-__version__ = "0.4.0"
+"""Compatibility entry point for Rowfox."""
+from rowfox import __version__

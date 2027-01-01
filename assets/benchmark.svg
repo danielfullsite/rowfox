@@ -4,7 +4,7 @@
 <g font-family="system-ui,Arial,sans-serif">
 <rect x="32" y="34" width="34" height="34" rx="8" fill="#333a61"/>
 <path d="M40 44h9m-9 8h9m-9 8h9m5-16h6m-6 8h6m-6 8h6" stroke="#bfb4ff" stroke-width="2"/>
-<text x="80" y="58" fill="#f4f6fb" font-size="24" font-weight="700">ReportRift</text>
+<text x="80" y="58" fill="#f4f6fb" font-size="24" font-weight="700">Rowfox</text>
 <text x="33" y="194" fill="#bfb4ff" font-size="120" font-weight="700">7×</text>
 <text x="34" y="234" fill="#f4f6fb" font-size="25" font-weight="650">as many failures flagged</text>
 <text x="34" y="267" fill="#aeb7d7" font-size="17">vs. a grand-total-only check</text>
@@ -12,7 +12,7 @@
 <line x1="390" y1="28" x2="390" y2="335" stroke="#353c58" stroke-width="1"/>
 <text x="423" y="58" font-size="17" fill="#aeb7d7">VALID FAILURE CASES FLAGGED</text>
 <rect x="423" y="93" width="600" height="87" rx="12" fill="#1e2742"/>
-<text x="445" y="124" fill="#fff" font-size="21" font-weight="700">ReportRift</text>
+<text x="445" y="124" fill="#fff" font-size="21" font-weight="700">Rowfox</text>
 <rect x="610" y="139" width="320" height="17" rx="8" fill="#bfb4ff"/>
 <text x="1005" y="153" text-anchor="end" fill="#f4f6fb" font-size="20" font-weight="700">7/7</text>
 <rect x="423" y="194" width="600" height="87" rx="12" fill="#1a2239"/>

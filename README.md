@@ -1,20 +1,32 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="88" alt="ReportRift logo"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
+  <img src="assets/hero.png" width="100%" alt="Rowfox — Catch wrong rows, even when totals match.">
+</picture>
 
-# ReportRift
+# Rowfox
 
-### Give your AI agents unit tests for their work.
+**Check AI-generated files against their source.** Find missing rows, changed values and incorrect report totals before accepting the result.
 
-**Same total. Different truth.** Catch missing rows, changed values and wrong report numbers before an AI agent says “done”.
+Local · Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
 
-Local • Open source • Python 3.10+ • No API keys • No runtime dependencies for CSV/TSV/JSON
-
-[English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/reportrift/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
-
-<img src="assets/hero.png" width="100%" alt="Your AI says done. Prove it. A real historical weather-data export with two injected changed values and identical subtotal is rejected."/>
+[English](README.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md) · [Agent skill](skills/rowfox/SKILL.md) · [Examples](examples/) · [Download local playground](docs/playground.html)
 
 </div>
+
+## Try it in seconds
+
+From this source checkout (Python 3.10+):
+
+```sh
+python -m rowfox demo
+```
+
+You will see the equal-total failure above, a corrected PASS, and a report with the correct revenue but the wrong order count, wrong regional totals with the same global total, and a stale receipt rejected. The demo runs entirely locally on invented data.
+
+**No Python yet?** Download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
+
 
 ## From an AI promise to reproducible work
 
@@ -33,21 +45,9 @@ The engine is model-agnostic: it checks submitted bytes, not the model's confide
 
 An AI turns a sales CSV into a JSON file for another tool. It quietly drops an order worth 10 and increases another by 10. The reported total is still 200. A totals-only check is green.
 
-ReportRift compares the records themselves, recomputes explicit report claims from the original table, and reports exactly which mechanical checks pass or fail. It works regardless of whether Claude Code, Codex, Cursor, a spreadsheet, or a human wrote the candidate file.
+Rowfox compares the records themselves, recomputes explicit report claims from the original table, and reports exactly which mechanical checks pass or fail. It works regardless of whether Claude Code, Codex, Cursor, a spreadsheet, or a human wrote the candidate file.
 
 > **The idea:** a deliverable is not done until it meets a human-reviewed, executable contract. The AI can produce the deliverable; it does not get to silently redefine what counts as success.
-
-## Try it in seconds
-
-From this source checkout (Python 3.10+):
-
-```sh
-python -m reportrift demo
-```
-
-You will see the equal-total failure above, a corrected PASS, and a report with the correct revenue but the wrong order count, wrong regional totals with the same global total, and a stale receipt rejected. The demo runs entirely locally on invented data.
-
-**No Python yet?** Download [playground.html](docs/playground.html) and open it locally in a modern browser. The CSV-only playground runs in your browser with no uploads or network requests. The Python CLI adds contracts, grouped sums, JSON/XLSX and replay.
 
 ## Your data, your rules
 
@@ -68,13 +68,13 @@ You will see the equal-total failure above, a corrected PASS, and a report with 
 ### 1 · Compare an export
 
 ```sh
-python -m reportrift compare examples/source.csv examples/draft.json --key id --numeric amount
+python -m rowfox compare examples/source.csv examples/draft.json --key id --numeric amount
 ```
 
 The exit code is **1**, even when revenue matches. Fix the lost row and changed amount:
 
 ```sh
-python -m reportrift compare examples/source.csv examples/fixed.json --key id --numeric amount
+python -m rowfox compare examples/source.csv examples/fixed.json --key id --numeric amount
 ```
 
 The exit code is **0**. Row order doesn't matter; IDs do. Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
@@ -82,21 +82,21 @@ The exit code is **0**. Row order doesn't matter; IDs do. Numeric fields opt int
 ### 2 · Check what your report claims
 
 ```sh
-python -m reportrift claims examples/source.csv examples/report.md --spec examples/claims.json --json
+python -m rowfox claims examples/source.csv examples/report.md --spec examples/claims.json --json
 ```
 
-The spec declares the exact labels and operations, e.g. `{"label":"Revenue","op":"sum","column":"amount"}`. In the report use one unambiguous line `Revenue: 200`. ReportRift does not infer claims from prose; it checks only what you explicitly declare.
+The spec declares the exact labels and operations, e.g. `{"label":"Revenue","op":"sum","column":"amount"}`. In the report use one unambiguous line `Revenue: 200`. Rowfox does not infer claims from prose; it checks only what you explicitly declare.
 
 ### 3 · Make the contract portable
 
 ```sh
-python -m reportrift check examples/contract.json --json
+python -m rowfox check examples/contract.json --json
 ```
 
-A contract pins the source data and the claim-spec SHA-256, then defines multiple checks. Draft one before the candidate exists: `python -m reportrift draft original.csv future.csv --key id --numeric amount --out contract.json`. A human reviews the draft and retains the digest independently. The contract itself can also be pinned using a digest obtained before delivery:
+A contract pins the source data and the claim-spec SHA-256, then defines multiple checks. Draft one before the candidate exists: `python -m rowfox draft original.csv future.csv --key id --numeric amount --out contract.json`. A human reviews the draft and retains the digest independently. The contract itself can also be pinned using a digest obtained before delivery:
 
 ```sh
-python -m reportrift check examples/contract.json --contract-sha256 <reviewed-64-character-digest> --json
+python -m rowfox check examples/contract.json --contract-sha256 <reviewed-64-character-digest> --json
 ```
 
 The placeholder above is not a usable digest. Use a separately approved value. Do not let the same agent quietly regenerate the digest to excuse a changed source. See [the contract reference](docs/contract.md).
@@ -105,7 +105,7 @@ The placeholder above is not a usable digest. Use a separately approved value. D
 Even with the same global revenue, an AI can shift money between regions. Recompute each group from original rows:
 
 ```sh
-python -m reportrift group examples/source.csv examples/group-draft.csv --by region --amount amount --total total --count orders
+python -m rowfox group examples/source.csv examples/group-draft.csv --by region --amount amount --total total --count orders
 ```
 
 The result identifies two mismatched groups despite the same 200 total. Replace `group-draft.csv` with `group-fixed.csv` and the declared checks pass.
@@ -114,8 +114,8 @@ The result identifies two mismatched groups despite the same 200 total. Replace 
 A local receipt is not an attestation. It records exact input hashes and results so a different operator can reproduce the same check. Supply the already-reviewed contract hash separately:
 
 ```sh
-python -m reportrift check examples/contract.json --contract-sha256 <approved-digest> --receipt result.json
-python -m reportrift replay examples/contract.json result.json --contract-sha256 <approved-digest>
+python -m rowfox check examples/contract.json --contract-sha256 <approved-digest> --receipt result.json
+python -m rowfox replay examples/contract.json result.json --contract-sha256 <approved-digest>
 ```
 
 A reproduced FAIL still returns 1. A stale or modified receipt returns INVALID (2), even if edits only reordered candidate rows. A malicious executor controlling both the verifier and trusted inputs is outside the trust model.
@@ -138,18 +138,18 @@ a raw equivalence diff cannot distinguish an approved edit from a harmful one.
 
 ## Make it an agent skill
 
-1. Install this local checkout with `python -m pip install .` in a dedicated environment, or use `python -m reportrift` from the checkout.
+1. Install this local checkout with `python -m pip install .` in a dedicated environment, or use `python -m rowfox` from the checkout.
 2. For Excel value-only support: `python -m pip install ".[xlsx]"`.
 3. Install the bundled skill into a specific existing project (no global changes, never overwrites):
    ```sh
-   reportrift install-skill --client codex --project .
+   rowfox install-skill --client codex --project .
    # or
-   reportrift install-skill --client claude --project .
+   rowfox install-skill --client claude --project .
    ```
-   Reload the client. You can also manually copy [`skills/reportrift/`](skills/reportrift/). Project paths are based on the [OpenAI](https://developers.openai.com/api/reference/cli) and [Claude Code](https://code.claude.com/docs/en/skills) documentation.
-4. Example prompt: **“Make a delivery contract for this source file; show me the criteria for approval. Transform the data, run ReportRift against the approved contract, and report any discrepancies before saying done.”**
+   Reload the client. You can also manually copy [`skills/rowfox/`](skills/rowfox/). Project paths are based on the [OpenAI](https://developers.openai.com/api/reference/cli) and [Claude Code](https://code.claude.com/docs/en/skills) documentation.
+4. Example prompt: **“Make a delivery contract for this source file; show me the criteria for approval. Transform the data, run Rowfox against the approved contract, and report any discrepancies before saying done.”**
 
-This skill is plain Markdown plus a CLI. It works in agents capable of executing local Python commands. Native registration in each named product was not tested. No model calls are made by ReportRift. Native client invocation is not yet certified.
+This skill is plain Markdown plus a CLI. It works in agents capable of executing local Python commands. Native registration in each named product was not tested. No model calls are made by Rowfox. Native client invocation is not yet certified.
 
 ## Connect with MCP (optional)
 
@@ -159,7 +159,7 @@ An official-SDK stdio adapter exposes three read-only tools for local clients, w
 
 The source and output are yours. We only read paths you explicitly pass, never scan your machine, execute code in files, follow embedded links, install anything automatically, or send results anywhere. Optional `--html <new-file.html>` writes a report (no overwrite), `--json` writes to stdout, `--redact` hides row keys, values and column names in results. Hashes and counts remain; they may still be sensitive. Review sharing separately.
 
-`python -m reportrift doctor` reports adapter availability without writing files.
+`python -m rowfox doctor` reports adapter availability without writing files.
 
 ## What PASS means (and doesn't)
 
@@ -171,36 +171,36 @@ This is not a correctness proof for the AI, a secure execution environment, a fi
 
 ## The benchmark that matters
 
-<img src="assets/real-benchmark.png" width="100%" alt="18 gate decisions over 1,461 real NOAA-derived observations. ReportRift 18/18, csv-diff 1.2 13/18, pandas 2.2.3 with custom validator 18/18."/>
+<img src="assets/real-benchmark.png" width="100%" alt="18 gate decisions over 1,461 real NOAA-derived observations. Rowfox 18/18, csv-diff 1.2 13/18, pandas 2.2.3 with custom validator 18/18."/>
 
-**18/18 correct acceptance decisions.** Same historical weather data, same designed mutations and controls; three actual tool implementations. csv-diff is a literal diff tool, not a policy validator. A capable custom pandas validator ties ReportRift. No performance or generalized accuracy claims.
+**18/18 correct acceptance decisions.** Same historical weather data, same designed mutations and controls; three actual tool implementations. csv-diff is a literal diff tool, not a policy validator. A capable custom pandas validator ties Rowfox. No performance or generalized accuracy claims.
 
 [Reproduce the benchmark](lab/REAL_WORLD.md) · [Per-case results](lab/real_world_results.json) · [Dataset provenance](lab/data/README.md).
 
 ### Real, externally reported problems
 
-- [csv-diff #31](https://github.com/simonw/csv-diff/issues/31): reproduced the misleading removed-column result on 1.2. ReportRift rejects malformed input; an additional identical-duplicate control produces an empty csv-diff but INVALID in ReportRift.
-- [pandas #33037](https://github.com/pandas-dev/pandas/issues/33037): reproduced dropped extra values with a warning on pandas 2.2.3. ReportRift returns INVALID before conditionally approving a deliverable.
+- [csv-diff #31](https://github.com/simonw/csv-diff/issues/31): reproduced the misleading removed-column result on 1.2. Rowfox rejects malformed input; an additional identical-duplicate control produces an empty csv-diff but INVALID in Rowfox.
+- [pandas #33037](https://github.com/pandas-dev/pandas/issues/33037): reproduced dropped extra values with a warning on pandas 2.2.3. Rowfox returns INVALID before conditionally approving a deliverable.
 
 [Reproductions and clean controls](lab/UPSTREAM.md). No upstream adoption implied.
 
 ### Verify AI ingestion, not just exports
 
-<img src="assets/markitdown-proof.png" width="100%" alt="Actual Microsoft MarkItDown 0.1.10 output loses precision and literal Excel values in two public issue fixtures; ReportRift flags both, faithful controls pass."/>
+<img src="assets/markitdown-proof.png" width="100%" alt="Actual Microsoft MarkItDown 0.1.10 output loses precision and literal Excel values in two public issue fixtures; Rowfox flags both, faithful controls pass."/>
 
 We ran the actual Microsoft MarkItDown 0.1.10 converter on two public XLSX
 issue fixtures. [#2532](https://github.com/microsoft/markitdown/issues/2532)
 changes 123456789.123 to 123456800. [#2498](https://github.com/microsoft/markitdown/issues/2498)
-collapses NA, NULL and blank. ReportRift detects both directly with the native Markdown verifier; faithful controls and equivalent
+collapses NA, NULL and blank. Rowfox detects both directly with the native Markdown verifier; faithful controls and equivalent
 numeric spelling pass. [Reproduce](lab/MARKITDOWN.md).
 
 ```sh
 # Try included no-dependency example:
-python -m reportrift verify-markdown examples/conversion-source.csv examples/conversion-draft.md --key id --numeric amount
+python -m rowfox verify-markdown examples/conversion-source.csv examples/conversion-draft.md --key id --numeric amount
 # Same values, including equivalent scientific notation:
-python -m reportrift verify-markdown examples/conversion-source.csv examples/conversion-fixed.md --key id --numeric amount
+python -m rowfox verify-markdown examples/conversion-source.csv examples/conversion-fixed.md --key id --numeric amount
 # Your own Excel file (requires optional XLSX adapter):
-reportrift verify-markdown original.xlsx converted.md --key id --numeric amount
+rowfox verify-markdown original.xlsx converted.md --key id --numeric amount
 ```
 
 The first command exits 1; the second exits 0. Choose `--ordered` only for intentionally positional comparisons. This is a complementary
@@ -231,13 +231,17 @@ The [synthetic lab](lab/results.json) ran 14 declared controls/mutations against
 python -m unittest discover -s tests -v
 node web/test.cjs
 node web/ui-test.cjs
-python -m reportrift demo
+python -m rowfox demo
 ```
 
 [XLSX setup and limitations](docs/contract.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](docs/roadmap.md)
 
-Thanks to the open-source ecosystem. Agent Reach inspired the distribution pattern (one CLI, one skill, immediate demo); data reconciliation and deterministic testing are well-established ideas. ReportRift is an independent implementation, not a fork or a claim to invent them.
+Thanks to the open-source ecosystem. Agent Reach inspired the distribution pattern (one CLI, one skill, immediate demo); data reconciliation and deterministic testing are well-established ideas. Rowfox is an independent implementation, not a fork or a claim to invent them.
 
 [100k earned-star roadmap and launch research](docs/100k-launch.md).
 
 MIT license.
+
+## Migration from ReportRift
+
+Use `python -m rowfox demo` in this checkout. Reinstall locally for the new commands. The previous CLI and MCP entry points remain aliases. Existing v1 JSON schema identifiers and historical benchmark keys stay stable for replay. [Migration details](docs/migration.md).

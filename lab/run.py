@@ -1,14 +1,14 @@
 """Deterministic synthetic fault lab. No model, customer data or network."""
 import csv,json,tempfile,sys
 from pathlib import Path
-from reportrift.core import compare,read_table,group_compare,InvalidInput
+from rowfox.core import compare,read_table,group_compare,InvalidInput
 N=5000
 def write(p,rows,columns):
     with p.open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=columns);w.writeheader();w.writerows(rows)
 def main():
     rows=[{"id":f"order-{i:05d}","amount":f"{(i%97)+1}.00","region":f"R{i%5}"} for i in range(N)]
-    with tempfile.TemporaryDirectory(prefix="reportrift-lab-") as d:
+    with tempfile.TemporaryDirectory(prefix="rowfox-lab-") as d:
         p=Path(d);a=p/"source.csv";b=p/"candidate.csv";cols=list(rows[0]);write(a,rows,cols);t=read_table(a)
         tests=[]
         def run(name,candidate,expect,fieldnames=cols):

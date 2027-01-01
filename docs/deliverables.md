@@ -68,8 +68,8 @@ human content review.
 ## CI and receipt
 
 ```sh
-reportrift check approved.json --contract-sha256 "$APPROVED_PIN" --receipt receipt.json --junit checks.xml
-reportrift replay approved.json receipt.json --contract-sha256 "$APPROVED_PIN"
+rowfox check approved.json --contract-sha256 "$APPROVED_PIN" --receipt receipt.json --junit checks.xml
+rowfox replay approved.json receipt.json --contract-sha256 "$APPROVED_PIN"
 ```
 
 New outputs use exclusive creation, never overwrite; JUnit contains IDs and

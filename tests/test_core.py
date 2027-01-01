@@ -6,8 +6,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from reportrift.core import compare, read_table, verify_claims, InvalidInput, decimal, load_json
-from reportrift.cli import html_report
+from rowfox.core import compare, read_table, verify_claims, InvalidInput, decimal, load_json
+from rowfox.cli import html_report
 
 class Cases(unittest.TestCase):
     def setUp(self):
@@ -122,7 +122,7 @@ class Cases(unittest.TestCase):
     def test_cli_exit_codes_and_input_not_changed(self):
         b=self.put("b.csv","id,amount,zone\nA,100,N\n")
         raw=b.read_bytes()
-        cmd=[sys.executable,"-m","reportrift","compare",str(self.a),str(b),"--key","id","--numeric","amount","--json"]
+        cmd=[sys.executable,"-m","rowfox","compare",str(self.a),str(b),"--key","id","--numeric","amount","--json"]
         p=subprocess.run(cmd,capture_output=True,text=True)
         self.assertEqual(p.returncode,1);self.assertEqual(json.loads(p.stdout)["status"],"FAIL");self.assertEqual(b.read_bytes(),raw)
         b.write_bytes(self.a.read_bytes())
@@ -131,7 +131,7 @@ class Cases(unittest.TestCase):
         p=subprocess.run(cmd,capture_output=True,text=True);self.assertEqual(p.returncode,2)
     def test_cli_refuses_existing_html(self):
         f=self.put("result.html","existing")
-        p=subprocess.run([sys.executable,"-m","reportrift","compare",str(self.a),str(self.a),"--key","id","--numeric","amount","--html",str(f)],capture_output=True)
+        p=subprocess.run([sys.executable,"-m","rowfox","compare",str(self.a),str(self.a),"--key","id","--numeric","amount","--html",str(f)],capture_output=True)
         self.assertEqual(p.returncode,2);self.assertEqual(f.read_text(),"existing")
     def test_arbitrary_json_integer_error(self):
         with self.assertRaises(InvalidInput): load_json(b'{"a":'+b'9'*5000+b'}')

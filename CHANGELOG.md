@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- ReportRift is now Rowfox. The old commands remain available. Receipt schemas are unchanged.
+
 ## 0.4.0 — private release candidate
 - Native Markdown pipe-table verification with explicit key or ordered mode,
   exact scientific notation, optional blank equivalence and source-pinned contracts.
