@@ -131,9 +131,12 @@ def gate(source, candidate, key, numeric=(), *, engine="auto"):
     a, sa = _read(source)
     b, sb = _read(candidate)
     counts = None
-    if engine != "python" and _scan is not None and len(keys) == 1:
+    if engine != "python" and _scan is not None:
         try:
-            counts = _scan.run(a, b, ord(sa), ord(sb), keys[0], numeric)
+            if len(keys) == 1:
+                counts = _scan.run(a, b, ord(sa), ord(sb), keys[0], numeric)
+            if counts is None and hasattr(_scan, "run_multi"):
+                counts = _scan.run_multi(a, b, ord(sa), ord(sb), keys, numeric)
         except ValueError as exc:
             raise InvalidInput(str(exc)) from exc
     if counts is None:

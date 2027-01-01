@@ -8,9 +8,13 @@ on:
         type: boolean
         default: true
       publish_native_wheels:
-        description: Add tested native wheels to existing PyPI 0.7.4 (no new version)
+        description: Add tested native wheels to existing PyPI 0.7.5 (no new version)
         type: boolean
         default: false
+      native_source_sha256:
+        description: Exact public 0.7.5 source archive SHA-256 required for native wheels
+        type: string
+        default: ""
       publish_mcp:
         description: Publish package metadata to official MCP registry
         type: boolean
@@ -20,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rowfox-registry-publish
+  group: rowfox-registry-publish-0.7.5
   cancel-in-progress: false
 
 jobs:
@@ -111,7 +115,9 @@ jobs:
               with tempfile.TemporaryDirectory() as d:
                   p=Path(d);(p/'source.csv').write_text('id,amount\nA,10\n')
                   (p/'candidate.csv').write_text('id,amount\nA,11\n')
-                  args=['--with','rowfox[mcp]==0.7.4','rowfox==0.7.4','mcp','--root',str(p)]
+                  import json
+                  version=json.load(open("server.json"))["version"]
+                  args=['--with',f'rowfox[mcp]=={version}',f'rowfox=={version}','mcp','--root',str(p)]
                   async with stdio_client(StdioServerParameters(command='uvx',args=args)) as (r,w):
                       async with ClientSession(r,w) as c:
                           await c.initialize()
@@ -141,7 +147,7 @@ jobs:
           ./mcp-publisher publish
 
   native-wheels:
-    if: ${{ inputs.publish_native_wheels && !inputs.publish_pypi && !inputs.publish_mcp && github.repository == 'danielfullsite/rowfox' && github.ref == 'refs/heads/main' }}
+    if: ${{ inputs.publish_native_wheels && inputs.native_source_sha256 != '' && !inputs.publish_pypi && !inputs.publish_mcp && github.repository == 'danielfullsite/rowfox' && github.ref == 'refs/heads/main' }}
     name: Native wheels (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
@@ -177,41 +183,44 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Fetch and verify the immutable, already-published Rowfox 0.7.4 source archive
+      - name: Fetch and verify the immutable, already-published Rowfox 0.7.5 source archive
         shell: bash
+        env:
+          EXPECTED_SDIST_SHA256: ${{ inputs.native_source_sha256 }}
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, pathlib, tarfile, urllib.parse, urllib.request
-          expected = "0d66554e4ee20665aa02705b01b29b85d6ba1f30054365f8aeefdcd55ac420b8"
-          metadata = json.load(urllib.request.urlopen("https://pypi.org/pypi/rowfox/0.7.4/json", timeout=30))
-          assert metadata["info"]["version"] == "0.7.4"
+          import hashlib, json, os, pathlib, re, tarfile, urllib.parse, urllib.request
+          expected = os.environ["EXPECTED_SDIST_SHA256"]
+          assert re.fullmatch(r"[0-9a-f]{64}",expected)
+          metadata = json.load(urllib.request.urlopen("https://pypi.org/pypi/rowfox/0.7.5/json", timeout=30))
+          assert metadata["info"]["version"] == "0.7.5"
           assert metadata["info"]["project_urls"]["Repository"] == "https://github.com/danielfullsite/rowfox"
-          f = next(x for x in metadata["urls"] if x["filename"] == "rowfox-0.7.4.tar.gz")
+          f = next(x for x in metadata["urls"] if x["filename"] == "rowfox-0.7.5.tar.gz")
           assert f["digests"]["sha256"] == expected
           u = urllib.parse.urlparse(f["url"])
           assert u.scheme == "https" and u.hostname == "files.pythonhosted.org"
           data = urllib.request.urlopen(f["url"], timeout=30).read()
           assert hashlib.sha256(data).hexdigest() == expected
-          target = pathlib.Path("rowfox-0.7.4.tar.gz")
+          target = pathlib.Path("rowfox-0.7.5.tar.gz")
           target.write_bytes(data)
           with tarfile.open(target) as archive:
               archive.extractall("source-dist", filter="data")
           print("Verified exact published source SHA-256:", expected)
           PY
       - name: Install pinned wheel tooling
-        run: python -m pip install 'cibuildwheel==4.4.0' 'twine==6.2.0'
+        run: python -m pip install 'cibuildwheel==4.4.0' 'twine==6.2.0' 'pypi-attestations==0.0.32'
       - name: Build and test CPython 3.10–3.14 native wheels (not source-tree imports)
         env:
           CIBW_BUILD: cp310-${{ matrix.pattern }} cp311-${{ matrix.pattern }} cp312-${{ matrix.pattern }} cp313-${{ matrix.pattern }} cp314-${{ matrix.pattern }}
           CIBW_ARCHS: ${{ matrix.arch }}
           CIBW_ENVIRONMENT: PYTHONUTF8=1
-          CIBW_TEST_SOURCES: tests/test_gate_quoted.py tests/test_gate_random.py
+          CIBW_TEST_SOURCES: tests/test_gate_quoted.py tests/test_gate_random.py tests/test_gate_native_composite.py tests/test_gate_indexed_text.py
           CIBW_TEST_COMMAND: >-
-            python -c "from rowfox.gate import _scan; assert _scan is not None" &&
+            python -c "from rowfox.gate import _scan; assert _scan is not None and hasattr(_scan, 'run_multi')" &&
             python -m unittest discover -s tests -p "test_gate_*.py" -v &&
             python -m rowfox demo
-        working-directory: source-dist/rowfox-0.7.4
+        working-directory: source-dist/rowfox-0.7.5
         run: python -m cibuildwheel --output-dir ../../wheelhouse .
       - name: Inspect each native wheel and check distribution metadata
         shell: bash
@@ -225,12 +234,12 @@ jobs:
           expected = {"cp310","cp311","cp312","cp313","cp314"}
           assert {p.name.split("-")[2] for p in wheels} == expected
           for p in wheels:
-              assert p.name.startswith("rowfox-0.7.4-") and not p.name.endswith("none-any.whl")
+              assert p.name.startswith("rowfox-0.7.5-") and not p.name.endswith("none-any.whl")
               with zipfile.ZipFile(p) as z:
                   native = [n for n in z.namelist() if n.startswith("rowfox/_scan.") and n.endswith((".so",".pyd"))]
                   assert len(native) == 1, (p.name, native)
                   md=z.read(next(n for n in z.namelist() if n.endswith("/METADATA"))).decode()
-                  assert "Version: 0.7.4" in md and "mcp-name: io.github.danielfullsite/rowfox" in md
+                  assert "Version: 0.7.5" in md and "mcp-name: io.github.danielfullsite/rowfox" in md
               print("Validated", p.name)
           PY
       # PyPA's Docker-based publishing action cannot run on macOS/Windows.
@@ -243,12 +252,15 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import json, os, pathlib, subprocess, sys, urllib.parse, urllib.request
-          metadata = json.load(urllib.request.urlopen("https://pypi.org/pypi/rowfox/0.7.4/json", timeout=30))
+          metadata = json.load(urllib.request.urlopen("https://pypi.org/pypi/rowfox/0.7.5/json", timeout=30))
           existing = {x["filename"] for x in metadata["urls"]}
           fresh = [str(x) for x in sorted(pathlib.Path("wheelhouse").glob("*.whl")) if x.name not in existing]
           if not fresh:
               print("All wheel filenames already exist; no upload.")
               sys.exit(0)
+          # Attach a signed PyPI publish attestation to every new native wheel.
+          # https://docs.pypi.org/attestations/producing-attestations/
+          subprocess.run([sys.executable,"-m","pypi_attestations","sign",*fresh],check=True)
           endpoint = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
           request = urllib.request.Request(endpoint + ("&" if "?" in endpoint else "?") + "audience=pypi", headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
           oidc = json.load(urllib.request.urlopen(request, timeout=30))["value"]
@@ -257,5 +269,5 @@ jobs:
           token = json.load(urllib.request.urlopen(mint, timeout=30))["token"]
           print("::add-mask::"+token, flush=True)
           env = dict(os.environ, TWINE_USERNAME="__token__", TWINE_PASSWORD=token)
-          subprocess.run([sys.executable,"-m","twine","upload","--non-interactive","--disable-progress-bar","--repository-url","https://upload.pypi.org/legacy/",*fresh],env=env,check=True)
+          subprocess.run([sys.executable,"-m","twine","upload","--attestations","--non-interactive","--disable-progress-bar","--repository-url","https://upload.pypi.org/legacy/",*fresh],env=env,check=True)
           PY

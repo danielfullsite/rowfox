@@ -1,0 +1,122 @@
+{
+  "candidate": "0.7.5 indexed simple-quoted UTF-8 scanner",
+  "python": "3.12.16",
+  "polars": "2.2.0",
+  "datacompy": "1.3.0",
+  "duckdb": "2.0.1",
+  "polars_threads": 4,
+  "timing": [
+    {
+      "rows_per_file": 250000,
+      "columns": 6,
+      "bytes_per_file": [
+        15242493,
+        15242495
+      ],
+      "expected": {
+        "status": "FAIL",
+        "source_rows": 250000,
+        "candidate_rows": 250000,
+        "matched_rows": 250000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "f15950e3c95e676db7cd4b3b39967e030699df58620664c9218e9ab169e4e1e4",
+        "candidate_sha256": "1098192fe0b1ece2ba8bccdc3dc4c830ef57e6796097b31256eed3f163fb00f2"
+      },
+      "previous_portable_status": "FAIL",
+      "previous_portable_reason": null,
+      "samples_ms": {
+        "candidate_native": [
+          181.779,
+          1034.199,
+          306.129
+        ],
+        "polars_decimal38": [
+          408.959,
+          839.523,
+          756.339
+        ],
+        "datacompy_polars": [
+          672.822,
+          1733.108,
+          792.188
+        ],
+        "duckdb_4_threads": [
+          851.413,
+          823.96,
+          780.253
+        ],
+        "portable_0.7.4": [
+          3962.507,
+          4497.439,
+          3940.878
+        ]
+      },
+      "median_ms": {
+        "candidate_native": 306.129,
+        "polars_decimal38": 756.339,
+        "datacompy_polars": 792.188,
+        "duckdb_4_threads": 823.96,
+        "portable_0.7.4": 3962.507
+      }
+    },
+    {
+      "rows_per_file": 2000000,
+      "columns": 6,
+      "bytes_per_file": [
+        121939833,
+        121939834
+      ],
+      "expected": {
+        "status": "FAIL",
+        "source_rows": 2000000,
+        "candidate_rows": 2000000,
+        "matched_rows": 2000000,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "columns_changed": false,
+        "source_sha256": "b2d223df11bff5b048debb2f837f65d8a51241bf52fedfa980c0a6aac3aa4d2e",
+        "candidate_sha256": "098f9dc7a9e866b0ffd6af6fe64cc1d68759f4c3f939646be9c411bc5e006a96"
+      },
+      "previous_portable_status": "INVALID",
+      "previous_portable_reason": "Portable gate exceeds 8 million cells per file.",
+      "samples_ms": {
+        "candidate_native": [
+          2574.2,
+          2350.557,
+          2423.943
+        ],
+        "polars_decimal38": [
+          8308.751,
+          7819.515,
+          4915.27
+        ],
+        "datacompy_polars": [
+          8419.923,
+          8207.69,
+          8057.372
+        ],
+        "duckdb_4_threads": [
+          3108.145,
+          2353.079,
+          3490.817
+        ]
+      },
+      "median_ms": {
+        "candidate_native": 2423.943,
+        "polars_decimal38": 7819.515,
+        "datacompy_polars": 8207.69,
+        "duckdb_4_threads": 3108.145
+      }
+    }
+  ],
+  "host": {
+    "system": "Linux",
+    "arch": "x86_64",
+    "configured_polars_threads": 4,
+    "configured_duckdb_threads": 4
+  }
+}

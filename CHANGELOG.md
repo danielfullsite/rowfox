@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.5
+- Native gate accepts 1–8 exact ASCII key components without concatenation or floating-point coercion, including arbitrarily reordered ordinary and simple-quoted rows with UTF-8 value fields.
+- Bounded hash probing and exact tuple sorting fallback; malformed, duplicate or blank keys and incomplete checks cannot pass. Complex quotes, embedded newlines and Unicode keys/headers still delegate to the portable parser.
+- Added 1,500 deterministic new differential cases, including composite keys, disordered UTF-8, precision, collisions and malformed data, plus MCP/CLI controls.
+- Planned native-wheel publication uses the immutable approved release sdist SHA-256 and includes PyPI publish attestations.
+
 ## 0.7.4
 - Fix third-party skill discovery: a lowercase bundled skill document conflicted with the canonical `skills/rowfox/SKILL.md`. Package the internal resource under a distinct .txt name.
 - Add a verified one-command Git-source demo and explicit project skill installation.

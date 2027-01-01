@@ -420,7 +420,217 @@ PyObject* run(PyObject*, PyObject* args) {
     catch (const std::bad_alloc&) {return PyErr_NoMemory();}
     catch (const std::exception&) {return PyErr_Format(PyExc_ValueError,"Invalid key, decimal, column, row width or size limit.");}
 }
-PyMethodDef methods[]={{"run",run,METH_VARARGS,"Internal keyed file comparison."},{nullptr,nullptr,0,nullptr}};
+// Strict scalar UTF-8 preflight for the indexed simple-quoted path.
+bool ascii_only(View v){unsigned char high=0;for(unsigned char c:v)high|=c;return high<128;}
+void strict_utf8(View v){
+    size_t i=0;
+    auto continuation=[](unsigned char c){return c>=0x80&&c<=0xbf;};
+    while(i<v.size()){
+        unsigned char c=v[i++];if(c<=0x7f)continue;
+        size_t extra=0;unsigned char low=0x80,high=0xbf;
+        if(c>=0xc2&&c<=0xdf)extra=1;
+        else if(c>=0xe0&&c<=0xef){extra=2;if(c==0xe0)low=0xa0;if(c==0xed)high=0x9f;}
+        else if(c>=0xf0&&c<=0xf4){extra=3;if(c==0xf0)low=0x90;if(c==0xf4)high=0x8f;}
+        else throw Unsupported{};
+        if(v.size()-i<extra)throw Unsupported{};
+        unsigned char first=v[i++];if(first<low||first>high)throw Unsupported{};
+        for(size_t n=1;n<extra;++n)if(!continuation(static_cast<unsigned char>(v[i++])))throw Unsupported{};
+    }
+}
+// Native composite and disordered simple-quoted keys. Key views retain exact boundaries;
+// neither concatenated strings nor hashes are accepted as proof of equality.
+struct Part { uint32_t offset, length; };
+struct MultiRecord { uint32_t start, size; size_t hash; };
+struct MultiTable {
+    View bytes; char sep;
+    Fields names;
+    std::vector<size_t> ids,numbers;
+    std::vector<MultiRecord> rows;
+    std::vector<Part> parts;
+    bool ordered=true, simple_text=false;
+    size_t width() const {return ids.size();}
+    View key(size_t row,size_t i) const {
+        const auto& p=parts[row*width()+i];
+        return bytes.substr(p.offset,p.length);
+    }
+    View line(size_t row) const {const auto& r=rows[row];return bytes.substr(r.start,r.size);}
+    int cmp(size_t a,const MultiTable& other,size_t b) const {
+        for(size_t i=0;i<width();++i){int c=key(a,i).compare(other.key(b,i));if(c)return c;}
+        return 0;
+    }
+    void split(View s, Fields& out) const {
+        out.clear();
+        if(!simple_text){
+            for(;;) {
+                auto n=s.find(sep);auto f=s.substr(0,n);
+                require(f.size()<=131072&&out.size()<1000);out.push_back(f);
+                if(n==View::npos)return;
+                s.remove_prefix(n+1);
+            }
+        }
+        // A simple quoted field is a view into the bytes between its
+        // opening and closing quotes. Escaped quotes, embedded newlines
+        // and ambiguous syntax always delegate to the portable parser.
+        for(;;){
+            View field;size_t end;
+            if(!s.empty()&&s.front()=='"'){
+                auto close=s.find('"',1);
+                if(close==View::npos||(close+1<s.size()&&s[close+1]!=sep))throw Unsupported{};
+                field=s.substr(1,close-1);end=close+1;
+            }else{
+                end=s.find(sep);field=s.substr(0,end);
+                if(field.find('"')!=View::npos)throw Unsupported{};
+            }
+            // Non-ASCII character counts may be smaller than byte counts:
+            // defer borderline sizes rather than rejecting a valid file.
+            if(field.size()>131072||out.size()>=1000)throw Unsupported{};
+            out.push_back(field);
+            if(end==View::npos||end==s.size())return;
+            s.remove_prefix(end+1);
+        }
+    }
+    size_t locate(View s) const {return std::find(names.begin(),names.end(),s)-names.begin();}
+    bool is_key(size_t i) const {return std::find(ids.begin(),ids.end(),i)!=ids.end();}
+    MultiTable(View data,char delim,const Fields& keynames,const Fields& numeric):bytes(data),sep(delim) {
+        require(data.size()<=512u*1024*1024);
+        if(data.substr(0,3)=="\xef\xbb\xbf")data.remove_prefix(3);
+        bool ascii=ascii_only(data);
+        simple_text=!ascii||data.find('"')!=View::npos;
+        if(!ascii)strict_utf8(data);
+        Fields cells;
+        while(!data.empty()){
+            auto n=data.find('\n');View s=data.substr(0,n);
+            data.remove_prefix(n==View::npos?data.size():n+1);
+            if(!s.empty()&&s.back()=='\r')s.remove_suffix(1);
+            if(s.find('\r')!=View::npos)throw Unsupported{};
+            require(!s.empty());
+            if(names.empty()){
+                split(s,names);
+                for(size_t i=0;i<names.size();++i){
+                    if(simple_text&&!ascii_only(names[i]))throw Unsupported{};
+                    require(!blank(names[i])&&locate(names[i])==i);
+                }
+                for(auto k:keynames){size_t i=locate(k);require(i<names.size()&&!is_key(i));ids.push_back(i);}
+                for(auto k:numeric){size_t i=locate(k);require(i<names.size()&&!is_key(i));numbers.push_back(i);}
+                continue;
+            }
+            split(s,cells);require(cells.size()==names.size()&&rows.size()<10000000&&(rows.size()+1)*ids.size()<=40000000);
+            for(auto i:numbers)canonical(cells[i]);
+            size_t hash=0x9e3779b9u;
+            for(auto i:ids){
+                View k=cells[i];if(simple_text&&!ascii_only(k))throw Unsupported{};
+                require(!blank(k));
+                // The input views remain immutable while indexed. Mix
+                // component hashes and lengths but always compare full tuples.
+                size_t x=std::hash<View>{}(k);
+                hash^=x+size_t(0x9e3779b9u)+(hash<<6)+(hash>>2);
+                parts.push_back({uint32_t(k.data()-bytes.data()),uint32_t(k.size())});
+            }
+            size_t i=rows.size();
+            if(i&&ordered&&cmp(i-1,*this,i)>=0)ordered=false;
+            rows.push_back({uint32_t(s.data()-bytes.data()),uint32_t(s.size()),hash});
+        }
+        require(!names.empty()&&!rows.empty());
+    }
+    std::vector<uint32_t> order() const {
+        std::vector<uint32_t> out(rows.size());
+        for(size_t i=0;i<out.size();++i)out[i]=uint32_t(i);
+        if(!ordered){
+            std::sort(out.begin(),out.end(),[this](auto i,auto j){return cmp(i,*this,j)<0;});
+            for(size_t i=1;i<out.size();++i)require(cmp(out[i-1],*this,out[i])!=0);
+        }
+        return out;
+    }
+};
+struct MultiIndex {
+    const MultiTable& table;
+    std::vector<uint32_t> slots;size_t mask=0;
+    explicit MultiIndex(const MultiTable& t):table(t){}
+    bool build(){
+        size_t cap=1;while(cap<table.rows.size()*2)cap*=2;
+        if(cap>(size_t(1)<<23))return false;
+        slots.assign(cap,0);mask=cap-1;
+        for(size_t i=0;i<table.rows.size();++i){
+            size_t p=table.rows[i].hash&mask;bool placed=false;
+            for(unsigned probes=0;probes<128;++probes,p=(p+1)&mask){
+                auto entry=slots[p];
+                if(!entry){slots[p]=uint32_t(i+1);placed=true;break;}
+                if(table.rows[entry-1].hash==table.rows[i].hash)require(table.cmp(entry-1,table,i)!=0);
+            }
+            if(!placed)return false;
+        }
+        return true;
+    }
+    int64_t find(const MultiTable& from,size_t row)const{
+        size_t hash=from.rows[row].hash,p=hash&mask;
+        for(unsigned probes=0;probes<128;++probes,p=(p+1)&mask){
+            auto entry=slots[p];if(!entry)return -1;
+            if(table.rows[entry-1].hash==hash&&from.cmp(row,table,entry-1)==0)return int64_t(entry-1);
+        }
+        return -2;
+    }
+};
+PyObject* run_multi(PyObject*,PyObject* args){
+    const char *left,*right;Py_ssize_t la,lb;int sa,sb;PyObject *keys,*numeric;
+    if(!PyArg_ParseTuple(args,"y#y#iiO!O!",&left,&la,&right,&lb,&sa,&sb,&PyTuple_Type,&keys,&PyTuple_Type,&numeric))return nullptr;
+    try{
+        Fields names,nums;
+        auto load=[](PyObject* tuple,Fields& out){
+            for(Py_ssize_t i=0;i<PyTuple_GET_SIZE(tuple);++i){Py_ssize_t n;auto p=PyUnicode_AsUTF8AndSize(PyTuple_GET_ITEM(tuple,i),&n);if(!p)return false;out.emplace_back(p,n);}return true;
+        };
+        if(!load(keys,names)||!load(numeric,nums))return nullptr;
+        require(names.size()>=1&&names.size()<=8);
+        auto pair=[&](){
+            if(la+lb>=16*1024*1024&&std::thread::hardware_concurrency()>1){
+                auto job=std::async(std::launch::async,[&](){return MultiTable(View(left,la),char(sa),names,nums);});
+                MultiTable b(View(right,lb),char(sb),names,nums);
+                return std::pair<MultiTable,MultiTable>{job.get(),std::move(b)};
+            }
+            return std::pair<MultiTable,MultiTable>{MultiTable(View(left,la),char(sa),names,nums),MultiTable(View(right,lb),char(sb),names,nums)};
+        }();
+        auto& a=pair.first;auto& b=pair.second;
+        std::vector<std::pair<size_t,size_t>> common;std::vector<bool> number(a.names.size(),false);
+        for(auto i:a.numbers)number[i]=true;
+        for(size_t i=0;i<a.names.size();++i){auto j=b.locate(a.names[i]);if(!a.is_key(i)&&j<b.names.size())common.emplace_back(i,j);}
+        require(!common.empty());
+        bool schema=common.size()+a.width()!=a.names.size()||a.names.size()!=b.names.size();
+        bool aligned=a.names==b.names&&sa==sb;
+        auto differs=[&](size_t i,size_t j,Fields& x,Fields& y){
+            if(aligned&&a.line(i)==b.line(j))return false;
+            a.split(a.line(i),x);b.split(b.line(j),y);
+            for(auto [u,v]:common)if(x[u]!=y[v]&&!(number[u]&&equal_decimal(x[u],y[v])))return true;
+            return false;
+        };
+        size_t matched=0,changed=0;bool hash_done=false;
+        if(!a.ordered||!b.ordered){
+            MultiIndex ai(a),bi(b);
+            if((a.ordered||ai.build())&&bi.build()){
+                struct Counts{size_t matched=0,changed=0;bool ok=true;};
+                auto scan=[&](size_t start,size_t end){
+                    Counts c;Fields x,y;
+                    for(size_t i=start;i<end;++i){auto j=bi.find(a,i);if(j==-2){c.ok=false;break;}if(j>=0){++c.matched;c.changed+=differs(i,size_t(j),x,y);}}return c;
+                };
+                unsigned workers=(a.rows.size()>=200000)?std::min(4u,std::max(1u,std::thread::hardware_concurrency())):1;
+                std::vector<std::future<Counts>> jobs;
+                for(unsigned n=1;n<workers;++n)jobs.emplace_back(std::async(std::launch::async,scan,a.rows.size()*n/workers,a.rows.size()*(n+1)/workers));
+                auto first=scan(0,a.rows.size()/workers);hash_done=first.ok;matched=first.matched;changed=first.changed;
+                for(auto& job:jobs){auto c=job.get();hash_done&=c.ok;matched+=c.matched;changed+=c.changed;}
+            }
+        }
+        if(!hash_done){
+            matched=changed=0;auto ao=a.order(),bo=b.order();size_t i=0,j=0;Fields x,y;
+            while(i<ao.size()&&j<bo.size()){
+                auto u=ao[i],v=bo[j];int c=a.cmp(u,b,v);
+                if(c<0){++i;continue;}if(c>0){++j;continue;}
+                ++matched;changed+=differs(u,v,x,y);++i;++j;
+            }
+        }
+        return Py_BuildValue("(nnnni)",Py_ssize_t(a.rows.size()),Py_ssize_t(b.rows.size()),Py_ssize_t(matched),Py_ssize_t(changed),int(schema));
+    }catch(Unsupported&){Py_RETURN_NONE;}
+    catch(const std::bad_alloc&){return PyErr_NoMemory();}
+    catch(const std::exception&){return PyErr_Format(PyExc_ValueError,"Invalid key, decimal, column, row width or size limit.");}
+}
+PyMethodDef methods[]={{"run",run,METH_VARARGS,"Internal keyed file comparison."},{"run_multi",run_multi,METH_VARARGS,"Internal composite keyed file comparison."},{nullptr,nullptr,0,nullptr}};
 PyModuleDef mod={PyModuleDef_HEAD_INIT,"_scan",nullptr,-1,methods};
 }
 PyMODINIT_FUNC PyInit__scan() {return PyModule_Create(&mod);}

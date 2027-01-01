@@ -55,17 +55,17 @@ python examples/swap/verify.py
 Run five local checks with [uv](https://docs.astral.sh/uv/). The built-in demo starts with a different error, a missing order masked by an increase in another.
 
 ```sh
-uvx rowfox==0.7.4 demo
+uvx rowfox==0.7.5 demo
 ```
 
 Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
 
-[PyPI](https://pypi.org/project/rowfox/0.7.4/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
+[PyPI](https://pypi.org/project/rowfox/0.7.5/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 <details>
 <summary>More ways to run Rowfox</summary>
 
-Install in a dedicated Python environment with `python -m pip install rowfox==0.7.4`. PyPI now includes native platform wheels and a portable pure-Python fallback. Check your installation with `uvx rowfox==0.7.4 doctor`; `File gate: native + python` confirms the compiled engine. The benchmark uses the native extension.
+Install in a dedicated Python environment with `python -m pip install rowfox==0.7.5`. The portable pure-Python fallback remains available; choose a native platform wheel when available. Check your installation with `uvx rowfox==0.7.5 doctor`; `File gate: native + python` confirms the compiled engine. The benchmark uses the native extension.
 
 For a reviewed Git commit, use `uvx --from git+https://github.com/danielfullsite/rowfox@<reviewed-commit-SHA> rowfox demo`.
 
@@ -119,7 +119,7 @@ The exit code is **1**, even when revenue matches. Fix the lost row and changed 
 python -m rowfox compare examples/source.csv examples/fixed.json --key id --numeric amount
 ```
 
-The exit code is **0**. Row order doesn't matter; IDs do. IDs repeated across stores? Use `--key store --key invoice`; Rowfox checks exact combinations without concatenation collisions (CLI/contract/MCP; gate uses Python for multiple keys, browser playground supports one key). Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
+The exit code is **0**. Row order doesn't matter; IDs do. IDs repeated across stores? Use `--key store --key invoice`; Rowfox checks exact combinations without concatenation collisions (CLI/contract/MCP; native gate supports ASCII composite keys, including simple quotes and UTF-8 values; complex CSV syntax may use Python, browser playground supports one key). Numeric fields opt into exact decimal comparison; by default all other values compare literally after scalar conversion.
 
 ### Check workbook integrity
 
@@ -212,8 +212,8 @@ npx --yes skills@1.12.2 add danielfullsite/rowfox --skill rowfox --agent codex c
 
 This copies the skill, not the CLI. Review its contents and install Rowfox separately, or use the bundled installer below. Actual model invocation in both clients is not yet certified.
 
-1. Install `python -m pip install rowfox==0.7.4` in a dedicated environment, or `python -m pip install .` from a reviewed checkout.
-2. For Excel value-only support: `python -m pip install "rowfox[xlsx]==0.7.4"`.
+1. Install `python -m pip install rowfox==0.7.5` in a dedicated environment, or `python -m pip install .` from a reviewed checkout.
+2. For Excel value-only support: `python -m pip install "rowfox[xlsx]==0.7.5"`.
 3. Install the bundled skill into a specific existing project (no global changes, never overwrites):
    ```sh
    rowfox install-skill --client codex --project .
@@ -230,7 +230,7 @@ This skill is plain Markdown plus a CLI. It works in agents capable of executing
 An official-SDK stdio adapter exposes five read-only tools for local clients, with a required explicit project root and redacted results. [Official registry entry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [MCP configuration and tested protocol](docs/mcp.md).
 
 ```sh
-uvx --with 'rowfox[mcp]==0.7.4' rowfox==0.7.4 mcp --root /absolute/path/to/authorized/project
+uvx --with 'rowfox[mcp]==0.7.5' rowfox==0.7.5 mcp --root /absolute/path/to/authorized/project
 ```
 
 ## Designed for privacy
@@ -273,6 +273,12 @@ Three warm runs per method in rotating order on one Linux host. Each CSV repeats
 ![Two million rows per file, one changed cell. Native Rowfox 1.708 s, DuckDB 2.034 s, Polars decimal38 3.584 s, Polars exact strings 4.636 s, DataComPy with Polars 5.134 s.](assets/benchmark-polars.svg)
 
 All five configured comparisons found exactly one changed cell with the same row counts and input digests; on this host Rowfox was **3.00× as fast as DataComPy + Polars** and **2.10× as fast as the validated Polars DECIMAL(38,12) route**. All three strict correctness adapters also passed 32/32 controls. These are scoped, independent adapters on one valid NOAA-derived CSV workload, not general engine rankings. [Methodology and raw results](lab/POLARS.md).
+
+### 0.7.5: composite keys and disordered UTF-8
+
+![Rowfox composite benchmark 0.302 s versus 7.798 s portable, followed by a separate 2M-row quoted UTF-8 comparison.](assets/benchmark-native-indexed.svg)
+
+The earlier gate used Python for composite keys and disordered quoted CSVs, with an eight-million-cell portable limit. Native 0.7.5 accepts exact tuple keys and indexed simple-quoted UTF-8 values, while falling back for complex CSV syntax or Unicode keys. 149 local tests passed, including 1,500 additional deterministic differential controls; [both measured workloads, code, raw results and limitations](lab/NATIVE_INDEXED.md).
 
 ### Earlier ordered-file benchmark (0.7.1)
 

@@ -26,6 +26,13 @@ class MCPAdapter(unittest.TestCase):
                     self.assertEqual(r["status"],"FAIL")
                     self.assertEqual(r["findings"][0]["row"],"row-1")
                     self.assertNotIn("secret-id",json.dumps(r))
+                    multi_gate=await session.call_tool("gate_files",{"source":"multi-a.csv","candidate":"multi-b.csv","key":["site","invoice"],"numeric":["amount"]})
+                    self.assertEqual(multi_gate.structuredContent["status"],"FAIL")
+                    self.assertEqual(multi_gate.structuredContent["changed_rows"],2)
+                    self.assertNotIn("secret-store",json.dumps(multi_gate.structuredContent))
+                    from rowfox.gate import _scan
+                    if _scan is not None and hasattr(_scan,"run_multi"):
+                        self.assertEqual(multi_gate.structuredContent["engine"],"native")
                     result=await session.call_tool("compare_tables",{"source":"multi-a.csv","candidate":"multi-b.csv","key":["site","invoice"],"numeric":["amount"]})
                     self.assertEqual(result.structuredContent["status"],"FAIL")
                     self.assertIn(result.structuredContent["findings"][0]["row"],["row-1","row-2"])

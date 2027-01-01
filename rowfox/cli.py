@@ -160,7 +160,7 @@ def parser():
     fast = sub.add_parser("gate", help="Exact keyed CSV/TSV check with counts, up to 10M rows per file")
     fast.add_argument("source")
     fast.add_argument("candidate")
-    fast.add_argument("--key", required=True, action="append", help="Repeat for composite keys (Python engine)")
+    fast.add_argument("--key", required=True, action="append", help="Repeat for up to eight composite key columns")
     fast.add_argument("--numeric", action="append", default=[])
     fast.add_argument("--engine", choices=["auto","native","python"], default="auto")
     fast.add_argument("--json", action="store_true")
