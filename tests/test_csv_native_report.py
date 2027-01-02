@@ -2,6 +2,7 @@ import csv
 import io
 import random
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -29,6 +30,10 @@ class ExactCsvReport(unittest.TestCase):
     def test_randomized_and_controls(self):
         rng=random.Random(1901)
         values=['','NA','null','1','001','é','中','a,b','a\tb','a"b','"','a\r\nb','a\r','a\n','\x00','\u2003','  x  ']
+        # Python 3.10 csv.writer rejects NUL in generated rows; keep the
+        # literal NUL byte control below on every supported interpreter.
+        if sys.version_info < (3,11):
+            values.remove("\x00")
         with tempfile.TemporaryDirectory() as tmp:
             a,b=Path(tmp)/'a.csv',Path(tmp)/'b.csv'
             def reference(p,q,key='id',numeric=None,tolerance='0',redact=False):

@@ -1,0 +1,135 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -37,6 +37,7 @@
+     bool non_ascii=false;
+     bool plain_json=false;
+     bool validated_utf8=false;
++    bool canonical_json_escapes=false, escaped=false;
+     bool take(View token) {
+         const size_t n=token.size();
+         if (n>v.size()) return false;
+@@ -63,7 +64,7 @@
+             v.remove_prefix(1);
+     }
+     View text(bool xml, bool opened=false) {
+-        non_ascii=false;
++        non_ascii=false; escaped=false;
+         if (!xml && !opened) { space(); expect("\""); }
+         if (!xml && plain_json) {
+             size_t end=v.find('"');
+@@ -98,7 +99,17 @@
+         while (i<v.size() && v[i]!=(xml?'<':'"')) {
+             unsigned char c=v[i++];
+             non_ascii |= c>=128;
+-            if (c<32 || (xml ? (c==']' && v.substr(i-1,3)=="]]>") : c=='\\'))
++            if (!xml && c=='\\') {
++                // Only unique canonical escapes. Alternative encodings (\u, \/)
++                // delegate to the portable decoder so byte equality stays exact.
++                if (!canonical_json_escapes || i==v.size()) throw Unsupported{};
++                char e=v[i++];
++                if (e!='"' && e!='\\' && e!='b' && e!='f' && e!='n' && e!='r' && e!='t')
++                    throw Unsupported{};
++                escaped=true;
++                continue;
++            }
++            if (c<32 || (xml && c==']' && v.substr(i-1,3)=="]]>"))
+                 throw Unsupported{};
+         }
+         if (i==v.size() || (xml && !i)) throw Unsupported{};
+@@ -170,6 +181,30 @@
+     return result;
+ }
+ 
++// The packed report accepts canonical escapes only in values. Decode on
++// final materialization; the raw validated representation is injective.
++static PyObject* report_text_value(View value) {
++    if (value.find('\\')==View::npos) return text_value(value,false);
++    std::string decoded;
++    decoded.reserve(value.size());
++    for (size_t i=0;i<value.size();++i) {
++        char c=value[i];
++        if(c!='\\') {decoded+=c;continue;}
++        if (++i==value.size()) throw Unsupported{};
++        switch(value[i]) {
++            case '"': decoded+='"'; break;
++            case '\\': decoded+='\\'; break;
++            case 'b': decoded+='\b'; break;
++            case 'f': decoded+='\f'; break;
++            case 'n': decoded+='\n'; break;
++            case 'r': decoded+='\r'; break;
++            case 't': decoded+='\t'; break;
++            default: throw Unsupported{};
++        }
++    }
++    return text_value(decoded,false);
++}
++
+ template<bool xml>
+ static PyObject* read_text_table(const char* raw, Py_ssize_t size, Fields* spans=nullptr, PyObject* reference=nullptr) {
+     try {
+@@ -474,6 +509,7 @@
+         if constexpr (packed) {
+             if (!in.plain_json) strict_utf8(input);
+             in.validated_utf8=true;
++            in.canonical_json_escapes=true;
+         }
+         in.space(); in.expect("["); in.space();
+         size_t key_col=1000;
+@@ -506,6 +542,7 @@
+                 if (records.empty()) {
+                     const char* start=in.v.data();
+                     View field=in.text(false);
++                    if (in.escaped) throw Unsupported{};
+                     if (std::find(keys.begin(),keys.end(),field)!=keys.end()) throw Unsupported{};
+                     if (field==id) key_col=col;
+                     keys.push_back(field);
+@@ -518,7 +555,8 @@
+                     in.expect(prefixes[col]);
+                 }
+                 View cell=in.text(false,true);
+-                // text() rejects raw controls and escapes. Packed JSON has
++                if (in.escaped && col==key_col) throw Unsupported{};
++                // Raw controls and noncanonical escapes are rejected. Packed JSON has
+                 // validated all UTF-8 up front; Unicode keys still need exact
+                 // whitespace validation, as on the legacy path.
+                 if ((in.plain_json || in.validated_utf8) ?
+@@ -644,7 +682,7 @@
+ __attribute__((noinline))
+ #endif
+ static void append_change(PyObject* changes, PyObject*& row_key,
+-                          View key, PyObject* field, View u, View v) {
++                          View key, PyObject* field, View u, View v, bool decode_json=false) {
+     Owned item(PyTuple_New(4));
+     // Each tuple steals its references. Earlier tuples retain the row key.
+     if (row_key) Py_INCREF(row_key);
+@@ -653,10 +691,10 @@
+     PyTuple_SET_ITEM(item.p,0,row_key);
+     Py_INCREF(field);
+     PyTuple_SET_ITEM(item.p,1,field);
+-    auto* before=text_value(u,false);
++    auto* before=decode_json?report_text_value(u):text_value(u,false);
+     if (!before) throw std::bad_alloc();
+     PyTuple_SET_ITEM(item.p,2,before);
+-    auto* after=text_value(v,false);
++    auto* after=decode_json?report_text_value(v):text_value(v,false);
+     if (!after) throw std::bad_alloc();
+     PyTuple_SET_ITEM(item.p,3,after);
+     if (PyList_Append(changes,item.p)<0) throw std::bad_alloc();
+@@ -680,7 +718,7 @@
+             if (r.row!=last) { row_key=nullptr; last=r.row; }
+             const auto& x=left.records[r.row];
+             append_change(result.p,row_key,x.key,PyList_GET_ITEM(header,r.col),
+-                          left.cells[x.offset+r.col],right.cells[r.candidate+r.col]);
++                          left.cells[x.offset+r.col],right.cells[r.candidate+r.col],packed);
+         }
+     } else {
+         // Copy the final report shape rather than allocate a tuple and a
+@@ -703,7 +741,7 @@
+             PyObject* object=nullptr;
+             PyObject* get(View v) {
+                 if (object && v==bytes) { Py_INCREF(object); return object; }
+-                PyObject* result=text_value(v,false);
++                PyObject* result=packed?report_text_value(v):text_value(v,false);
+                 if (result) { bytes=v; object=result; }
+                 return result;
+             }

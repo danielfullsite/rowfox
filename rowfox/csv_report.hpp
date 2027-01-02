@@ -2,6 +2,10 @@
 // Unsupported shapes (including oversized fields) return to the reference.
 static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim,size_t limit) {
     strict_utf8(input);
+#if PY_VERSION_HEX < 0x030b0000
+    // CPython 3.10 csv.reader rejects NUL. Let the reference decide.
+    if(input.find(char(0))!=View::npos)throw Unsupported{};
+#endif
     if(input.substr(0,3)=="\xef\xbb\xbf")input.remove_prefix(3);
     if(input.empty())throw Unsupported{};
     size_t key_col=1000;
