@@ -1,0 +1,22 @@
+name: generic-scale-reference
+on:
+  pull_request:
+    paths:
+      - 'lab/production-scale/generic/**'
+      - '.github/workflows/generic-scale-reference.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lab/production-scale/generic/**'
+      - '.github/workflows/generic-scale-reference.yml'
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s lab/production-scale/generic -p 'test_*.py' -v
