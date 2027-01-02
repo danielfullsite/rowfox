@@ -100,7 +100,7 @@ li{gap:4px;display:grid}.head{gap:8px}.stat span{font-size:11px}
 <section class="panel" id="results" aria-live="polite">
 <div class="head"><div class="controls"><h2 id="context">Check results</h2><span class="status" id="status">READY</span></div><div class="controls"><button id="summary" disabled>Save summary ↓</button><button id="download" disabled>Full JSON ↓</button></div></div>
 <p id="message"></p><div class="stats" id="stats" hidden></div><div id="totals"></div><ul id="findings"></ul>
-<p class="note">Summary includes counts only. Full JSON may contain sensitive values.</p><p><a href="workflow.html">Check your export on every pull request →</a> · GitHub Actions uses literal values.</p></section>
+<p class="note">Summary includes counts only. Full JSON may contain sensitive values.</p><p><a href="workflow.html">Check your export on every pull request →</a> · GitHub Actions compares text literally: <code>10</code> and <code>10.00</code> are different. Clear <strong>Numeric columns</strong> below to preview that literal comparison; browser and Action input limits can differ.</p></section>
 <section class="panel" id="workspace">
 <div class="head"><h2>Compare your CSVs</h2><button id="clear">Clear both</button></div>
 <p class="note">Paste data or select two local UTF-8 files. Up to 1 MiB and 5,000 rows per file. Loading an example replaces both inputs.</p>
