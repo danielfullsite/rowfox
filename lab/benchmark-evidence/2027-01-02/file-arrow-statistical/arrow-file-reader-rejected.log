@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/0b3b8847b492/world-benchmark-work/arrow_file/file_workload.py", line 126, in <module>
+    r,m=verify_files(source,candidate,a.scratch,a.buckets,a.method)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b3b8847b492/world-benchmark-work/arrow_file/file_workload.py", line 108, in verify_files
+    if method=="rowfox":res=verify(*rd,["region","id"],["amount"],"1.00",scratch=scratch,buckets=buckets)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b3b8847b492/world-benchmark-work/arrow_file/direct_arrow_v2.py", line 170, in verify
+    p=Path(d);ap,na,ah,ab=split(source,p,"a",keys,numeric,buckets,MAX_DISK)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b3b8847b492/world-benchmark-work/arrow_file/direct_arrow_v2.py", line 75, in split
+    if not isinstance(batch,pa.RecordBatch) or batch.schema!=schema:raise InvalidInput("Batch schema changed")
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+direct_arrow_v1.InvalidInput: Batch schema changed
