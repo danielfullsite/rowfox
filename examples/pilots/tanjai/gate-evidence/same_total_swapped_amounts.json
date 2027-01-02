@@ -1,0 +1,52 @@
+{
+  "status": "BLOCK",
+  "rowfox_exit": 1,
+  "rowfox_report": {
+    "schema": "reportrift.compare.v1",
+    "status": "FAIL",
+    "source_sha256": "a78a5f849febb179bfc2bf74cbc35a19fe7997b26dd89bc5241ea36298e1bbcb",
+    "candidate_sha256": "70f7ecc1185409b2d182714ac2d4600d1f6348f337ca06b8542a317ea40f292d",
+    "source_rows": 5,
+    "candidate_rows": 5,
+    "matched_rows": 5,
+    "missing_rows": 0,
+    "added_rows": 0,
+    "changed_rows": 2,
+    "findings": [
+      {
+        "code": "CHANGED_CELL",
+        "row": "row-1",
+        "field": "redacted-column",
+        "expected": "<redacted>",
+        "actual": "<redacted>"
+      },
+      {
+        "code": "CHANGED_CELL",
+        "row": "row-3",
+        "field": "redacted-column",
+        "expected": "<redacted>",
+        "actual": "<redacted>"
+      }
+    ],
+    "totals": [
+      {
+        "field": "redacted-column",
+        "source": "<redacted>",
+        "candidate": "<redacted>",
+        "equal": true
+      },
+      {
+        "field": "redacted-column",
+        "source": "<redacted>",
+        "candidate": "<redacted>",
+        "equal": true
+      }
+    ],
+    "tolerance": "0",
+    "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.",
+    "key_columns": [
+      "key-1",
+      "key-2"
+    ]
+  }
+}

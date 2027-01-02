@@ -1,0 +1,10 @@
+{
+  "status": "BLOCK",
+  "rowfox_exit": 2,
+  "rowfox_report": {
+    "schema": "reportrift.error.v1",
+    "status": "INVALID",
+    "error": "Duplicate composite row key; choose a unique identifier."
+  },
+  "detail": "invalid/incomplete or inconsistent result"
+}

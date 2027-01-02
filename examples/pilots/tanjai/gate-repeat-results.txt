@@ -1,0 +1,12 @@
+BLOCK: unable to create new report
+faithful_reordered 0 PASS
+same_total_swapped_amounts 1 BLOCK
+missing_line 1 BLOCK
+extra_line 1 BLOCK
+duplicate_key 2 BLOCK
+lost_leading_zero 1 BLOCK
+wrong_payment_status 1 BLOCK
+malformed_row 2 BLOCK
+invalid_numeric 2 BLOCK
+missing_file 2 BLOCK
+existing report retained

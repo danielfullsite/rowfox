@@ -1,0 +1,1 @@
+{"schema": "reportrift.error.v1", "status": "INVALID", "error": "CSV/TSV row width differs from header."}

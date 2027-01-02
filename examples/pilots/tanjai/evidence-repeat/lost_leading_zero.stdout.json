@@ -1,0 +1,48 @@
+{
+  "schema": "reportrift.compare.v1",
+  "status": "FAIL",
+  "source_sha256": "a78a5f849febb179bfc2bf74cbc35a19fe7997b26dd89bc5241ea36298e1bbcb",
+  "candidate_sha256": "823a6bbf49ff5c6d28ef8b3ddc2239f7ad3a9a9723faa4c8398db2fd9ffc3fa2",
+  "source_rows": 5,
+  "candidate_rows": 5,
+  "matched_rows": 4,
+  "missing_rows": 1,
+  "added_rows": 1,
+  "changed_rows": 0,
+  "findings": [
+    {
+      "code": "MISSING_ROW",
+      "row": [
+        "00123",
+        "01"
+      ]
+    },
+    {
+      "code": "ADDED_ROW",
+      "row": [
+        "123",
+        "01"
+      ]
+    }
+  ],
+  "totals": [
+    {
+      "field": "amount_minor",
+      "source": "2670",
+      "candidate": "2670",
+      "equal": true
+    },
+    {
+      "field": "tax_minor",
+      "source": "174",
+      "candidate": "174",
+      "equal": true
+    }
+  ],
+  "tolerance": "0",
+  "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.",
+  "key_columns": [
+    "receipt_id",
+    "line_id"
+  ]
+}

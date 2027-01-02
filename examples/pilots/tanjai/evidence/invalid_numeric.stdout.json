@@ -1,0 +1,1 @@
+{"schema": "reportrift.error.v1", "status": "INVALID", "error": "Use plain decimal values, up to 60 integer and 30 fractional digits (no currency, grouping, exponent or NaN)."}

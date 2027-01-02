@@ -1,0 +1,6 @@
+receipt_id,line_id,currency,amount_minor,tax_minor,payment_status,kind
+00123,01,THB,850,55,paid,sale
+00123,02,THB,350,23,paid,sale
+00124,01,THB,1250,82,paid,sale
+00125,01,THB,-200,-13,refunded,refund
+00126,01,THB,420,27,paid,sale

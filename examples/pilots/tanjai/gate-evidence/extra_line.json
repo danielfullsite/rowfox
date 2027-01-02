@@ -1,0 +1,42 @@
+{
+  "status": "BLOCK",
+  "rowfox_exit": 1,
+  "rowfox_report": {
+    "schema": "reportrift.compare.v1",
+    "status": "FAIL",
+    "source_sha256": "a78a5f849febb179bfc2bf74cbc35a19fe7997b26dd89bc5241ea36298e1bbcb",
+    "candidate_sha256": "85020dc1f6169d2d4f7ead5e37073f457a8137d08e1e2cb93f5cc65ca94275ca",
+    "source_rows": 5,
+    "candidate_rows": 6,
+    "matched_rows": 5,
+    "missing_rows": 0,
+    "added_rows": 1,
+    "changed_rows": 0,
+    "findings": [
+      {
+        "code": "ADDED_ROW",
+        "row": "row-6"
+      }
+    ],
+    "totals": [
+      {
+        "field": "redacted-column",
+        "source": "<redacted>",
+        "candidate": "<redacted>",
+        "equal": false
+      },
+      {
+        "field": "redacted-column",
+        "source": "<redacted>",
+        "candidate": "<redacted>",
+        "equal": false
+      }
+    ],
+    "tolerance": "0",
+    "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.",
+    "key_columns": [
+      "key-1",
+      "key-2"
+    ]
+  }
+}
