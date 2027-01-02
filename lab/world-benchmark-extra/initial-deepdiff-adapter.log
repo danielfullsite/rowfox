@@ -1,0 +1,76 @@
+Please note that you are missing the optional dependency: fugue. If you need to use this functionality it must be installed.
+Please note that you are missing the optional dependency: snowflake. If you need to use this functionality it must be installed.
+Please note that you are missing the optional dependency: spark. If you need to use this functionality it must be installed.
+/workspace/scratch/0b3b8847b492/world-benchmark-work/lab/rowfox_benchmark_extra.py:8: UserWarning: Python 3.12 and above currently is not supported by Spark and Ray. Please note that some functionality will not work and currently is not supported.
+  import datacompy,deepdiff,pandas as pd,numpy as np
+small/s-and-p-500-companies/csv/ordered/same {'rowfox': 6.92, 'datacompy': 39.25, 'deepdiff': 102.54}
+small/s-and-p-500-companies/csv/ordered/edit-1 {'rowfox': 7.75, 'datacompy': 39.11, 'deepdiff': 114.61}
+small/s-and-p-500-companies/csv/ordered/edit-10 {'rowfox': 7.72, 'datacompy': 37.18, 'deepdiff': 107.47}
+small/s-and-p-500-companies/csv/ordered/edit-50 {'rowfox': 5.83, 'datacompy': 30.71, 'deepdiff': 172.25}
+small/s-and-p-500-companies/csv/ordered/edit-100 {'rowfox': 5.98, 'datacompy': 49.21, 'deepdiff': 208.81}
+small/s-and-p-500-companies/csv/ordered/dense-same-length {'rowfox': 6.06, 'datacompy': 40.86, 'deepdiff': 202.06}
+small/s-and-p-500-companies/csv/ordered/missing {'rowfox': 3.84, 'datacompy': 36.93, 'deepdiff': 107.4}
+small/s-and-p-500-companies/csv/ordered/added {'rowfox': 4.3, 'datacompy': 40.98, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/csv/ordered/mixed {'rowfox': 2.58, 'datacompy': 29.19, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/csv/ordered/duplicate-key {'rowfox': 3.08, 'datacompy': 4.37, 'deepdiff': 4.99}
+small/s-and-p-500-companies/csv/shuffled/same {'rowfox': 3.23, 'datacompy': 39.85, 'deepdiff': 106.9}
+small/s-and-p-500-companies/csv/shuffled/edit-1 {'rowfox': 3.97, 'datacompy': 30.92, 'deepdiff': 103.18}
+small/s-and-p-500-companies/csv/shuffled/edit-10 {'rowfox': 3.33, 'datacompy': 40.15, 'deepdiff': 111.23}
+small/s-and-p-500-companies/csv/shuffled/edit-50 {'rowfox': 5.51, 'datacompy': 42.6, 'deepdiff': 190.12}
+small/s-and-p-500-companies/csv/shuffled/edit-100 {'rowfox': 7.84, 'datacompy': 41.06, 'deepdiff': 136.81}
+small/s-and-p-500-companies/csv/shuffled/dense-same-length {'rowfox': 6.21, 'datacompy': 40.17, 'deepdiff': 216.71}
+small/s-and-p-500-companies/csv/shuffled/missing {'rowfox': 4.68, 'datacompy': 43.04, 'deepdiff': 116.31}
+small/s-and-p-500-companies/csv/shuffled/added {'rowfox': 3.63, 'datacompy': 35.29, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/csv/shuffled/mixed {'rowfox': 2.87, 'datacompy': 36.59, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/csv/shuffled/duplicate-key {'rowfox': 3.0, 'datacompy': 3.98, 'deepdiff': 4.08}
+small/s-and-p-500-companies/json/ordered/same {'rowfox': 0.95, 'datacompy': 35.49, 'deepdiff': 100.35}
+small/s-and-p-500-companies/json/ordered/edit-1 {'rowfox': 0.89, 'datacompy': 34.08, 'deepdiff': 104.52}
+small/s-and-p-500-companies/json/ordered/edit-10 {'rowfox': 1.14, 'datacompy': 35.58, 'deepdiff': 113.73}
+small/s-and-p-500-companies/json/ordered/edit-50 {'rowfox': 1.47, 'datacompy': 31.32, 'deepdiff': 176.2}
+small/s-and-p-500-companies/json/ordered/edit-100 {'rowfox': 2.53, 'datacompy': 39.52, 'deepdiff': 221.62}
+small/s-and-p-500-companies/json/ordered/dense-same-length {'rowfox': 2.32, 'datacompy': 42.98, 'deepdiff': 228.83}
+small/s-and-p-500-companies/json/ordered/missing {'rowfox': 1.15, 'datacompy': 35.99, 'deepdiff': 99.44}
+small/s-and-p-500-companies/json/ordered/added {'rowfox': 0.89, 'datacompy': 34.78, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/json/ordered/mixed {'rowfox': 0.93, 'datacompy': 32.05, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/json/ordered/duplicate-key {'rowfox': 1.51, 'datacompy': 3.8, 'deepdiff': 3.35}
+small/s-and-p-500-companies/json/shuffled/same {'rowfox': 1.12, 'datacompy': 38.18, 'deepdiff': 107.03}
+small/s-and-p-500-companies/json/shuffled/edit-1 {'rowfox': 0.83, 'datacompy': 35.52, 'deepdiff': 102.84}
+small/s-and-p-500-companies/json/shuffled/edit-10 {'rowfox': 0.92, 'datacompy': 40.71, 'deepdiff': 110.75}
+small/s-and-p-500-companies/json/shuffled/edit-50 {'rowfox': 1.37, 'datacompy': 32.49, 'deepdiff': 169.79}
+small/s-and-p-500-companies/json/shuffled/edit-100 {'rowfox': 2.14, 'datacompy': 45.23, 'deepdiff': 213.03}
+small/s-and-p-500-companies/json/shuffled/dense-same-length {'rowfox': 1.8, 'datacompy': 39.99, 'deepdiff': 200.58}
+small/s-and-p-500-companies/json/shuffled/missing {'rowfox': 1.07, 'datacompy': 36.27, 'deepdiff': 102.94}
+small/s-and-p-500-companies/json/shuffled/added {'rowfox': 0.68, 'datacompy': 34.04, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/json/shuffled/mixed {'rowfox': 0.72, 'datacompy': 31.69, 'deepdiff': 'report mismatch'}
+small/s-and-p-500-companies/json/shuffled/duplicate-key {'rowfox': 1.64, 'datacompy': 3.68, 'deepdiff': 3.65}
+small/finance-vix/csv/ordered/same {'rowfox': 3.47, 'datacompy': 27.7, 'deepdiff': 122.61}
+small/finance-vix/csv/ordered/edit-1 {'rowfox': 3.84, 'datacompy': 27.91, 'deepdiff': 126.84}
+small/finance-vix/csv/ordered/edit-10 {'rowfox': 7.26, 'datacompy': 37.03, 'deepdiff': 204.65}
+small/finance-vix/csv/ordered/edit-50 {'rowfox': 15.82, 'datacompy': 50.0, 'deepdiff': 368.22}
+small/finance-vix/csv/ordered/edit-100 {'rowfox': 11.75, 'datacompy': 59.49, 'deepdiff': 439.53}
+small/finance-vix/csv/ordered/dense-same-length {'rowfox': 11.07, 'datacompy': 59.45, 'deepdiff': 422.03}
+small/finance-vix/csv/ordered/missing {'rowfox': 3.99, 'datacompy': 42.81, 'deepdiff': 125.38}
+small/finance-vix/csv/ordered/added {'rowfox': 3.02, 'datacompy': 28.26, 'deepdiff': 'report mismatch'}
+small/finance-vix/csv/ordered/mixed {'rowfox': 3.23, 'datacompy': 30.39, 'deepdiff': 'report mismatch'}
+small/finance-vix/csv/ordered/duplicate-key {'rowfox': 2.59, 'datacompy': 4.59, 'deepdiff': 4.78}
+small/finance-vix/csv/shuffled/same {'rowfox': 3.37, 'datacompy': 37.66, 'deepdiff': 137.5}
+small/finance-vix/csv/shuffled/edit-1 {'rowfox': 5.01, 'datacompy': 27.79, 'deepdiff': 130.06}
+small/finance-vix/csv/shuffled/edit-10 {'rowfox': 5.63, 'datacompy': 30.02, 'deepdiff': 131.14}
+small/finance-vix/csv/shuffled/edit-50 {'rowfox': 5.46, 'datacompy': 31.25, 'deepdiff': 157.35}
+small/finance-vix/csv/shuffled/edit-100 {'rowfox': 7.71, 'datacompy': 104.5, 'deepdiff': 163.2}
+small/finance-vix/csv/shuffled/dense-same-length {'rowfox': 6.48, 'datacompy': 37.28, 'deepdiff': 246.74}
+small/finance-vix/csv/shuffled/missing {'rowfox': 4.36, 'datacompy': 29.31, 'deepdiff': 125.06}
+small/finance-vix/csv/shuffled/added {'rowfox': 3.48, 'datacompy': 27.51, 'deepdiff': 'report mismatch'}
+small/finance-vix/csv/shuffled/mixed {'rowfox': 3.53, 'datacompy': 28.7, 'deepdiff': 'report mismatch'}
+small/finance-vix/csv/shuffled/duplicate-key {'rowfox': 3.0, 'datacompy': 4.52, 'deepdiff': 5.25}
+small/finance-vix/json/ordered/same {'rowfox': 0.59, 'datacompy': 26.61, 'deepdiff': 131.55}
+small/finance-vix/json/ordered/edit-1 {'rowfox': 0.82, 'datacompy': 31.08, 'deepdiff': 137.72}
+small/finance-vix/json/ordered/edit-10 {'rowfox': 0.97, 'datacompy': 34.22, 'deepdiff': 146.48}
+small/finance-vix/json/ordered/edit-50 {'rowfox': 1.41, 'datacompy': 25.95, 'deepdiff': 200.58}
+small/finance-vix/json/ordered/edit-100 {'rowfox': 2.22, 'datacompy': 32.46, 'deepdiff': 237.55}
+small/finance-vix/json/ordered/dense-same-length {'rowfox': 2.82, 'datacompy': 32.4, 'deepdiff': 276.65}
+small/finance-vix/json/ordered/missing {'rowfox': 0.85, 'datacompy': 35.02, 'deepdiff': 128.07}
+small/finance-vix/json/ordered/added {'rowfox': 0.75, 'datacompy': 24.22, 'deepdiff': 'report mismatch'}
+small/finance-vix/json/ordered/mixed {'rowfox': 0.6, 'datacompy': 24.12, 'deepdiff': 'report mismatch'}
+small/finance-vix/json/ordered/duplicate-key {'rowfox': 1.5, 'datacompy': 2.96, 'deepdiff': 2.77}
+small/finance-vix/json/shuffled/same {'rowfox': 0.8, 'datacompy': 29.69, 'deepdiff': 172.3}

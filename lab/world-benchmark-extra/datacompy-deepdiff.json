@@ -1,0 +1,4821 @@
+{
+  "schema": "rowfox-benchmark-extra-v1",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "dependencies": {
+    "deepdiff": "8.5.0",
+    "datacompy": "0.17.0",
+    "pandas": "2.2.3",
+    "numpy": "2.2.6"
+  },
+  "trials": 3,
+  "cases": [
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/same",
+      "source_rows": 503,
+      "expected_status": "PASS",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "report_sha256": "2be92c1a30444ecc7c25f11d2f17f35f98ad8ee8eb70d0c4ba793a1862eb3621",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.976835,
+            3.281749,
+            3.639706
+          ],
+          "median_ms": 3.639706,
+          "p95_ms": 3.976835
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            30.355779,
+            27.23049,
+            37.111763
+          ],
+          "median_ms": 30.355779,
+          "p95_ms": 37.111763
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            99.449703,
+            100.546135,
+            97.970107
+          ],
+          "median_ms": 99.449703,
+          "p95_ms": 100.546135
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/edit-1",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "b24c595131850d920089d6caaa59f8eb8cc38000f523260d3e989afcec32761c",
+      "report_sha256": "173e443adcd0a3c4996287e6c98eec12df9cb69696101476091f2e77cb82c8d5",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.594466,
+            4.079744,
+            4.687606
+          ],
+          "median_ms": 4.079744,
+          "p95_ms": 4.687606
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            28.434191,
+            36.611584,
+            32.435462
+          ],
+          "median_ms": 32.435462,
+          "p95_ms": 36.611584
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            108.693158,
+            100.845618,
+            96.525108
+          ],
+          "median_ms": 100.845618,
+          "p95_ms": 108.693158
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/edit-10",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "780ad762b593a7943bac00e62afadf34c50227df31acdd8b7731842c2afd1092",
+      "report_sha256": "c61b0e153b8f466aada75e18711d6b87b938db3bcf9229884a4e1308b5e8b205",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            5.191066,
+            4.969155,
+            4.296255
+          ],
+          "median_ms": 4.969155,
+          "p95_ms": 5.191066
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            37.296431,
+            31.739562,
+            38.337855
+          ],
+          "median_ms": 37.296431,
+          "p95_ms": 38.337855
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            104.776639,
+            106.929982,
+            98.777012
+          ],
+          "median_ms": 104.776639,
+          "p95_ms": 106.929982
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/edit-50",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "753493e523d64f5f88d5fc6419518da9d68118a814a45a9d069b94e36fb95ab9",
+      "report_sha256": "acf83d72eb8f849af82da105ab79bfcb5c513ccdb3a11657018fa9f7a9f092d1",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.510551,
+            8.386092,
+            5.541552
+          ],
+          "median_ms": 6.510551,
+          "p95_ms": 8.386092
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            32.5214,
+            33.654001,
+            35.484838
+          ],
+          "median_ms": 33.654001,
+          "p95_ms": 35.484838
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            165.894637,
+            174.961668,
+            107.409777
+          ],
+          "median_ms": 165.894637,
+          "p95_ms": 174.961668
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/edit-100",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "c310a7cc12677184cba21344300260d972d0b3e09a4c929a92dd57904ccf4610",
+      "report_sha256": "e93e80bb1cb79fb8cf385458feb24b66f251d5351c9fc26b9ea812b342a85c53",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            5.988007,
+            5.45784,
+            8.765102
+          ],
+          "median_ms": 5.988007,
+          "p95_ms": 8.765102
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            92.436972,
+            32.248529,
+            36.345525
+          ],
+          "median_ms": 36.345525,
+          "p95_ms": 92.436972
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            131.18498,
+            191.354245,
+            364.924634
+          ],
+          "median_ms": 191.354245,
+          "p95_ms": 364.924634
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/dense-same-length",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "812f8565b1ed5ddb4a7fd6d5c5344c6734d935c8137813cb597f469a3fb20df2",
+      "report_sha256": "e660452821403c969bedc5a33369a2c7bf8f75e6b65a67bbf101101474f75ab6",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            7.509529,
+            6.753167,
+            5.778185
+          ],
+          "median_ms": 6.753167,
+          "p95_ms": 7.509529
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            30.998329,
+            34.272321,
+            41.990646
+          ],
+          "median_ms": 34.272321,
+          "p95_ms": 41.990646
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            200.090917,
+            220.158958,
+            132.168579
+          ],
+          "median_ms": 200.090917,
+          "p95_ms": 220.158958
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/missing",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "8ce8d77e896bcd36ffdbfbcd63f230535870e3a12bbcdf4caa0d8c41caf3f9b4",
+      "report_sha256": "d5e836839e9cda341502d27b67e77c5dd7d0116aaf2c5548b29e0657b52233ac",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            4.904744,
+            3.886106,
+            3.509579
+          ],
+          "median_ms": 3.886106,
+          "p95_ms": 4.904744
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            27.539014,
+            30.08583,
+            38.31071
+          ],
+          "median_ms": 30.08583,
+          "p95_ms": 38.31071
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            100.964985,
+            97.644332,
+            93.029693
+          ],
+          "median_ms": 97.644332,
+          "p95_ms": 100.964985
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/added",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "64f56536307a95196607e1151dd47431bc02eb81642e32c7dd1737667f30924a",
+      "report_sha256": "764a31ee33d6800edaf5dfd3fc84e3d8412f0e03d28ad83c8ff2a306a7ba73b9",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.820724,
+            4.20336,
+            3.260912
+          ],
+          "median_ms": 3.260912,
+          "p95_ms": 4.20336
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            30.412319,
+            43.179168,
+            41.57943
+          ],
+          "median_ms": 41.57943,
+          "p95_ms": 43.179168
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            117.92834,
+            94.894677,
+            127.048803
+          ],
+          "median_ms": 117.92834,
+          "p95_ms": 127.048803
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/mixed",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "4e35072a1d58cc8ffe61ab553b8780fa4ee90b97df9ab8bd43bf2da0ba19dcca",
+      "report_sha256": "d938e7dfe9ca1512eed3e581f8d8f660bbea5f19d92515dc039f15d93d4ece73",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.970007,
+            3.389763,
+            4.203926
+          ],
+          "median_ms": 3.389763,
+          "p95_ms": 4.203926
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            34.206162,
+            30.222724,
+            31.628914
+          ],
+          "median_ms": 31.628914,
+          "p95_ms": 34.206162
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            136.914634,
+            98.784826,
+            109.331957
+          ],
+          "median_ms": 109.331957,
+          "p95_ms": 136.914634
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/ordered/duplicate-key",
+      "source_rows": 503,
+      "expected_status": "INVALID",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "eca84f57153073befa60ea5fff6e70914b53e845fe1d141c0e3d17ac6633bfd4",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.036079,
+            3.480626,
+            3.150414
+          ],
+          "median_ms": 3.150414,
+          "p95_ms": 3.480626
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            5.984175,
+            3.769145,
+            3.580048
+          ],
+          "median_ms": 3.769145,
+          "p95_ms": 5.984175
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            4.237139,
+            4.380685,
+            4.698134
+          ],
+          "median_ms": 4.380685,
+          "p95_ms": 4.698134
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/same",
+      "source_rows": 503,
+      "expected_status": "PASS",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "ad400ddb9fbed0460f39161a7dd578d09e7e1c75840257375b720b9c7f39772d",
+      "report_sha256": "a3b5a9374bc382f02c88fc7b2af2b9b07b41ea6af4965d1c186cfe0648a04eb1",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.02997,
+            6.345319,
+            3.651225
+          ],
+          "median_ms": 3.651225,
+          "p95_ms": 6.345319
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            28.324827,
+            41.093957,
+            32.203583
+          ],
+          "median_ms": 32.203583,
+          "p95_ms": 41.093957
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            97.655979,
+            141.114121,
+            104.514282
+          ],
+          "median_ms": 104.514282,
+          "p95_ms": 141.114121
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/edit-1",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "3f439838e7614b13e84f2188ffc3313fff3f8c43e7875ef2246a42cc0805d6d3",
+      "report_sha256": "06c4d510191fc32df3d5639c4c21ee83b4ac7d986eccccefa567c7f5a436e875",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.568793,
+            3.928964,
+            3.65412
+          ],
+          "median_ms": 3.65412,
+          "p95_ms": 3.928964
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            40.009122,
+            37.564098,
+            32.857185
+          ],
+          "median_ms": 37.564098,
+          "p95_ms": 40.009122
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            109.985087,
+            119.591463,
+            98.729103
+          ],
+          "median_ms": 109.985087,
+          "p95_ms": 119.591463
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/edit-10",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "f6441ac49f4341607cad086b585177e2bb707720644c1b17b1fe822f90d61eef",
+      "report_sha256": "61e54a07c0b4d883de11d92ae25162cfbbe379223fce2385fc78ded7cb4fb1ff",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.857307,
+            4.164031,
+            4.664653
+          ],
+          "median_ms": 4.164031,
+          "p95_ms": 4.664653
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            34.99918,
+            47.687227,
+            41.103653
+          ],
+          "median_ms": 41.103653,
+          "p95_ms": 47.687227
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            112.493229,
+            159.821613,
+            108.99853
+          ],
+          "median_ms": 112.493229,
+          "p95_ms": 159.821613
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/edit-50",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "847cc232d6fa8801f6ca263367c3be335a87f3272b7de4175bf08e3b2ff4e37a",
+      "report_sha256": "9ab8e6d1c55a34b7039328ce5aea31c37d9d1b4b17a4342be302bd493c42b58d",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            5.64574,
+            5.072345,
+            5.472729
+          ],
+          "median_ms": 5.472729,
+          "p95_ms": 5.64574
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            32.686234,
+            40.489655,
+            41.515014
+          ],
+          "median_ms": 40.489655,
+          "p95_ms": 41.515014
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            112.152796,
+            193.878452,
+            172.911578
+          ],
+          "median_ms": 172.911578,
+          "p95_ms": 193.878452
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/edit-100",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "6f017ca9ed37c24d279d7959bec307e3628da60e3edfe49ec62c409eabbbd044",
+      "report_sha256": "7f2d08af57228c89c74ed0d6d04eda8dff0454fc72fa162d4843bdfd94a769ff",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.134473,
+            6.303448,
+            5.865196
+          ],
+          "median_ms": 6.134473,
+          "p95_ms": 6.303448
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            78.492831,
+            136.637965,
+            44.57531
+          ],
+          "median_ms": 78.492831,
+          "p95_ms": 136.637965
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            140.81637,
+            130.962032,
+            194.929995
+          ],
+          "median_ms": 140.81637,
+          "p95_ms": 194.929995
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/dense-same-length",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "19bc016b084d2ec682147b0b7f96211cacbada843c2e11f847e608942c18b6ba",
+      "report_sha256": "514d6004434265750a06125d1526c23353fd53483f4073e9871d4928c4deb4ab",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.019309,
+            5.691997,
+            5.834074
+          ],
+          "median_ms": 5.834074,
+          "p95_ms": 6.019309
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            63.516154,
+            36.307213,
+            49.175389
+          ],
+          "median_ms": 49.175389,
+          "p95_ms": 63.516154
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            203.524011,
+            200.577183,
+            190.60923
+          ],
+          "median_ms": 200.577183,
+          "p95_ms": 203.524011
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/missing",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "e4acb2f6980d64f0f24922c30aa6f6aeddcdf32b399796a30b799bbbdaca1cde",
+      "report_sha256": "dd7942bc9674a4076c936113fa31ff7196a25f13488c04750a0302fca3f3d303",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.274487,
+            3.314616,
+            4.183597
+          ],
+          "median_ms": 3.314616,
+          "p95_ms": 4.183597
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            41.789298,
+            323.304978,
+            29.522067
+          ],
+          "median_ms": 41.789298,
+          "p95_ms": 323.304978
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            125.977104,
+            97.222968,
+            107.492604
+          ],
+          "median_ms": 107.492604,
+          "p95_ms": 125.977104
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/added",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "77ea2b3f9167246360824ec42e281025fe7c3774723e8c269f1c57e5db12b500",
+      "report_sha256": "447291ea9d4a31aebb9ee22f36d425d56f80a64b23bef7660e7b1050a062d19f",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.916716,
+            4.24709,
+            4.422066
+          ],
+          "median_ms": 4.24709,
+          "p95_ms": 4.422066
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            31.081679,
+            36.520836,
+            40.638006
+          ],
+          "median_ms": 36.520836,
+          "p95_ms": 40.638006
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            97.188774,
+            101.039955,
+            96.035009
+          ],
+          "median_ms": 97.188774,
+          "p95_ms": 101.039955
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/mixed",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "f1b23ec9b724119b93ed5decea73a45e68066b05bf82dac337f5098cae8c4320",
+      "report_sha256": "5ae7cd04911fb1f49b1dfaa8f6eca935a4608541b47459710eb32562be458b46",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.965299,
+            4.551491,
+            4.295371
+          ],
+          "median_ms": 4.295371,
+          "p95_ms": 4.551491
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            38.728167,
+            39.829712,
+            37.094626
+          ],
+          "median_ms": 38.728167,
+          "p95_ms": 39.829712
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            95.723436,
+            99.633265,
+            86.791881
+          ],
+          "median_ms": 95.723436,
+          "p95_ms": 99.633265
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/csv/shuffled/duplicate-key",
+      "source_rows": 503,
+      "expected_status": "INVALID",
+      "source_sha256": "7a0a21fa803bcabb1752af18efffa28e111b1c538a35ba2c9c4beb84e3388ad1",
+      "candidate_sha256": "d8cfec82cfb2cda55150377f6ed97a5066351f2b6b8dfcf3b3c5c98bde79b7c8",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.306762,
+            2.688751,
+            2.456087
+          ],
+          "median_ms": 2.688751,
+          "p95_ms": 3.306762
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            4.358375,
+            4.301679,
+            4.114853
+          ],
+          "median_ms": 4.301679,
+          "p95_ms": 4.358375
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            8.357091,
+            4.112662,
+            3.503274
+          ],
+          "median_ms": 4.112662,
+          "p95_ms": 8.357091
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/same",
+      "source_rows": 503,
+      "expected_status": "PASS",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "report_sha256": "87dce42d9f7ebde6ba1aacb58c343f363685c7a42cbd796ec1bb3e12b1a2cff5",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.661437,
+            0.656702,
+            0.740548
+          ],
+          "median_ms": 0.661437,
+          "p95_ms": 0.740548
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            33.45773,
+            29.14498,
+            34.836398
+          ],
+          "median_ms": 33.45773,
+          "p95_ms": 34.836398
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            102.576362,
+            102.013881,
+            96.214424
+          ],
+          "median_ms": 102.013881,
+          "p95_ms": 102.576362
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/edit-1",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "267965c671a8f56d628b844285edfece9309ae56a65d0bd0ddc9539944fa17ff",
+      "report_sha256": "cc725c1d8217a40ffd443ad0aef4a682c6e48db1586d9ed930305e244c491a00",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.764113,
+            1.185617,
+            0.677067
+          ],
+          "median_ms": 0.764113,
+          "p95_ms": 1.185617
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            32.153666,
+            41.95619,
+            32.251336
+          ],
+          "median_ms": 32.251336,
+          "p95_ms": 41.95619
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            95.370635,
+            104.558351,
+            113.429842
+          ],
+          "median_ms": 104.558351,
+          "p95_ms": 113.429842
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/edit-10",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "70eaa7c538031d1f0046bcb419786959b3332afa8281344d58c8357a210c9ff3",
+      "report_sha256": "98a52c2e3167f6c3e51bcf009866f28cb4faffa4e095d82f66359559fe270a9c",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.895876,
+            1.699843,
+            2.128877
+          ],
+          "median_ms": 1.699843,
+          "p95_ms": 2.128877
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            25.308601,
+            31.511148,
+            33.410092
+          ],
+          "median_ms": 31.511148,
+          "p95_ms": 33.410092
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            102.354722,
+            112.846081,
+            116.106754
+          ],
+          "median_ms": 112.846081,
+          "p95_ms": 116.106754
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/edit-50",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "040ab678c631a63b8bb65e864b739e2fad555811fc6709f24b097eaf69596e9c",
+      "report_sha256": "a7284575d59ea8a0e539ad203973f200ddccf6e0b80387db5358b8fafa3e0cf2",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.727017,
+            2.270022,
+            1.331914
+          ],
+          "median_ms": 2.270022,
+          "p95_ms": 2.727017
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            41.563762,
+            43.601386,
+            40.545568
+          ],
+          "median_ms": 41.563762,
+          "p95_ms": 43.601386
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            161.063101,
+            179.283239,
+            138.986972
+          ],
+          "median_ms": 161.063101,
+          "p95_ms": 179.283239
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/edit-100",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "710b74d063bb4071ce39a501119babe89e7eeaa349bccc512ce54759822cfa4e",
+      "report_sha256": "55ea85a6f81117dd0215b0eb9b591004d1a1785a24dfbee45092d936d22c9f66",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.193772,
+            2.040625,
+            2.077361
+          ],
+          "median_ms": 2.077361,
+          "p95_ms": 2.193772
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            35.602037,
+            37.638347,
+            37.430873
+          ],
+          "median_ms": 37.430873,
+          "p95_ms": 37.638347
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            212.177589,
+            216.913625,
+            212.067714
+          ],
+          "median_ms": 212.177589,
+          "p95_ms": 216.913625
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/dense-same-length",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "a2e48efd101bfe0cd04af8f4b1a20f94ad108da49e5718fbf6b85d09cbfcff7e",
+      "report_sha256": "9262c5186cbcfb3c12e408fc54437ea9eab4085c5fbbc4a0648b02b2bfd5b02f",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.597853,
+            1.696389,
+            2.443883
+          ],
+          "median_ms": 1.696389,
+          "p95_ms": 2.443883
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            40.813775,
+            32.044883,
+            47.225763
+          ],
+          "median_ms": 40.813775,
+          "p95_ms": 47.225763
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            217.946103,
+            206.097892,
+            205.365292
+          ],
+          "median_ms": 206.097892,
+          "p95_ms": 217.946103
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/missing",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "4ff1c17be6d4081fd0e58414d1f54abf81288eccf018f804b8486acd3bf19f63",
+      "report_sha256": "d2783226c460c4c9222c2d38e9894b03954832ba692e5d59b5a43355216f3631",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.732331,
+            0.964593,
+            1.033715
+          ],
+          "median_ms": 0.964593,
+          "p95_ms": 1.033715
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            37.198172,
+            27.887574,
+            35.971442
+          ],
+          "median_ms": 35.971442,
+          "p95_ms": 37.198172
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            99.179045,
+            104.526867,
+            98.59064
+          ],
+          "median_ms": 99.179045,
+          "p95_ms": 104.526867
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/added",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "36f9b7316018f8f978e5b7ee0e653cbf47916e6728d6bdfbdffe5b5dd5f33f01",
+      "report_sha256": "7ea5d3a8018752e429c0e1eb6fd84c34e0fe3baa52c6bcb5bcf6a6f61edc68f9",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.720568,
+            1.46318,
+            0.781643
+          ],
+          "median_ms": 0.781643,
+          "p95_ms": 1.46318
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            31.372184,
+            45.353764,
+            38.188629
+          ],
+          "median_ms": 38.188629,
+          "p95_ms": 45.353764
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            95.801814,
+            103.182688,
+            98.091345
+          ],
+          "median_ms": 98.091345,
+          "p95_ms": 103.182688
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/mixed",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "48005e4f9fa02fadd2be3172fbc99b28e66b850c5f15de0613d865cfec8e196c",
+      "report_sha256": "17fc90bf6400dadf49273fe8361e5814a923f5615853c2c6c8c85dee5f761972",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.752533,
+            1.349724,
+            1.321411
+          ],
+          "median_ms": 1.321411,
+          "p95_ms": 1.349724
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            30.986824,
+            34.861526,
+            41.025896
+          ],
+          "median_ms": 34.861526,
+          "p95_ms": 41.025896
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            100.59232,
+            98.319335,
+            95.818241
+          ],
+          "median_ms": 98.319335,
+          "p95_ms": 100.59232
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/ordered/duplicate-key",
+      "source_rows": 503,
+      "expected_status": "INVALID",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "1923f332f55728f30b75d0eecded4517bcd15ddbf91af858ae78995b6f15a810",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.508559,
+            1.362497,
+            1.643462
+          ],
+          "median_ms": 1.508559,
+          "p95_ms": 1.643462
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            3.179962,
+            2.974271,
+            3.46974
+          ],
+          "median_ms": 3.179962,
+          "p95_ms": 3.46974
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            3.242428,
+            3.089494,
+            3.03639
+          ],
+          "median_ms": 3.089494,
+          "p95_ms": 3.242428
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/same",
+      "source_rows": 503,
+      "expected_status": "PASS",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "daa98211c55594c4aed0610b97365603906de08a610de16cc958bbad9ce98610",
+      "report_sha256": "8b55388da6e92d1e881ddca195c3d6df6608cb77334fd696ecb185c495ff8d4f",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.124605,
+            0.721528,
+            0.97015
+          ],
+          "median_ms": 0.97015,
+          "p95_ms": 1.124605
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            40.917826,
+            33.34589,
+            27.796034
+          ],
+          "median_ms": 33.34589,
+          "p95_ms": 40.917826
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            101.630275,
+            97.142345,
+            95.901541
+          ],
+          "median_ms": 97.142345,
+          "p95_ms": 101.630275
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/edit-1",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "531965b140c8474879c3b7a5fe54987aabe40b25f444bb08f1933aedd58b16cd",
+      "report_sha256": "5b35b2f11e07d5cc37c03b7f5be40206ee772234f29ce161a49f5c2cf1084b3a",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.864461,
+            1.263386,
+            1.170466
+          ],
+          "median_ms": 1.170466,
+          "p95_ms": 1.263386
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            28.407456,
+            28.339032,
+            39.948525
+          ],
+          "median_ms": 28.407456,
+          "p95_ms": 39.948525
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            103.231889,
+            100.613873,
+            106.83694
+          ],
+          "median_ms": 103.231889,
+          "p95_ms": 106.83694
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/edit-10",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "4c001e6b777ce0cd71f479486688d677a519e7ff0daf59840f7ae48699ac5a26",
+      "report_sha256": "c566d23b3e678937cb721b7b11346a6c8c95463f9e7e27db4578464a9ac98210",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.724276,
+            1.114423,
+            0.920765
+          ],
+          "median_ms": 0.920765,
+          "p95_ms": 1.114423
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            41.197982,
+            39.30897,
+            30.674253
+          ],
+          "median_ms": 39.30897,
+          "p95_ms": 41.197982
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            192.347627,
+            99.906043,
+            109.898186
+          ],
+          "median_ms": 109.898186,
+          "p95_ms": 192.347627
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/edit-50",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "4334dec4aa7969b35dd0f8899ba5033d8320721e3894921421040fe8cdcdb71a",
+      "report_sha256": "2a634f8b288db677c01e0d27eca4fd9a75dade8b79ae16d5c51d9d5536b27be7",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.510387,
+            1.864285,
+            1.941827
+          ],
+          "median_ms": 1.864285,
+          "p95_ms": 1.941827
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            37.808848,
+            55.531789,
+            50.013362
+          ],
+          "median_ms": 50.013362,
+          "p95_ms": 55.531789
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            456.235696,
+            229.951108,
+            321.632793
+          ],
+          "median_ms": 321.632793,
+          "p95_ms": 456.235696
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/edit-100",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "6022da0779dd81b4add5b318e55bfdcaab23bafdc1bbfd5a3f818ae1fd782e15",
+      "report_sha256": "dc2d7a877121812ac086d263d2aef6728f76f89f87d1603731f08f2a55209de8",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.892366,
+            2.947642,
+            3.162468
+          ],
+          "median_ms": 3.162468,
+          "p95_ms": 6.892366
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            54.433188,
+            57.675003,
+            66.699929
+          ],
+          "median_ms": 57.675003,
+          "p95_ms": 66.699929
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            355.744763,
+            230.240336,
+            370.191316
+          ],
+          "median_ms": 355.744763,
+          "p95_ms": 370.191316
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/dense-same-length",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "00e18aada096439b04149a6fd037f304c06ab1cc4b13c195b238341adf6d2076",
+      "report_sha256": "1bcfbe4816cb828b326a0edb92dcd5210355e2848deb9e2df8a4881524202591",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.842124,
+            4.567534,
+            3.2584
+          ],
+          "median_ms": 3.2584,
+          "p95_ms": 4.567534
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            52.179432,
+            48.822357,
+            60.487746
+          ],
+          "median_ms": 52.179432,
+          "p95_ms": 60.487746
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            345.032841,
+            398.754688,
+            231.358838
+          ],
+          "median_ms": 345.032841,
+          "p95_ms": 398.754688
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/missing",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "c5a3720ecf1a1987e182db1284672bc33864b33030ffda476ff67e573fd5af28",
+      "report_sha256": "3844632bbaa0e49b345d7dd8f6b4571072a74f306e79b569e048be2d9d93022f",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.260515,
+            0.922391,
+            0.949558
+          ],
+          "median_ms": 0.949558,
+          "p95_ms": 1.260515
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            48.128679,
+            53.838039,
+            60.362532
+          ],
+          "median_ms": 53.838039,
+          "p95_ms": 60.362532
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            181.857713,
+            170.794124,
+            187.214352
+          ],
+          "median_ms": 181.857713,
+          "p95_ms": 187.214352
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/added",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "5279ceab975aae8ca41639358a9a01752f64b88651d8cff457612c917dd3782b",
+      "report_sha256": "ed38b38d7f2d939396182822bdc1214253f42f4cdcf76aa13e371f79bd284998",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.466356,
+            1.161558,
+            1.138315
+          ],
+          "median_ms": 1.161558,
+          "p95_ms": 1.466356
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            53.98606,
+            62.210117,
+            63.252979
+          ],
+          "median_ms": 62.210117,
+          "p95_ms": 63.252979
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            174.242571,
+            163.047303,
+            189.389659
+          ],
+          "median_ms": 174.242571,
+          "p95_ms": 189.389659
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/mixed",
+      "source_rows": 503,
+      "expected_status": "FAIL",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "6bff62a009261b449f1cfe0d28937b68031b0457dd5a85d7652eab62631dbb70",
+      "report_sha256": "e5bf08ef810d843afc459fcfe65c56d86229007237d6b347ea3f04f8fbf7fc88",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.120878,
+            0.949899,
+            1.129297
+          ],
+          "median_ms": 1.120878,
+          "p95_ms": 1.129297
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            49.284348,
+            60.647515,
+            55.468404
+          ],
+          "median_ms": 55.468404,
+          "p95_ms": 60.647515
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            181.887816,
+            171.092062,
+            194.038351
+          ],
+          "median_ms": 181.887816,
+          "p95_ms": 194.038351
+        }
+      }
+    },
+    {
+      "id": "small/s-and-p-500-companies/json/shuffled/duplicate-key",
+      "source_rows": 503,
+      "expected_status": "INVALID",
+      "source_sha256": "5203f6015f2b5c8477b4d8d5c899012ac4ea2c88f16bc98c2a59eb072d90d302",
+      "candidate_sha256": "6a8679b30fef3b20c1af850fa091ec8119f592dd1f4fa57f20167c41163dd4c3",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.616455,
+            3.044694,
+            2.394831
+          ],
+          "median_ms": 2.616455,
+          "p95_ms": 3.044694
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            7.463275,
+            6.343477,
+            6.467193
+          ],
+          "median_ms": 6.467193,
+          "p95_ms": 7.463275
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            6.951987,
+            7.647254,
+            7.011157
+          ],
+          "median_ms": 7.011157,
+          "p95_ms": 7.647254
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "report_sha256": "655c9ad55aeb4216ad173ded5998bfd1065349a25417f19390d727011d69cb59",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            5.822726,
+            6.317749,
+            8.461315
+          ],
+          "median_ms": 6.317749,
+          "p95_ms": 8.461315
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            46.800152,
+            38.896392,
+            42.90679
+          ],
+          "median_ms": 42.90679,
+          "p95_ms": 46.800152
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            225.111726,
+            232.87841,
+            220.483416
+          ],
+          "median_ms": 225.111726,
+          "p95_ms": 232.87841
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "795f12bc878e92751aabfefbc09b11039857bebfaf47ab2fa74bf94c5a7ac044",
+      "report_sha256": "e6b616ba84547755f3bd06758e8446cc3c2195a1de5534578f90206995523f8c",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            8.033123,
+            6.544703,
+            6.015624
+          ],
+          "median_ms": 6.544703,
+          "p95_ms": 8.033123
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            36.995008,
+            52.442747,
+            50.263288
+          ],
+          "median_ms": 50.263288,
+          "p95_ms": 52.442747
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            211.989801,
+            225.534236,
+            209.925424
+          ],
+          "median_ms": 211.989801,
+          "p95_ms": 225.534236
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "1b874b2dffe88e54cd314bd5aa8d0f272e27067811526f8a1076b1a8cc28581f",
+      "report_sha256": "c04b3db7cfdf1acb7c02113fe9ca016acdac8df6d3339d619c6679b90cb9e553",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            9.480176,
+            10.233432,
+            7.914154
+          ],
+          "median_ms": 9.480176,
+          "p95_ms": 10.233432
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            47.214837,
+            44.203467,
+            46.173261
+          ],
+          "median_ms": 46.173261,
+          "p95_ms": 47.214837
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            222.506319,
+            306.419705,
+            226.840541
+          ],
+          "median_ms": 226.840541,
+          "p95_ms": 306.419705
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "0339d106aca71694b20b84387604f8174696043d940bad7844e934f129e69f35",
+      "report_sha256": "6266864543c042cf9147571ec9085271f78e7e703ce9e63ab09a113722e64fb1",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            15.856974,
+            10.920651,
+            9.033862
+          ],
+          "median_ms": 10.920651,
+          "p95_ms": 15.856974
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            46.135835,
+            54.442668,
+            52.015941
+          ],
+          "median_ms": 52.015941,
+          "p95_ms": 54.442668
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            240.260459,
+            356.860661,
+            340.309838
+          ],
+          "median_ms": 340.309838,
+          "p95_ms": 356.860661
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "4a58130a70f459860751baff7060efec491a423c955ae65cd60f003a7782d3b4",
+      "report_sha256": "1dc5b1e7c969e7e35b5780244e9183e450cee4d7a06b49f7fd03f8ff4b015cea",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            13.223006,
+            15.197369,
+            15.537215
+          ],
+          "median_ms": 15.197369,
+          "p95_ms": 15.537215
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            50.968703,
+            60.38679,
+            48.0727
+          ],
+          "median_ms": 50.968703,
+          "p95_ms": 60.38679
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            383.093774,
+            382.367597,
+            393.257898
+          ],
+          "median_ms": 383.093774,
+          "p95_ms": 393.257898
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "8eebbd88a714d333635e10208e0ad50c92ea4549423fa03a407f0d06081cfb91",
+      "report_sha256": "6a8be1175e128b9ca107b53b55c0160200b371649c59742cea723f7888369d6c",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            9.537037,
+            14.194981,
+            15.966403
+          ],
+          "median_ms": 14.194981,
+          "p95_ms": 15.966403
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            43.930996,
+            54.684017,
+            62.947106
+          ],
+          "median_ms": 54.684017,
+          "p95_ms": 62.947106
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            431.838653,
+            424.075023,
+            403.709412
+          ],
+          "median_ms": 424.075023,
+          "p95_ms": 431.838653
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "91b64d6aa161806d371f08d26d9f62a838065302a9dd4c3007aeab4da0e3d068",
+      "report_sha256": "4d1225ebc49f5794353da93e0318de26ee7b5955500640b6bd2ed0cca4b0c71a",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.851787,
+            8.857743,
+            6.886559
+          ],
+          "median_ms": 6.886559,
+          "p95_ms": 8.857743
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            47.179419,
+            43.926367,
+            51.565747
+          ],
+          "median_ms": 47.179419,
+          "p95_ms": 51.565747
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            228.160338,
+            222.066887,
+            219.189084
+          ],
+          "median_ms": 222.066887,
+          "p95_ms": 228.160338
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "4fcee5be497c6f21d432ce82f0303282dfb020428f727e397abdb292772831fb",
+      "report_sha256": "f159c0239b9d015dc75ac7dd9d52f799ddb2cfadfa29add93d82ed791d7e5c9d",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            5.499497,
+            7.870673,
+            6.333565
+          ],
+          "median_ms": 6.333565,
+          "p95_ms": 7.870673
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            41.353013,
+            52.046842,
+            51.704154
+          ],
+          "median_ms": 51.704154,
+          "p95_ms": 52.046842
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            228.301163,
+            224.094621,
+            226.576618
+          ],
+          "median_ms": 226.576618,
+          "p95_ms": 228.301163
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "4d2c25f161146551ff982bd30d206c2200c2060dea00a18d1418d6e3e96203ee",
+      "report_sha256": "aca95dccda2649f45d8cefb2fb9f1e6c382603294a9f297842b7944079d0f559",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.417831,
+            7.466629,
+            7.088113
+          ],
+          "median_ms": 7.088113,
+          "p95_ms": 7.466629
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            45.221361,
+            52.293197,
+            43.053169
+          ],
+          "median_ms": 45.221361,
+          "p95_ms": 52.293197
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            211.347524,
+            215.751948,
+            216.432758
+          ],
+          "median_ms": 215.751948,
+          "p95_ms": 216.432758
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/ordered/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "40bf4ca8654a9aa79224e1ae448c3edca6356aab9e14baf3234aff1e5d4715ec",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            5.018594,
+            4.299796,
+            6.857914
+          ],
+          "median_ms": 5.018594,
+          "p95_ms": 6.857914
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            8.912692,
+            9.840485,
+            11.876499
+          ],
+          "median_ms": 9.840485,
+          "p95_ms": 11.876499
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            9.176826,
+            8.981523,
+            9.769408
+          ],
+          "median_ms": 9.176826,
+          "p95_ms": 9.769408
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "774f74cac17c21d2efde10e093731ab0c22519b847608b3c253fe569d430775a",
+      "report_sha256": "a569498e85d35e2192f91b42f6cda63dcabefeaae0f661e26bbbae5b4cefd9bf",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.68557,
+            6.942017,
+            8.870649
+          ],
+          "median_ms": 6.942017,
+          "p95_ms": 8.870649
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            44.402219,
+            44.916704,
+            42.816671
+          ],
+          "median_ms": 44.402219,
+          "p95_ms": 44.916704
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            211.850885,
+            217.628774,
+            227.978287
+          ],
+          "median_ms": 217.628774,
+          "p95_ms": 227.978287
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "87f732d5683c5769e655cb7d075407acd0dea759015e4ae103400ab82e683f7b",
+      "report_sha256": "33cb7834965736fde7293ced2dcc228fcb61a3a8b80a16901df4b97abb25b400",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.767797,
+            5.943491,
+            8.260828
+          ],
+          "median_ms": 6.767797,
+          "p95_ms": 8.260828
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            36.208221,
+            48.269001,
+            41.520637
+          ],
+          "median_ms": 41.520637,
+          "p95_ms": 48.269001
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            219.508629,
+            214.88184,
+            216.02482
+          ],
+          "median_ms": 216.02482,
+          "p95_ms": 219.508629
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "23fd00f18863ec6f3d89346ae7989dcd05bb1455b2ec158a6124cc7abcfac3b9",
+      "report_sha256": "943a4552a8106346b443c012e7e08174b0649eb92a5e442236ff0d6dd61bb1e8",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.763207,
+            7.14435,
+            8.346418
+          ],
+          "median_ms": 7.14435,
+          "p95_ms": 8.346418
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            44.035461,
+            41.455049,
+            39.1456
+          ],
+          "median_ms": 41.455049,
+          "p95_ms": 44.035461
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            234.911144,
+            330.300863,
+            223.844057
+          ],
+          "median_ms": 234.911144,
+          "p95_ms": 330.300863
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "fd4b63c01d6d5d084999594f99300d9b566e03075f9eaa1e2bbda7aefc8957e1",
+      "report_sha256": "0a7e0a40878dca73bbe08a06c9cc1db4846e76bc36ef2f61160656e978e1aba2",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            12.35095,
+            10.366685,
+            10.363815
+          ],
+          "median_ms": 10.366685,
+          "p95_ms": 12.35095
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            52.690342,
+            145.213438,
+            42.335123
+          ],
+          "median_ms": 52.690342,
+          "p95_ms": 145.213438
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            245.530031,
+            248.019012,
+            356.646263
+          ],
+          "median_ms": 248.019012,
+          "p95_ms": 356.646263
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "26149f56359a21c791edbd3d7e0b0aec843e55d8cc21dc9f8a983e477028f059",
+      "report_sha256": "41882d1965b26b6d5721b6a047451bbd98c65aacddc4b2464c47fc8f13e2111e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            15.765411,
+            12.239141,
+            12.060633
+          ],
+          "median_ms": 12.239141,
+          "p95_ms": 15.765411
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            153.365154,
+            135.99245,
+            153.192306
+          ],
+          "median_ms": 153.192306,
+          "p95_ms": 153.365154
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            278.113822,
+            283.278938,
+            383.242539
+          ],
+          "median_ms": 283.278938,
+          "p95_ms": 383.242539
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "151dd2b36441b931ce9ec94f2144118a3a321fa4ab15276239aa5bf033077cc1",
+      "report_sha256": "00258e711e95a8ce2af5f15084a0be9813bb55d3d19b0d86a01226e46d4b7d33",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            12.218237,
+            11.666493,
+            11.427623
+          ],
+          "median_ms": 11.666493,
+          "p95_ms": 12.218237
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            53.340076,
+            57.194754,
+            53.783417
+          ],
+          "median_ms": 53.783417,
+          "p95_ms": 57.194754
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            358.067024,
+            392.965788,
+            402.143389
+          ],
+          "median_ms": 392.965788,
+          "p95_ms": 402.143389
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "b321b8326fc15b25d0c4e36679c686dfc2cb0bb32f562006285057b91d27afec",
+      "report_sha256": "eb8c6e6d091f00c0e2f49b56eb84a3ce395b77140fbdd8bd934de946d0584a03",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.488306,
+            6.308313,
+            6.780511
+          ],
+          "median_ms": 6.488306,
+          "p95_ms": 6.780511
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            42.238386,
+            47.647686,
+            52.387276
+          ],
+          "median_ms": 47.647686,
+          "p95_ms": 52.387276
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            212.618199,
+            222.379149,
+            213.316719
+          ],
+          "median_ms": 213.316719,
+          "p95_ms": 222.379149
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "d6278350296eb8ab16fa95cd36c4cca8d9ac28f777b0b460a6f38f1c68cac6cc",
+      "report_sha256": "cbbe0353b2d24238f7a9fd65cc0fd24de5baac7f7f860162fc6077636a071470",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            24.097753,
+            7.093332,
+            7.921474
+          ],
+          "median_ms": 7.921474,
+          "p95_ms": 24.097753
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            63.026887,
+            49.740336,
+            56.733328
+          ],
+          "median_ms": 56.733328,
+          "p95_ms": 63.026887
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            218.69975,
+            217.655893,
+            267.783795
+          ],
+          "median_ms": 218.69975,
+          "p95_ms": 267.783795
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "6e1079f628593560d7d65b9543842dc3f29ae64893c5b1f8aa2ec95f6ca135f8",
+      "report_sha256": "1c2c43fa96361740245c87f011717421c3370227f596760f993208b53c25870d",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            7.508444,
+            8.047001,
+            6.419853
+          ],
+          "median_ms": 7.508444,
+          "p95_ms": 8.047001
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            49.575953,
+            47.00374,
+            44.559198
+          ],
+          "median_ms": 47.00374,
+          "p95_ms": 49.575953
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            211.267978,
+            228.3118,
+            235.842831
+          ],
+          "median_ms": 228.3118,
+          "p95_ms": 235.842831
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/csv/shuffled/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "bb9e05eaf419a4031b08ecbfa6aa4daf0ee1d08d5cf16c14998b3593c59871f8",
+      "candidate_sha256": "95b259438cc307f5ac923b5955211e1e8e0feabebfccc51559213019181d04ee",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            4.387387,
+            6.089154,
+            4.809923
+          ],
+          "median_ms": 4.809923,
+          "p95_ms": 6.089154
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            8.112139,
+            7.97671,
+            8.823853
+          ],
+          "median_ms": 8.112139,
+          "p95_ms": 8.823853
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            8.111774,
+            8.24811,
+            9.269036
+          ],
+          "median_ms": 8.24811,
+          "p95_ms": 9.269036
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "report_sha256": "5232923d3b2114214da4312d180af3a1f516567ecbb9f5a1c547ccc744d62799",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.719119,
+            1.164528,
+            0.794312
+          ],
+          "median_ms": 0.794312,
+          "p95_ms": 1.164528
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            38.446532,
+            91.737369,
+            45.020765
+          ],
+          "median_ms": 45.020765,
+          "p95_ms": 91.737369
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            212.405543,
+            208.172397,
+            206.371275
+          ],
+          "median_ms": 208.172397,
+          "p95_ms": 212.405543
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "6908c076d0804fc3404cf3f46ab926d2f5a2be2f78975f0cf31582589dc104c0",
+      "report_sha256": "bd150ee041108526f412e508590d80a161a5836a8d1b9d50838455d7f7349d66",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.748145,
+            0.73219,
+            0.81022
+          ],
+          "median_ms": 0.748145,
+          "p95_ms": 0.81022
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            41.34256,
+            40.821322,
+            41.457202
+          ],
+          "median_ms": 41.34256,
+          "p95_ms": 41.457202
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            227.103699,
+            208.471089,
+            204.265113
+          ],
+          "median_ms": 208.471089,
+          "p95_ms": 227.103699
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "a2ac7b1d7d05416e37ad427554ab8f49a96f9f026744bb4378ab00ae62ff8154",
+      "report_sha256": "5690c76b498c2e95129442582b35e235c69b2153611545905d4ed52f906b71e2",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.88362,
+            1.611679,
+            1.388965
+          ],
+          "median_ms": 1.388965,
+          "p95_ms": 1.611679
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            43.373282,
+            46.768247,
+            41.319359
+          ],
+          "median_ms": 43.373282,
+          "p95_ms": 46.768247
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            230.098399,
+            222.836573,
+            220.346021
+          ],
+          "median_ms": 222.836573,
+          "p95_ms": 230.098399
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "dab15db8c0e8b900551acb23bbbe3a868075cb5da617ef7538ee4cc3c1fe2228",
+      "report_sha256": "c787a830da9b5e26e81b6a0e4635ddef3e78ab24c03affa10102a806e80eceb5",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.714178,
+            1.791123,
+            2.644886
+          ],
+          "median_ms": 1.791123,
+          "p95_ms": 2.644886
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            38.715286,
+            51.312845,
+            53.047828
+          ],
+          "median_ms": 51.312845,
+          "p95_ms": 53.047828
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            331.092562,
+            329.157513,
+            407.719421
+          ],
+          "median_ms": 331.092562,
+          "p95_ms": 407.719421
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "c5295099697eb9c873a90110e3052e53786dd6cbcb315d4ff6a3756d16f5ea2f",
+      "report_sha256": "1cb37e7b2de85ee9b52b82b58247d91b342fdd9bb30ddff303fcef0032d367da",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.642348,
+            3.212814,
+            3.16
+          ],
+          "median_ms": 3.212814,
+          "p95_ms": 3.642348
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            50.755983,
+            48.308114,
+            45.466491
+          ],
+          "median_ms": 48.308114,
+          "p95_ms": 50.755983
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            416.181526,
+            391.536999,
+            273.742803
+          ],
+          "median_ms": 391.536999,
+          "p95_ms": 416.181526
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "5a52901eab296523d2cc5a72296cbe6112e0fb13b81801bfa70eb20b3428a25c",
+      "report_sha256": "9db46fec17c70c2bc153acd6110c1c5a5170df6b0166b21440efa8115fde8cab",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.113611,
+            2.515343,
+            4.189455
+          ],
+          "median_ms": 3.113611,
+          "p95_ms": 4.189455
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            39.995923,
+            150.829148,
+            48.655359
+          ],
+          "median_ms": 48.655359,
+          "p95_ms": 150.829148
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            272.962121,
+            276.426509,
+            397.511325
+          ],
+          "median_ms": 276.426509,
+          "p95_ms": 397.511325
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "39396c8a549bf64d1ed7fe77e47ddac5e2c8b6d9a46925ec41ab9376ed0e20d0",
+      "report_sha256": "24d28b82906520680c84367253c2ec1a1660b560deaa3d9dd88dd5ce425fc488",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            0.794058,
+            0.962074,
+            0.837137
+          ],
+          "median_ms": 0.837137,
+          "p95_ms": 0.962074
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            38.085708,
+            48.025757,
+            35.210792
+          ],
+          "median_ms": 38.085708,
+          "p95_ms": 48.025757
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            196.225306,
+            214.600777,
+            208.878879
+          ],
+          "median_ms": 208.878879,
+          "p95_ms": 214.600777
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "8ff615d364926b43f3e26e58944f4d994d0014054a82d680ac9fc0709563787d",
+      "report_sha256": "a6dab4bce30a07265c269a3de53a4bfe34dfa037d529b417ce5f61741d6a9cd3",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.082143,
+            1.570455,
+            1.081145
+          ],
+          "median_ms": 1.082143,
+          "p95_ms": 1.570455
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            37.863161,
+            45.039408,
+            36.596641
+          ],
+          "median_ms": 37.863161,
+          "p95_ms": 45.039408
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            199.556318,
+            205.778065,
+            203.303475
+          ],
+          "median_ms": 203.303475,
+          "p95_ms": 205.778065
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "d13afeebfa50c9fcd402de02bbaf25418514a8789b5b10bbce4026fe668aeafe",
+      "report_sha256": "1982365c2efdee14a1ca8237fb3c98fdc070967ac0a1ef443fee79e707f6cdc9",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.231064,
+            0.91422,
+            0.870848
+          ],
+          "median_ms": 0.91422,
+          "p95_ms": 1.231064
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            38.782791,
+            40.937289,
+            42.809561
+          ],
+          "median_ms": 40.937289,
+          "p95_ms": 42.809561
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            215.847751,
+            204.713103,
+            209.596944
+          ],
+          "median_ms": 209.596944,
+          "p95_ms": 215.847751
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/ordered/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "3f0d6b8f7476e891851f82378bae80da1b32cf0680860794c3f2cdbdc06753f7",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.499998,
+            2.280863,
+            2.430338
+          ],
+          "median_ms": 2.430338,
+          "p95_ms": 3.499998
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            7.300462,
+            5.577303,
+            5.749983
+          ],
+          "median_ms": 5.749983,
+          "p95_ms": 7.300462
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            6.085005,
+            6.863391,
+            5.312606
+          ],
+          "median_ms": 6.085005,
+          "p95_ms": 6.863391
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "8274214920eef55fd351dad90f4ba3ea8e0b063cfc1ecfcedc2a1ff4e2944a41",
+      "report_sha256": "49499ee772e67d9bf0676a0aca4688584e9198e8d07ebbd1cc1657ea1b70c844",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.088842,
+            0.850437,
+            0.945996
+          ],
+          "median_ms": 0.945996,
+          "p95_ms": 1.088842
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            33.566024,
+            52.526548,
+            61.920293
+          ],
+          "median_ms": 52.526548,
+          "p95_ms": 61.920293
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            230.820694,
+            213.989922,
+            236.973958
+          ],
+          "median_ms": 230.820694,
+          "p95_ms": 236.973958
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "41f7fbc6d5f3608f6f42645f6f8931a7ba9b8e651574eb988bfece4bad496790",
+      "report_sha256": "02f5b63d48810b495d88b18ab8b4d6e0c249ca32b8df87df2af551c93604b974",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.034392,
+            1.012145,
+            1.060814
+          ],
+          "median_ms": 1.034392,
+          "p95_ms": 1.060814
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            35.450557,
+            41.727319,
+            50.004901
+          ],
+          "median_ms": 41.727319,
+          "p95_ms": 50.004901
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            228.477943,
+            214.275283,
+            234.730633
+          ],
+          "median_ms": 228.477943,
+          "p95_ms": 234.730633
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "32e2bbf6a3995b634cc79edf78056ac26c9e5c5f356d061dce5cce493d5bf235",
+      "report_sha256": "4a84857f0819cdc8a402fef4d413fa60b50964fbb9bf7e45bef72151cd11fcb9",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.407196,
+            1.107532,
+            4.223063
+          ],
+          "median_ms": 1.407196,
+          "p95_ms": 4.223063
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            42.132685,
+            44.458282,
+            54.649206
+          ],
+          "median_ms": 44.458282,
+          "p95_ms": 54.649206
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            218.258177,
+            312.247103,
+            234.023592
+          ],
+          "median_ms": 234.023592,
+          "p95_ms": 312.247103
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "a5dd5f609864dad08d3221fae45d407adad976072a4aa2fe4779deead51231a4",
+      "report_sha256": "b2e045532719895d9b10fd5d02dbe0ae1460085d6f50289d1a96792a062d3499",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.832676,
+            2.61289,
+            2.207831
+          ],
+          "median_ms": 2.61289,
+          "p95_ms": 2.832676
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            38.10809,
+            47.704201,
+            43.679682
+          ],
+          "median_ms": 43.679682,
+          "p95_ms": 47.704201
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            246.423511,
+            340.560841,
+            341.295751
+          ],
+          "median_ms": 340.560841,
+          "p95_ms": 341.295751
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "f5c8a2a4b3117626b595205e46afea222a121f8716fb898ca1e5e749af24f54f",
+      "report_sha256": "21ef06d204b518d54070f5be5219789494a86eff42a7b34fb36f28483040ff6c",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.69775,
+            2.775362,
+            5.555257
+          ],
+          "median_ms": 3.69775,
+          "p95_ms": 5.555257
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            46.893372,
+            49.196007,
+            45.597671
+          ],
+          "median_ms": 46.893372,
+          "p95_ms": 49.196007
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            384.581617,
+            383.901907,
+            373.967444
+          ],
+          "median_ms": 383.901907,
+          "p95_ms": 384.581617
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "c7293f0da213626be4324e62794fdf5b6c0d176b14c033e08fa2f1d48c5af0f4",
+      "report_sha256": "bc42c59c5105ed2635da94d99ef7dbf005d95e551d36f8139ff3cd360d2f101b",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.641402,
+            2.742673,
+            3.313509
+          ],
+          "median_ms": 3.313509,
+          "p95_ms": 3.641402
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            49.009564,
+            49.391203,
+            51.768679
+          ],
+          "median_ms": 49.391203,
+          "p95_ms": 51.768679
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            378.3929,
+            388.923774,
+            401.399315
+          ],
+          "median_ms": 388.923774,
+          "p95_ms": 401.399315
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "77e5c7aa5cb689588191ccb0d81b1884e639455cd4f31e0d40632ae286af82b3",
+      "report_sha256": "0dc4b1603823ea6c061d4e2d29a3e686323cd84a3669ff08cce466a239b2f2fa",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.674947,
+            1.043431,
+            1.127095
+          ],
+          "median_ms": 1.127095,
+          "p95_ms": 1.674947
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            52.329106,
+            53.294913,
+            44.863912
+          ],
+          "median_ms": 52.329106,
+          "p95_ms": 53.294913
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            336.742816,
+            209.440007,
+            218.214347
+          ],
+          "median_ms": 218.214347,
+          "p95_ms": 336.742816
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "4d5f1279f9e6c2de46dd19de51fac76d078950f3499576531dbb40efbde30197",
+      "report_sha256": "7688ad9546f9a855812194cfc364dd689f9251dbdbeca1298f4ca513132b3ac9",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.023414,
+            5.71887,
+            1.094186
+          ],
+          "median_ms": 1.094186,
+          "p95_ms": 5.71887
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            49.620344,
+            41.520094,
+            54.905446
+          ],
+          "median_ms": 49.620344,
+          "p95_ms": 54.905446
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            214.930799,
+            226.089076,
+            214.852583
+          ],
+          "median_ms": 214.930799,
+          "p95_ms": 226.089076
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "40c0ae573624aac007cfa8c0b9c83ded906422052f33ec525ee47e04db874433",
+      "report_sha256": "3f4606f490a9246cce4415420464ac1cca670d143745c3d6a157cd4855f46bfa",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            1.567075,
+            1.412361,
+            2.899784
+          ],
+          "median_ms": 1.567075,
+          "p95_ms": 2.899784
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            38.660041,
+            41.725704,
+            46.994129
+          ],
+          "median_ms": 41.725704,
+          "p95_ms": 46.994129
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            216.548742,
+            210.862284,
+            212.568042
+          ],
+          "median_ms": 212.568042,
+          "p95_ms": 216.548742
+        }
+      }
+    },
+    {
+      "id": "small/finance-vix/json/shuffled/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "e096c2c78a65a036eb53a2d2147acad2ffa8e2bc161b5770faf8963d60de05d9",
+      "candidate_sha256": "7a1c68fe137a3f0578525db51df2212033b756d41528dcbbe7ae398e2f35f76f",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.618497,
+            3.841215,
+            2.740505
+          ],
+          "median_ms": 2.740505,
+          "p95_ms": 3.841215
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            5.331049,
+            8.69409,
+            5.640521
+          ],
+          "median_ms": 5.640521,
+          "p95_ms": 8.69409
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            5.914544,
+            8.714831,
+            7.805045
+          ],
+          "median_ms": 7.805045,
+          "p95_ms": 8.714831
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "report_sha256": "2450e044a260e0ce7590486e55a7f92be2214fa2679d6271cf0267d9ec9fa226",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            11.57034,
+            14.930174,
+            10.309559
+          ],
+          "median_ms": 11.57034,
+          "p95_ms": 14.930174
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            83.599881,
+            88.285095,
+            92.100711
+          ],
+          "median_ms": 88.285095,
+          "p95_ms": 92.100711
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            452.105543,
+            448.514847,
+            452.833573
+          ],
+          "median_ms": 452.105543,
+          "p95_ms": 452.833573
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "7c0e95a35abc5605435b7b8779a99bedc31da68823fa824f0172557fe9efdd10",
+      "report_sha256": "53d03de49aaaaa4caacd8fa72eca43566f80157c276f02fe2c5fd6af869c5334",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            12.178547,
+            12.904773,
+            28.044259
+          ],
+          "median_ms": 12.904773,
+          "p95_ms": 28.044259
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            122.090077,
+            88.313796,
+            102.389939
+          ],
+          "median_ms": 102.389939,
+          "p95_ms": 122.090077
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            469.785984,
+            458.703049,
+            467.076167
+          ],
+          "median_ms": 467.076167,
+          "p95_ms": 469.785984
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "3725c86c31fffde18ed91a6261a5d9f509700af52fc6f5cc04028c25f71017f5",
+      "report_sha256": "19f4b193d92280384753b2f1bf704ddf550502169f55a22bfabe07825779329a",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            13.76995,
+            13.546807,
+            21.289545
+          ],
+          "median_ms": 13.76995,
+          "p95_ms": 21.289545
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            88.11865,
+            90.37199,
+            96.300275
+          ],
+          "median_ms": 90.37199,
+          "p95_ms": 96.300275
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            561.138201,
+            481.570068,
+            558.396028
+          ],
+          "median_ms": 558.396028,
+          "p95_ms": 561.138201
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "fd0717000becad226c9f1caf320cddcde00bd59049314ab418e81df3237b09f9",
+      "report_sha256": "dbafad4e555649536b64de90111f7cc57d47d3d2ff9195773d49e5165b8a906c",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            19.516467,
+            25.201058,
+            28.64619
+          ],
+          "median_ms": 25.201058,
+          "p95_ms": 28.64619
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            100.481743,
+            110.948995,
+            97.415201
+          ],
+          "median_ms": 100.481743,
+          "p95_ms": 110.948995
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            804.932637,
+            737.843744,
+            799.311007
+          ],
+          "median_ms": 799.311007,
+          "p95_ms": 804.932637
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "74441968d23a833bac5b4aafe9771bbf36eb24723245bb7928bd33a96a41f66b",
+      "report_sha256": "23f3a851de145d56f5d45dbde28dc550621131779d7a7ba255e8adfff2eb084e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            21.840397,
+            29.529205,
+            24.430409
+          ],
+          "median_ms": 24.430409,
+          "p95_ms": 29.529205
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            111.550936,
+            106.040306,
+            128.195435
+          ],
+          "median_ms": 111.550936,
+          "p95_ms": 128.195435
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            923.123067,
+            1002.855159,
+            1023.976469
+          ],
+          "median_ms": 1002.855159,
+          "p95_ms": 1023.976469
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "1f3d8f348647e088e8d3468aecd8d6434b20bf9eef3bdae1e8e4541f10797b54",
+      "report_sha256": "22306e37de8fd9f8a707e2cb1e4455f667cfef7280b07af46b917f770c330f3f",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            19.083324,
+            26.138648,
+            175.584608
+          ],
+          "median_ms": 26.138648,
+          "p95_ms": 175.584608
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            104.67342,
+            106.353609,
+            115.977739
+          ],
+          "median_ms": 106.353609,
+          "p95_ms": 115.977739
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            1000.467205,
+            963.028903,
+            882.316918
+          ],
+          "median_ms": 963.028903,
+          "p95_ms": 1000.467205
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "bf745b7dcf6f8f94ac1bef34440020b33fe4a32453349ef7a46350bc36a6e0c0",
+      "report_sha256": "f2020ad298dd77d6f0966b761e3a24c3ffd8901546e23813196b9f2b7c3e06c7",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            13.607504,
+            17.526995,
+            14.673996
+          ],
+          "median_ms": 14.673996,
+          "p95_ms": 17.526995
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            91.942116,
+            95.054543,
+            91.571162
+          ],
+          "median_ms": 91.942116,
+          "p95_ms": 95.054543
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            448.283777,
+            462.030396,
+            463.802701
+          ],
+          "median_ms": 462.030396,
+          "p95_ms": 463.802701
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "4eeb864e10c2d91f5a45adf63772f0e87c4354e4257f14529289c2551590124e",
+      "report_sha256": "7e4516aace20575db7266141608c13113792598c2d53a6f9f06b47707f67aba8",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            12.384352,
+            13.286658,
+            13.540901
+          ],
+          "median_ms": 13.286658,
+          "p95_ms": 13.540901
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            91.154727,
+            84.501709,
+            88.980981
+          ],
+          "median_ms": 88.980981,
+          "p95_ms": 91.154727
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            482.447518,
+            459.344582,
+            447.365927
+          ],
+          "median_ms": 459.344582,
+          "p95_ms": 482.447518
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "14b3bbf911c401eed1942e7adcf1b554d6689130f0afc9009028d18ebe5450c6",
+      "report_sha256": "98f8c416111cc1b00323c7d4ac17536246211bafddac5844c464ab0cb2143a4d",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            11.851767,
+            16.407626,
+            11.639807
+          ],
+          "median_ms": 11.851767,
+          "p95_ms": 16.407626
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            88.12145,
+            86.726592,
+            86.019208
+          ],
+          "median_ms": 86.726592,
+          "p95_ms": 88.12145
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            471.193065,
+            458.980325,
+            447.867963
+          ],
+          "median_ms": 458.980325,
+          "p95_ms": 471.193065
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/ordered/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "225f9eed7147e510474d596320517e8fb6e26b8ca2c1920c68500ca90453a5c7",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            13.815289,
+            9.301504,
+            20.80394
+          ],
+          "median_ms": 13.815289,
+          "p95_ms": 20.80394
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            18.513634,
+            15.507266,
+            35.584947
+          ],
+          "median_ms": 18.513634,
+          "p95_ms": 35.584947
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            16.226281,
+            13.449428,
+            16.849783
+          ],
+          "median_ms": 16.226281,
+          "p95_ms": 16.849783
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "fce9913780cf86b4e3c0176c6ca0821e32129e1e840ef0a80d656a013c5b4753",
+      "report_sha256": "6a019c6d4aa70a90b622ec6a0385f6e79ba2057d85b7bf97d3569e5a5f9f058a",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            13.695177,
+            16.258954,
+            12.168261
+          ],
+          "median_ms": 13.695177,
+          "p95_ms": 16.258954
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            88.994754,
+            93.112104,
+            89.114288
+          ],
+          "median_ms": 89.114288,
+          "p95_ms": 93.112104
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            450.225964,
+            452.28877,
+            454.290985
+          ],
+          "median_ms": 452.28877,
+          "p95_ms": 454.290985
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "bea9213f86c8b283b3da628b01088d053bf9d826dc3ace05a34f4f696d6a4059",
+      "report_sha256": "9f8ee6025b3d4ef8eec984b56db47b7b4807e44975dd0a87299988f330133b70",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            11.041718,
+            19.50502,
+            14.025672
+          ],
+          "median_ms": 14.025672,
+          "p95_ms": 19.50502
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            83.629849,
+            87.841563,
+            91.977377
+          ],
+          "median_ms": 87.841563,
+          "p95_ms": 91.977377
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            489.138394,
+            559.278714,
+            455.461464
+          ],
+          "median_ms": 489.138394,
+          "p95_ms": 559.278714
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "beb6353b7bb7ac6f847e21a2e61343d182d89cf950cd47037893a7cf3140eb40",
+      "report_sha256": "c80bf25d6960ff9bf52bb6185426a1417fff17b7f1e08d466e058c6f36e8ed0d",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            23.497041,
+            17.160495,
+            14.960595
+          ],
+          "median_ms": 17.160495,
+          "p95_ms": 23.497041
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            95.07078,
+            91.812511,
+            104.70984
+          ],
+          "median_ms": 95.07078,
+          "p95_ms": 104.70984
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            617.890986,
+            492.768908,
+            582.280755
+          ],
+          "median_ms": 582.280755,
+          "p95_ms": 617.890986
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "ddace3c8d29befd51cb7bf4718dd7e384c58c5517f372e406cd1c1702d18fe5c",
+      "report_sha256": "b6f72c5b3cfcaaac0a41bb3534dda49d3fe447abbdae3f8da153c2120e708cd7",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            24.500602,
+            19.131969,
+            21.830505
+          ],
+          "median_ms": 21.830505,
+          "p95_ms": 24.500602
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            182.181781,
+            103.488138,
+            102.643904
+          ],
+          "median_ms": 103.488138,
+          "p95_ms": 182.181781
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            824.208692,
+            822.095557,
+            743.7917
+          ],
+          "median_ms": 822.095557,
+          "p95_ms": 824.208692
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "af753ed27661daa4fbecbc4854f561ff3dd7615b2d344a465bba196d336cbb79",
+      "report_sha256": "09980f9f40f10ab92dd83357a4eef3e8800a632effae404139bf6e3db1c60aef",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            22.111192,
+            28.257567,
+            23.474345
+          ],
+          "median_ms": 23.474345,
+          "p95_ms": 28.257567
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            115.275395,
+            115.657529,
+            341.497017
+          ],
+          "median_ms": 115.657529,
+          "p95_ms": 341.497017
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            895.803986,
+            1219.988596,
+            1152.028255
+          ],
+          "median_ms": 1152.028255,
+          "p95_ms": 1219.988596
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "5bb6a186d7cd5b0f10968f9f6381c3b2f9962b9c4c40fc78527c80d5447028c8",
+      "report_sha256": "003884772112beec103987b1eb64d96c4830006da49e7f850a3652bce98fde3e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            24.546767,
+            20.695599,
+            31.239863
+          ],
+          "median_ms": 24.546767,
+          "p95_ms": 31.239863
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            101.406653,
+            107.463587,
+            106.693864
+          ],
+          "median_ms": 106.693864,
+          "p95_ms": 107.463587
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            944.246229,
+            947.834394,
+            1026.883162
+          ],
+          "median_ms": 947.834394,
+          "p95_ms": 1026.883162
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "debe1da18dfd03a4b37367f65568ed32378f9b2ec71da9a61bd262c0dd7bf9b7",
+      "report_sha256": "c0c2989013cf139a7d16f482e8ccc6097820ef8f38b0275d956e5a5734eda29a",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            12.244538,
+            16.82188,
+            14.75688
+          ],
+          "median_ms": 14.75688,
+          "p95_ms": 16.82188
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            86.272942,
+            88.556483,
+            105.419488
+          ],
+          "median_ms": 88.556483,
+          "p95_ms": 105.419488
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            460.93615,
+            536.896756,
+            452.982859
+          ],
+          "median_ms": 460.93615,
+          "p95_ms": 536.896756
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "fb76bccd7202daa4b4bb316cb72cec8a5ed915b6876ce3c96cc0f4be2a608509",
+      "report_sha256": "bbeab83650141ed6b8ee05a1b89eee024da5044233fae16889328668884d05f6",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            11.589436,
+            15.279013,
+            12.690749
+          ],
+          "median_ms": 12.690749,
+          "p95_ms": 15.279013
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            86.030751,
+            87.933415,
+            90.411574
+          ],
+          "median_ms": 87.933415,
+          "p95_ms": 90.411574
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            443.330011,
+            452.543711,
+            452.919396
+          ],
+          "median_ms": 452.543711,
+          "p95_ms": 452.919396
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "a8fd0620e673ad726218b95b756e78ab5cccf75ff6cc31aa879635981feed377",
+      "report_sha256": "d09d75b44386a7083f1ea553c9452f05022618ef354e8cb12f17cf234ffe52ef",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            12.839879,
+            14.561361,
+            13.414202
+          ],
+          "median_ms": 13.414202,
+          "p95_ms": 14.561361
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            84.969572,
+            111.812893,
+            85.145694
+          ],
+          "median_ms": 85.145694,
+          "p95_ms": 111.812893
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            520.944141,
+            586.655234,
+            450.359784
+          ],
+          "median_ms": 520.944141,
+          "p95_ms": 586.655234
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/csv/shuffled/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "4458e0f54e3e33e546e9a8cb76aeb7dd0d62d3db5539f517252ba77281b09a31",
+      "candidate_sha256": "e071868cc1828251e975e9bc0eaf24e4237529faf48b4d5ef4ba20e2cdac183a",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            9.860848,
+            9.844902,
+            7.947553
+          ],
+          "median_ms": 9.844902,
+          "p95_ms": 9.860848
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            15.469368,
+            14.261839,
+            14.462297
+          ],
+          "median_ms": 14.462297,
+          "p95_ms": 15.469368
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            15.294876,
+            19.490298,
+            15.046201
+          ],
+          "median_ms": 15.294876,
+          "p95_ms": 19.490298
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "report_sha256": "9fb18c141a373c2b7c8d7fbcc3721642111161d3e56b544cee9a2f6907a613d4",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            23.470314,
+            25.459153,
+            27.811142
+          ],
+          "median_ms": 25.459153,
+          "p95_ms": 27.811142
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            89.453578,
+            84.124047,
+            74.806536
+          ],
+          "median_ms": 84.124047,
+          "p95_ms": 89.453578
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            432.473373,
+            427.492378,
+            439.052818
+          ],
+          "median_ms": 432.473373,
+          "p95_ms": 439.052818
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "65b9c8cba7ab21d9aa6ef0e0007627e38b468f0d0b9798a9b1666cbfa576eabb",
+      "report_sha256": "2e91c917de9681d7b6fc6b90430dbcec94ef8b8e45c53a57422130fc244dde60",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            23.796276,
+            21.577343,
+            22.674512
+          ],
+          "median_ms": 22.674512,
+          "p95_ms": 23.796276
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            83.607968,
+            78.261502,
+            76.078042
+          ],
+          "median_ms": 78.261502,
+          "p95_ms": 83.607968
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            451.520136,
+            486.356875,
+            432.778268
+          ],
+          "median_ms": 451.520136,
+          "p95_ms": 486.356875
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "16acfca89b50ba0e5f4dac82e73d29b7921690f777537aa54210987ba81a248e",
+      "report_sha256": "0e4af6bd8c2e691614395d56dba5fb6058808b69567d800b45860cc10c9249d0",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            27.59811,
+            32.791395,
+            28.485301
+          ],
+          "median_ms": 28.485301,
+          "p95_ms": 32.791395
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            78.971113,
+            87.650185,
+            108.326779
+          ],
+          "median_ms": 87.650185,
+          "p95_ms": 108.326779
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            469.792903,
+            532.170105,
+            556.668315
+          ],
+          "median_ms": 532.170105,
+          "p95_ms": 556.668315
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "d8d124c313c18e3edf18215bf7159a68d6d09808b6a417d4cb7ccc7ffd489dc5",
+      "report_sha256": "44e2acfa4209586f976293d5041928d2dad12468b424dd760c38370d789d56e9",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            39.916467,
+            36.323402,
+            34.724812
+          ],
+          "median_ms": 36.323402,
+          "p95_ms": 39.916467
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            94.249244,
+            122.158595,
+            105.618077
+          ],
+          "median_ms": 105.618077,
+          "p95_ms": 122.158595
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            752.665369,
+            747.301809,
+            799.657181
+          ],
+          "median_ms": 752.665369,
+          "p95_ms": 799.657181
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "257c200c099327bfee197bce0523f3b91d576daa27d67da28e7f6c5c3460ecc4",
+      "report_sha256": "0c9edf3949ce04f9caf58360969586c93235c64c298045854402b51c4be37092",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            199.085718,
+            34.89409,
+            38.838254
+          ],
+          "median_ms": 38.838254,
+          "p95_ms": 199.085718
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            107.487107,
+            106.213407,
+            105.66709
+          ],
+          "median_ms": 106.213407,
+          "p95_ms": 107.487107
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            844.293053,
+            983.140271,
+            948.046335
+          ],
+          "median_ms": 948.046335,
+          "p95_ms": 983.140271
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "0220ff3f61c5569986c3cc7d009805bca9768a0d63e70bc3335709ede03a75ed",
+      "report_sha256": "0df51d233334a7f4a518188b46b79cf5f2285a3ab2c096a04d963683f9a55793",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            33.684462,
+            39.088638,
+            39.443917
+          ],
+          "median_ms": 39.088638,
+          "p95_ms": 39.443917
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            103.305365,
+            92.037191,
+            105.06345
+          ],
+          "median_ms": 103.305365,
+          "p95_ms": 105.06345
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            773.314284,
+            826.302882,
+            849.856853
+          ],
+          "median_ms": 826.302882,
+          "p95_ms": 849.856853
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "829373e221691926ad121b56a067b1ee0c2cc0fef186ba4170bf3d8477941cc3",
+      "report_sha256": "529d76555d1841989efe3b353ef82064985c2559530ca2428a4a8d0339202640",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            28.615111,
+            27.11784,
+            23.408739
+          ],
+          "median_ms": 27.11784,
+          "p95_ms": 28.615111
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            78.136467,
+            83.313681,
+            92.737486
+          ],
+          "median_ms": 83.313681,
+          "p95_ms": 92.737486
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            434.742622,
+            449.526638,
+            453.251982
+          ],
+          "median_ms": 449.526638,
+          "p95_ms": 453.251982
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "f59da29eff43a15be002a02348060439a87dee65ffe34f63e1176f289e3473a2",
+      "report_sha256": "d6f46d4189a0e674311b0314770471487f79211326ce1a4c8ad2f7c4587142e4",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            25.714264,
+            26.226515,
+            28.686612
+          ],
+          "median_ms": 26.226515,
+          "p95_ms": 28.686612
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            87.11732,
+            89.847246,
+            87.172621
+          ],
+          "median_ms": 87.172621,
+          "p95_ms": 89.847246
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            452.62273,
+            427.056728,
+            435.611054
+          ],
+          "median_ms": 435.611054,
+          "p95_ms": 452.62273
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "9cdf8d4c2338fb1c3c8e451771d3cd537d1458a8810270c245beee112721e595",
+      "report_sha256": "495d2a36e5a21f35dd0c319cf273b4dc833f12e1de3b0aedfe02b4ebdc82f55d",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            24.027839,
+            27.863663,
+            23.809328
+          ],
+          "median_ms": 24.027839,
+          "p95_ms": 27.863663
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            84.816059,
+            127.871132,
+            91.333643
+          ],
+          "median_ms": 91.333643,
+          "p95_ms": 127.871132
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            448.821975,
+            437.717686,
+            441.976216
+          ],
+          "median_ms": 441.976216,
+          "p95_ms": 448.821975
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/ordered/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "7bdba27bc1ee6cf8a1cef0a5caa4efb837006f8de150eb4092a366d208fb122f",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            24.794399,
+            28.753271,
+            20.806311
+          ],
+          "median_ms": 24.794399,
+          "p95_ms": 28.753271
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            13.605458,
+            21.07759,
+            15.576406
+          ],
+          "median_ms": 15.576406,
+          "p95_ms": 21.07759
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            15.902686,
+            18.047767,
+            15.242541
+          ],
+          "median_ms": 15.902686,
+          "p95_ms": 18.047767
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/same",
+      "source_rows": 1024,
+      "expected_status": "PASS",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "a4d4ee70048195d7f7afc3105c36de3f18f810c7459583990c82ccb7ad7319dc",
+      "report_sha256": "8c1c0326c5bd4d8e1aa50c9021fa3c62a212e098ec5aec5a2f656342516611f1",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            21.390247,
+            28.717501,
+            31.873291
+          ],
+          "median_ms": 28.717501,
+          "p95_ms": 31.873291
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            82.698544,
+            87.364986,
+            84.947815
+          ],
+          "median_ms": 84.947815,
+          "p95_ms": 87.364986
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            449.61419,
+            438.837787,
+            426.647877
+          ],
+          "median_ms": 438.837787,
+          "p95_ms": 449.61419
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/edit-1",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "89941d5bac78d2f61d429ace1f41828bf63fc277a683d2509005eebd3d541754",
+      "report_sha256": "f0e2f778f246b276ee792d56c677d1c0d8503df883f4b4b2ce9f5dadf5ee69c3",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            28.200806,
+            30.954854,
+            22.028382
+          ],
+          "median_ms": 28.200806,
+          "p95_ms": 30.954854
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            72.003067,
+            92.794608,
+            87.732741
+          ],
+          "median_ms": 87.732741,
+          "p95_ms": 92.794608
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            485.954659,
+            441.524855,
+            439.286892
+          ],
+          "median_ms": 441.524855,
+          "p95_ms": 485.954659
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/edit-10",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "9d4f8f7a3894490f8b680281f3faab15e80f3a0cb5bcb596d5c12c762d31ba18",
+      "report_sha256": "40de70d59862b823d0d74f1b934613736ce028938789490097a4d28ea473149d",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            30.084628,
+            41.520822,
+            41.695284
+          ],
+          "median_ms": 41.520822,
+          "p95_ms": 41.695284
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            93.936579,
+            97.665256,
+            101.88252
+          ],
+          "median_ms": 97.665256,
+          "p95_ms": 101.88252
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            485.93757,
+            717.70986,
+            712.592041
+          ],
+          "median_ms": 712.592041,
+          "p95_ms": 717.70986
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/edit-50",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "0bbb484881f22a14fc07a7928f45164c6258ec7af2dcd2bf26addb45ead6e21c",
+      "report_sha256": "eb38e7ff40827da108313fc06792aa954d2b304e584daf5286ff48bac1330ace",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            33.037684,
+            37.097422,
+            51.851132
+          ],
+          "median_ms": 37.097422,
+          "p95_ms": 51.851132
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            106.386428,
+            109.279787,
+            102.808543
+          ],
+          "median_ms": 106.386428,
+          "p95_ms": 109.279787
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            803.751762,
+            820.140527,
+            754.735
+          ],
+          "median_ms": 803.751762,
+          "p95_ms": 820.140527
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/edit-100",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "09c839472cbc78e0ff40756b70c471ac9b1b3b3f83a2be2a51d4d8b779e098ab",
+      "report_sha256": "4618af5fd37ef10de72c8c3270b02192bec4fbff7b7f35a919e1f335e28c5db0",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            288.8629,
+            37.875238,
+            41.511723
+          ],
+          "median_ms": 41.511723,
+          "p95_ms": 288.8629
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            100.153896,
+            116.187162,
+            139.881569
+          ],
+          "median_ms": 116.187162,
+          "p95_ms": 139.881569
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            975.498308,
+            1018.767769,
+            1075.123133
+          ],
+          "median_ms": 1018.767769,
+          "p95_ms": 1075.123133
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/dense-same-length",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "e268e2fedf7c6ebf0b6f546238f171a2a81925d2e29e671c1cec0a18e9ca37aa",
+      "report_sha256": "9245bcc799e89165724cc5aacdaaec92b5721eeb48351845a4665f4a14f64001",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            30.281271,
+            35.28406,
+            39.21747
+          ],
+          "median_ms": 35.28406,
+          "p95_ms": 39.21747
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            104.424164,
+            99.90106,
+            99.055644
+          ],
+          "median_ms": 99.90106,
+          "p95_ms": 104.424164
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            772.504675,
+            956.18334,
+            871.194584
+          ],
+          "median_ms": 871.194584,
+          "p95_ms": 956.18334
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/missing",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "101eb2af87d917fa8878922fb038c112b59147260408c62025c8da780145c901",
+      "report_sha256": "a352f24c2cc456e0f755ed9a87f379b9ce6c5c9485075ab2f66fb6a3b9f993df",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            24.618926,
+            23.795697,
+            25.356405
+          ],
+          "median_ms": 24.618926,
+          "p95_ms": 25.356405
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            86.433874,
+            98.33978,
+            80.334247
+          ],
+          "median_ms": 86.433874,
+          "p95_ms": 98.33978
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            495.501088,
+            472.833791,
+            442.8378
+          ],
+          "median_ms": 472.833791,
+          "p95_ms": 495.501088
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/added",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "f7d1ce10d4ad7a2c109285b0522bac61dd6a7f7cf7a8d83bdfb962cec7bb5eda",
+      "report_sha256": "66d821ea58674a2bcc9e5b02f65b3644a8252f60cdce000d5c000f7d0b32f9a6",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            28.206632,
+            28.357558,
+            29.377529
+          ],
+          "median_ms": 28.357558,
+          "p95_ms": 29.377529
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            84.46948,
+            93.214533,
+            80.582371
+          ],
+          "median_ms": 84.46948,
+          "p95_ms": 93.214533
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            457.501615,
+            476.449478,
+            449.143447
+          ],
+          "median_ms": 457.501615,
+          "p95_ms": 476.449478
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/mixed",
+      "source_rows": 1024,
+      "expected_status": "FAIL",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "9c8aec7d2199c81e1486ad10b51614326cadf51aeee187da38f9da1afa85fbfe",
+      "report_sha256": "198c11dc341ab82f62ddab892c02b08a9c355835cd50d7bdc77503865616e682",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            25.363698,
+            35.442352,
+            27.510373
+          ],
+          "median_ms": 27.510373,
+          "p95_ms": 35.442352
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            94.205583,
+            83.447945,
+            164.76853
+          ],
+          "median_ms": 94.205583,
+          "p95_ms": 164.76853
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            434.162513,
+            421.752683,
+            437.033616
+          ],
+          "median_ms": 434.162513,
+          "p95_ms": 437.033616
+        }
+      }
+    },
+    {
+      "id": "small/airport-codes/json/shuffled/duplicate-key",
+      "source_rows": 1024,
+      "expected_status": "INVALID",
+      "source_sha256": "f714bad51ae1859f49a1fdb1d217bfed6916cb305406d91a20a6edd59f414494",
+      "candidate_sha256": "4bf83fdaa77195035c0881943fae51bf3bb63b25d894f06bd47cc496e83bf4e1",
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            25.798875,
+            23.412751,
+            18.646805
+          ],
+          "median_ms": 23.412751,
+          "p95_ms": 25.798875
+        },
+        "datacompy": {
+          "status": "PASS",
+          "samples_ms": [
+            15.68244,
+            17.154928,
+            12.267628
+          ],
+          "median_ms": 15.68244,
+          "p95_ms": 17.154928
+        },
+        "deepdiff": {
+          "status": "PASS",
+          "samples_ms": [
+            14.229491,
+            18.290661,
+            14.433082
+          ],
+          "median_ms": 14.433082,
+          "p95_ms": 18.290661
+        }
+      }
+    }
+  ],
+  "rowfox_source_fingerprints": {
+    "core.py": "b37d14bbaa018ce48d8e0638741c2f207374c674cfaae4c00c71c57e1ff873ae",
+    "_scan.cpp": "4717aaf5b1053f88453385e9e6ec0148c7e20ba4412ab2b5a31c9a778bf18cec",
+    "_scan.cpython-312-x86_64-linux-gnu.so": "64d828c01b06eaee3f924216f9fb3f165118531f28b388ac05fce32303011479",
+    "text_tables.hpp": "cd48bd3f8b9c874a6a4a8c6950a2ca7d0f56a401c7e934d42c5d908dca6e5b8c"
+  },
+  "fingerprint_note": "Recorded from the unchanged local baseline after the run."
+}
