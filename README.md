@@ -12,11 +12,11 @@
 
 Verify AI-generated CSV, JSON, Excel and Markdown deliverables against the reviewed source — not the model's confidence.
 
-[**Try Rowfox in your browser →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Install](#quickstart) · [Benchmarks](#on-real-exports) · [Agents](#make-it-an-agent-skill)
+[**Try it in your browser →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [First check](docs/first-check.md) · [Benchmarks](BENCHMARKS.md) · [Agents](#make-it-an-agent-skill) · [CI](docs/action.md)
 
 [PyPI](https://pypi.org/project/rowfox/0.7.8/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [GitHub Action](docs/action.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
+[![Tests](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml) [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
 
 MIT licensed · Local-first · No API keys
 
@@ -24,13 +24,28 @@ MIT licensed · Local-first · No API keys
 
 ## Quickstart
 
-Run five local checks with [uv](https://docs.astral.sh/uv/) — no account or API key required. The built-in demo catches a missing order masked by an increase in another.
+**See a wrong export fail in one command.** With [uv](https://docs.astral.sh/uv/) installed:
 
 ```sh
 uvx rowfox==0.7.8 demo
 ```
 
-Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
+Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON.
+
+**Check your own files** (replace the paths and column names with yours):
+
+```sh
+uvx rowfox==0.7.8 compare approved.csv delivered.csv --key id --numeric amount
+```
+
+The independently reviewed file is the baseline. Numeric comparison is opt-in for the named columns; other values are compared literally. A changed value, missing or extra row fails the check; malformed or unsupported input is INVALID.
+
+| I want to… | Start here |
+| --- | --- |
+| Verify two local files | [First-check guide](docs/first-check.md) · [CSV playground](https://danielfullsite.github.io/rowfox/playground.html#workspace) |
+| Review an agent's finished deliverable | [Pinned contract](docs/contract.md) · [Agent skill](#make-it-an-agent-skill) · [MCP](docs/mcp.md) |
+| Prevent a wrong export from merging | [GitHub Action](docs/action.md) · [Workflow builder](https://danielfullsite.github.io/rowfox/workflow.html) |
+| Audit speed and correctness | [Benchmark index and remaining gaps](BENCHMARKS.md) · [Competitor scope](docs/competition.md) |
 
 ## Same total. Wrong rows.
 
@@ -115,7 +130,7 @@ Compare a reviewed file with a generated export. Reordered rows pass. A changed 
 
 **14/14 lowest medians · 7/14 above 3× · up to 9.76× on the measured Excel pairs.**
 
-Published Rowfox 0.7.8 wheel, one Linux host, scoped full-file reconciliation. These are not general-purpose parser or data-engine rankings.
+Published Rowfox 0.7.8 wheel, one Linux host, scoped full-file reconciliation. These are not general-purpose parser or data-engine rankings. **Seven scenarios are still below 3×.** [See all measurements, reproducibility instructions and gaps](BENCHMARKS.md).
 
 [![All 14 scoped Rowfox 0.7.8 release comparisons on Linux, with ratios from 1.21x to 9.76x and nearest measured adapters.](assets/brand/launch/release-benchmarks.png)](lab/formats/)
 
