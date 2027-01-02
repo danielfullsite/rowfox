@@ -28,7 +28,7 @@ for trial in range(3):
                     command=[str(py),"-m","rowfox","compare","source.csv","candidate.csv","--key","id","--numeric","amount"]
                     expected_exit=1;expected_text="FAIL"
                 elif name=="DuckDB":
-                    command=[str(py),"-c","import duckdb; print(duckdb.sql(\"SELECT sum(amount) FROM 'source.csv'\").fetchone()[0])"]
+                    command=[str(py),"-c","import duckdb; print(duckdb.sql(\"SELECT sum(amount) FROM 'source.csv'\").fetchall()[0][0])"]
                     expected_exit=0;expected_text="100"
                 else:
                     command=[str(py),"-c","import polars as pl; print(pl.read_csv('source.csv')['amount'].sum())"]
@@ -39,4 +39,4 @@ for trial in range(3):
         except Exception as exc: record["error"]=str(exc);record["pass"]=False
         OBS.append(record);save()
         print(name,trial+1,"PASS" if record.get("pass") else "FAIL",flush=True)
-assert all(r.get("pass") for r in OBS if r["tool"]=="Rowfox"),"Rowfox first-use check failed"
+assert len(OBS)==9 and all(r.get("pass") for r in OBS),"At least one first-use check failed; investigate before interpreting times"
