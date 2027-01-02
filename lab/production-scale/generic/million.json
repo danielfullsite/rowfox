@@ -1,0 +1,16 @@
+{
+  "schema": "rowfox-generic-scale-lab-v1",
+  "rows_per_input": 1000000,
+  "input_bytes": [
+    30500017,
+    29500017
+  ],
+  "input_sha256": [
+    "0635802485dda292d150b1775aad3579c506203374300878aa03a3e3d3ae2d75",
+    "d4854c625439cead9f5f1c7df73f9488fcef0f64c97a3bdd21f7e652f42bc31f"
+  ],
+  "elapsed_seconds": 20.04540358899976,
+  "peak_process_rss_mib_including_generation": 64.765625,
+  "oracle": "known generated composite keys, changes every tenth row, exact first 5000 findings, SHA256 and scratch cleanup",
+  "status": "PASS"
+}

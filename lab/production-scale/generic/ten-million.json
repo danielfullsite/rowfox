@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "rows_per_input": 10000000,
+  "input_bytes": [
+    325000017,
+    315000017
+  ],
+  "input_sha256": [
+    "fc86529024bcf240206b88ede4479e35b480e7a5fdf5e43176eae8b24244bdd0",
+    "2979f73b5b0c7f1880ddb194953332e8a6f3c919da1c849ac852d56a1c9250ce"
+  ],
+  "generator_seconds": 27.229595202999917,
+  "verifier_wall_seconds_including_process_start": 294.70264844399935,
+  "verifier_peak_rss_mib": 53.0546875,
+  "max_db_bytes": 4294967296,
+  "oracle": "seeded full permutation, exact generated composite keys and every tenth value edit; full counts, first 5000 findings, input hashes and cleanup checked"
+}
