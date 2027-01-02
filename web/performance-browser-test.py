@@ -25,7 +25,7 @@ with sync_playwright() as p:
                 expect(page.locator("#chart .bar-row")).to_have_count(6)
                 assert page.locator("#samples").text_content().count("runs") == 6
                 assert page.locator("header img").evaluate("(img) => img.complete && img.naturalWidth > 0")
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("({width:innerWidth, scroll:document.documentElement.scrollWidth, selected:document.querySelector('#scenario').value, overflowing:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().right]).slice(0,20)})")
                 # Inspect all scenarios, including the repeated control, and both sorting orders.
                 for i in range(15):
                     page.locator("#scenario").select_option(str(i))
@@ -34,7 +34,7 @@ with sync_playwright() as p:
                     for order in ("name","fast"):
                         page.locator("#order").select_option(order)
                         assert page.locator("#chart .bar-row").count() >= 2
-                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("({width:innerWidth, scroll:document.documentElement.scrollWidth, selected:document.querySelector('#scenario').value, overflowing:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().right]).slice(0,20)})")
                 page.locator("#profile").select_option("unique")
                 assert "competitive_speed_unique.json" in page.locator("#memory-source").get_attribute("href")
                 page.locator("#profile").select_option("repeated")
