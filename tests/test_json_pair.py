@@ -243,6 +243,48 @@ class PairedJson(unittest.TestCase):
                     left, right.replace(b'x"', bad + b'"', 1), key="id", numeric=[]
                 )
 
+    def test_rebased_suffixes_and_distinct_input_offsets(self):
+        # Shared suffixes must be read from the exact corresponding bytes,
+        # even when an earlier value changes length and rows move position.
+        rows = [{"id": str(i), "label": "x" * i, "empty": "",
+                 "unicode": "東京😀", "tail": str(i * 7)} for i in range(1, 80)]
+        changed = [dict(r, label="longer-" + r["label"]) if i % 3 else dict(r)
+                   for i, r in enumerate(rows)]
+        for option in (changed, list(reversed(changed)), changed[1:]+changed[:1]):
+            a = json.dumps(rows, ensure_ascii=False).encode()
+            b = json.dumps(option, ensure_ascii=False).encode()
+            self.check(a, b, key="id", numeric=[])
+            if core._text_table:
+                from rowfox import _scan
+                if hasattr(_scan, "json_report_changes"):
+                    self.assertIsNotNone(_scan.json_report_changes(a, b, b"id"))
+        # A malformed UTF-8 suffix must not be accepted as a reused span.
+        prefix, suffix = b.rsplit("東京".encode(), 1)
+        self.check(a, prefix+b"\xff"+suffix, key="id", numeric=[])
+
+    def test_multiline_utf8_preflight_and_repeated_values(self):
+        # Non-ASCII in a whitespace-separated JSON array must remain fully
+        # validated, including cells that never appear in the report.
+        rows = [{"id": f"{i:04}", "text": "東京😀" * 8, "other": "é"}
+                for i in range(2600)]
+        changed = [dict(r, text="漢字😀" * 8, other="ß") for r in rows]
+        def lines(data):
+            return ("[\n"+",\n".join(json.dumps(r, ensure_ascii=False)
+                                     for r in data)+"\n]").encode()
+        a, b = lines(rows), lines(changed[::-1])
+        self.check(a, b, key="id", numeric=[])
+        if core._text_table:
+            from rowfox import _scan
+            if hasattr(_scan, "json_report_changes"):
+                self.assertIsNotNone(_scan.json_report_changes(a, b, b"id"))
+        # Reversed candidate order: first record is beyond the finding cap
+        # when sorted by key, last record is inside it.
+        for prefix, suffix in (b.split("ß".encode(), 1), b.rsplit("ß".encode(), 1)):
+            for invalid in (b"\xc0\xaf", b"\xed\xa0\x80", b"\xf4\x90\x80\x80", b"\x80"):
+                self.check(a, prefix+invalid+suffix, key="id", numeric=[])
+        self.check(a, lines([dict(changed[0], id="\u2003")]+changed[1:]),
+                   key="id", numeric=[])
+
     def test_same_order_unsorted_keys_with_edits_and_changed_membership(self):
         # Native sorting optimization must not trust record position if any
         # key changes, any key repeats, or the number of records differs.

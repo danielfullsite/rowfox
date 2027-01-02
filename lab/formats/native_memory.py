@@ -40,10 +40,15 @@ def worker(path, a, b):
         "peak_increment_kib": max(0, peak-initial), "elapsed_ms": elapsed,
         "report_sha256": hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(),
         "findings_total": report.get("findings_total", len(report["findings"])),
+        # Retained object identities, not the total allocations performed.
+        # Computed only after the measured peak and timing are captured.
+        "retained_cell_value_objects": len({id(f[k]) for f in report["findings"]
+                                            if f["code"]=="CHANGED_CELL"
+                                            for k in ("expected", "actual")}),
     }
 
 
-def compare(baseline, candidate, trials, membership=False):
+def compare(baseline, candidate, trials, membership=False, repeated=False, unicode_lines=False):
     if not sys.platform.startswith("linux"):
         raise RuntimeError("This runner reports Linux peak RSS in KiB")
     if trials < 1:
@@ -61,13 +66,16 @@ def compare(baseline, candidate, trials, membership=False):
         nrows = 40000
         def write_rows(path, order, suffix):
             with path.open("w", encoding="utf8") as f:
-                f.write("[")
+                f.write("[\n" if unicode_lines else "[")
                 for n, i in enumerate(order):
                     if n:
-                        f.write(", ")
-                    row = {"id": f"{i:05}", **{f"field{j}": f"value-{i:05}-{j}-{suffix}"
+                        f.write(",\n" if unicode_lines else ", ")
+                    row = {"id": f"{i:05}", **{f"field{j}": f"value-{(i//100 if repeated else i):05}-{j}-{suffix}"
                                               for j in range(7)}}
-                    f.write(json.dumps(row))
+                    if unicode_lines:
+                        for j in range(7):
+                            row[f"field{j}"] += "-東京😀"
+                    f.write(json.dumps(row, ensure_ascii=False))
                 f.write("]")
         order = list(range(nrows))
         write_rows(a, order, "original")
@@ -87,7 +95,7 @@ def compare(baseline, candidate, trials, membership=False):
                 if actual["report_sha256"] != expected["report_sha256"]:
                     raise AssertionError("Full report parity failure")
                 samples[label].append(actual)
-        return {"native_sha256": hashes, "trials": trials, "rows": nrows, "membership_heavy": membership,
+        return {"native_sha256": hashes, "trials": trials, "rows": nrows, "membership_heavy": membership, "repeated_values": repeated, "unicode_lines": unicode_lines,
                 "bytes": [a.stat().st_size,b.stat().st_size],
                 "input_sha256": [hashlib.sha256(p.read_bytes()).hexdigest() for p in (a,b)],
                 "portable": expected, "samples": samples,
@@ -101,12 +109,14 @@ def main():
     p.add_argument("--candidate")
     p.add_argument("--trials", type=int, default=5)
     p.add_argument("--worker", nargs=3)
+    p.add_argument("--unicode-lines", action="store_true", help="UTF-8 data with row separators on new lines")
+    p.add_argument("--repeated", action="store_true", help="100 adjacent keys share the same non-key values")
     p.add_argument("--membership", action="store_true", help="39,000 missing and added rows")
     args = p.parse_args()
     if args.worker:
         print(json.dumps(worker(*args.worker)))
     elif args.baseline and args.candidate:
-        print(json.dumps(compare(args.baseline, args.candidate, args.trials, args.membership), indent=2))
+        print(json.dumps(compare(args.baseline, args.candidate, args.trials, args.membership, args.repeated, args.unicode_lines), indent=2))
     else:
         p.error("provide both --baseline and --candidate")
 

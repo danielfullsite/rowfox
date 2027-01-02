@@ -15,6 +15,7 @@
 #include <string_view>
 #include <string>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 using View = std::string_view;
 using Fields = std::vector<View>;
