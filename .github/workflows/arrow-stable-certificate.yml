@@ -1,0 +1,53 @@
+name: Frozen Arrow stable independent-runner certification
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - 'lab/arrow-stable-certificate/**'
+      - '.github/workflows/arrow-stable-certificate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: arrow-stable-certificate-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  POLARS_MAX_THREADS: '1'
+  PYTHONUNBUFFERED: '1'
+  FROZEN_HEAD: ${{ github.event.pull_request.head.sha }}
+jobs:
+  confirm:
+    if: github.event.repository.visibility == 'public' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'experiment/arrow-a50-stable-20270102' && github.run_attempt == 1
+    name: Arrow stable · ${{ matrix.os }} · block ${{ matrix.block }}
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        block: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: lab/arrow-stable-certificate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Frozen environment, build and correctness controls
+        run: python cert_controls.py
+      - name: Two frozen 100M rows PER file repetitions in independent runner block
+        run: python repeat_rivals_confirm.py --rows 100000000 --buckets 128 --trials 2 --block ${{ matrix.block }} --output evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-arrow-stable-${{ matrix.os }}-block-${{ matrix.block }}
+          path: lab/arrow-stable-certificate/evidence/
+          retention-days: 7
+          if-no-files-found: error
