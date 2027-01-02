@@ -34,6 +34,8 @@ def main():
             text_readers(source)
             from lazy_hashes import rewrite as optimize_hashes
             optimize_hashes(source)
+            from reserve_rows import rewrite as reserve_buffers
+            reserve_buffers(source)
             text=source.read_text()
             for s in HOT:
                 if s not in text:raise SystemExit("Unexpected source: "+s)
@@ -49,6 +51,8 @@ def main():
             text_readers(source)
             from lazy_hashes import rewrite as optimize_hashes
             optimize_hashes(source)
+            from reserve_rows import rewrite as reserve_buffers
+            reserve_buffers(source)
             execute(["clang++","-bundle","-undefined","dynamic_lookup","-std=c++17",
                      "-O3","-flto","-g0","-fno-rtti","-fvisibility=hidden",
                      "-Wl,-dead_strip","-I"+sysconfig.get_path("include"),source,"-o",native])
@@ -64,6 +68,8 @@ def main():
             text_readers(source)
             from lazy_hashes import rewrite as optimize_hashes
             optimize_hashes(source)
+            from reserve_rows import rewrite as reserve_buffers
+            reserve_buffers(source)
             from compact_array import rewrite as compact_buffers
             compact_buffers(source)
             compile_args=["/std:c++17","/O1","/Ob2","/Oi","/Ot","/GL","/MD","/Gy","/Gw","/GR-","/D_USE_STD_VECTOR_ALGORITHMS=0"]
@@ -88,6 +94,8 @@ def main():
             s=re.sub(r"# start delvewheel patch.*?# end delvewheel patch\s*","",s,flags=re.S)
             init.write_text(s)
             for metadata in root.glob("*.dist-info/DELVEWHEEL"):metadata.unlink()
+        from lazy_imports import rewrite as defer_imports
+        defer_imports(pkg)
         # Sources remain in the original archive; runtime files and dependencies remain.
         for name in ("_scan.cpp","text_tables.hpp"):(pkg/name).unlink()
         dist=next(root.glob("*.dist-info"));w=dist/"WHEEL"

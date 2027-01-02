@@ -53,12 +53,16 @@ public:
         if(c<=cap_)return;
         if(c>limit)throw std::bad_alloc{};
         std::unique_ptr<T[]> q(new T[c]);
-        for(size_t i=0;i<n_;++i)q[i]=p_[i];
+        if constexpr(std::is_trivially_copyable_v<T>){if(n_)std::memcpy(q.get(),p_,n_*sizeof(T));}
+        else for(size_t i=0;i<n_;++i)q[i]=p_[i];
         delete[] p_;p_=q.release();cap_=c;
     }
     void assign(size_t n,T value) {
         reserve(n);
-        for(size_t i=0;i<n;++i)p_[i]=value;
+        if constexpr(std::is_integral_v<T>){
+            if(value==0){if(n)std::memset(p_,0,n*sizeof(T));}
+            else for(size_t i=0;i<n;++i)p_[i]=value;
+        }else for(size_t i=0;i<n;++i)p_[i]=value;
         n_=n;
     }
     void push_back(T value) {
@@ -116,7 +120,7 @@ def rewrite(source):
     t,count_t=re.subn(pat,r"slice(\1,",t)
     if count_s<10 or count_t<3 or ".substr(" in s or ".substr(" in t:
         raise ValueError("Unconverted substr caller")
-    s=s.replace("#include <vector>\n","")
+    s=s.replace("#include <vector>\n","#include <cstring>\n")
     source.write_text(s);header.write_text(t)
 
 if __name__=="__main__":
