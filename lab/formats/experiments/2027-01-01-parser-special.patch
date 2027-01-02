@@ -1,0 +1,58 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -349,13 +349,15 @@
+         check_order(sorted);
+     }
+ 
+-    void parse(View input, View id, const TableViews* source=nullptr) {
++    template<bool plain, bool candidate>
++    void parse_impl(View input, View id, const TableViews* reference) {
++        const TableViews* source=candidate ? reference : nullptr;
+         TextInput in{input};
+-        in.plain_json=plain_json_bytes(input);
++        in.plain_json=plain;
+         in.space(); in.expect("["); in.space();
+         size_t key_col=1000;
+         bool sorted=true;
+-        bool same_order=source!=nullptr;
++        bool same_order=candidate;
+         for (;;) {
+             if (records.size()>=50000) throw Unsupported{};
+             const char* start_row=in.v.data();
+@@ -391,10 +393,17 @@
+                     if (col>=prefixes.size()) throw Unsupported{};
+                     in.expect(prefixes[col]);
+                 }
+-                View cell=in.text(false,true);
++                View cell;
++                if constexpr (plain) {
++                    size_t end=in.v.find('"');
++                    if (end==View::npos) throw Unsupported{};
++                    cell=View(in.v.data(),end);
++                    in.v.remove_prefix(end+1);
++                    while (!in.v.empty() && in.v.front()==' ') in.v.remove_prefix(1);
++                } else cell=in.text(false,true);
+                 // text() rejects raw controls and escapes. Python validates
+                 // non-ASCII UTF-8, including strings outside the finding cap.
+-                if (in.plain_json ? (col==key_col && !ascii_only(cell)) : in.non_ascii) {
++                if (plain ? (col==key_col && !ascii_only(cell)) : in.non_ascii) {
+                     Owned checked(text_value(cell,false));
+                     if (col==key_col) {
+                         Owned stripped(PyObject_CallMethod(checked.p,"strip",nullptr));
+@@ -465,6 +474,16 @@
+         } else check_order(sorted);
+     }
+ 
++    void parse(View input, View id, const TableViews* source=nullptr) {
++        if (plain_json_bytes(input)) {
++            if (source) parse_impl<true,true>(input,id,source);
++            else parse_impl<true,false>(input,id,nullptr);
++        } else {
++            if (source) parse_impl<false,true>(input,id,source);
++            else parse_impl<false,false>(input,id,nullptr);
++        }
++    }
++
+     void check_order(bool sorted) {
+         if (!sorted) {
+             std::sort(records.begin(),records.end(),[](Record x,Record y){return x.key<y.key;});

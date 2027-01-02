@@ -1,0 +1,85 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -10,16 +10,45 @@
+ // Fast string scanning is safe only after checking the complete byte buffer
+ // for raw controls, escapes, and malformed UTF-8. Whitespace controls or
+ // escaped JSON still use the original per-string validator.
+-static bool plain_json_bytes(View v) {
++struct QuoteMasks {
++    const char* base=nullptr;
++    std::vector<uint16_t> masks;
++    // All masks cover the original immutable input. The last mask has no
++    // bits beyond its actual length. Find the next quote at or after v.data().
++    size_t find(View v) const {
++        size_t offset=size_t(v.data()-base);
++        size_t block=offset/16;
++        unsigned mask=block<masks.size() ? unsigned(masks[block]) & (0xffffu << (offset%16)) : 0;
++        while (!mask) {
++            if (++block>=masks.size()) return View::npos;
++            mask=masks[block];
++        }
++#if defined(__GNUC__)
++        size_t bit=__builtin_ctz(mask);
++#else
++        size_t bit=0;
++        while (!(mask&1)) { mask>>=1; ++bit; }
++#endif
++        size_t end=block*16+bit-offset;
++        return end<v.size() ? end : View::npos;
++    }
++};
++
++static bool plain_json_bytes(View v, QuoteMasks* quotes=nullptr) {
+     size_t i=0;
+     bool high=false;
+ #if defined(__SSE2__) || defined(_M_X64)
++    if (quotes) {
++        quotes->base=v.data();
++        quotes->masks.resize((v.size()+15)/16);
++    }
+     while (v.size()-i>=16) {
+         auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(v.data()+i));
+         if (_mm_movemask_epi8(_mm_or_si128(
+                 _mm_cmpeq_epi8(_mm_min_epu8(chunk,_mm_set1_epi8(31)),chunk),
+                 _mm_cmpeq_epi8(chunk,_mm_set1_epi8(92))))) return false;
+         high |= _mm_movemask_epi8(chunk)!=0;
++        if (quotes) quotes->masks[i/16]=uint16_t(_mm_movemask_epi8(_mm_cmpeq_epi8(chunk,_mm_set1_epi8(34))));
+         i+=16;
+     }
+ #endif
+@@ -27,6 +56,7 @@
+         unsigned char ch=v[i];
+         if (ch<32 || ch==92) return false;
+         high |= ch>=128;
++        if (quotes && !quotes->masks.empty() && ch==34) quotes->masks[i/16]|=uint16_t(1u<<(i%16));
+     }
+     if (high) strict_utf8(v);
+     return true;
+@@ -36,6 +66,7 @@
+     View v;
+     bool non_ascii=false;
+     bool plain_json=false;
++    const QuoteMasks* quotes=nullptr;
+     bool take(View token) {
+         if (v.substr(0,token.size())!=token) return false;
+         v.remove_prefix(token.size());
+@@ -50,7 +81,7 @@
+         non_ascii=false;
+         if (!xml && !opened) { space(); expect("\""); }
+         if (!xml && plain_json) {
+-            size_t end=v.find('"');
++            size_t end=quotes ? quotes->find(v) : v.find('"');
+             if (end==View::npos) throw Unsupported{};
+             View value=v.substr(0,end);
+             v.remove_prefix(end+1);
+@@ -351,7 +382,9 @@
+ 
+     void parse(View input, View id, const TableViews* source=nullptr) {
+         TextInput in{input};
+-        in.plain_json=plain_json_bytes(input);
++        QuoteMasks quotes;
++        in.plain_json=plain_json_bytes(input,input.size()>=4096 && input.size()<=16u*1024*1024 ? &quotes : nullptr);
++        if (in.plain_json && !quotes.masks.empty()) in.quotes=&quotes;
+         in.space(); in.expect("["); in.space();
+         size_t key_col=1000;
+         bool sorted=true;
