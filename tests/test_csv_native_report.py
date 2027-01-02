@@ -27,6 +27,24 @@ class ExactCsvReport(unittest.TestCase):
             with patch.object(core,'_text_table',None),patch.object(_csvscan,'csv_report_changes',side_effect=AssertionError("unexpected native call")):
                 self.assertEqual(expected,core.compare_files(a,b,'id',[]))
 
+    def test_exact_reused_record_boundaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a,b=Path(tmp)/'a.csv',Path(tmp)/'b.csv'
+            pairs=[
+                (b'id,v\n1,a',b'id,v\n1,ab'),
+                (b'id,v\r1,a\r2,b\r',b'id,v\r\n1,a\r\n2,c\r\n'),
+                (b'id,v\n1,"a\nb"\n2,z\n',b'id,v\n1,"a\nb"\n2,y'),
+                (b'id,v\n1,a\n2,b\n',b'id,v\n1,a\n1,a\n'),
+                (b'id,v\n1,a\n2,b\n',b'id,v\n2,b\n1,ab\n'),
+                (b'id,v\n1,a\n2,b\n',b'id,v\n1,a\n2,b\n'),
+            ]
+            for raw_left,raw_right in pairs:
+                a.write_bytes(raw_left);b.write_bytes(raw_right)
+                try:expected=core.compare(core.read_table(a),core.read_table(b),'id',[])
+                except core.InvalidInput:
+                    with self.assertRaises(core.InvalidInput):core.compare_files(a,b,'id',[])
+                else:self.assertEqual(expected,core.compare_files(a,b,'id',[]))
+
     def test_randomized_and_controls(self):
         rng=random.Random(1901)
         values=['','NA','null','1','001','é','中','a,b','a\tb','a"b','"','a\r\nb','a\r','a\n','\x00','\u2003','  x  ']

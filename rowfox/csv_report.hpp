@@ -1,6 +1,6 @@
 // Exact subset of Python csv.reader(strict=True, newline="").
 // Unsupported shapes (including oversized fields) return to the reference.
-static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim,size_t limit) {
+static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim,size_t limit,const TableViewsT<false>* source=nullptr) {
     strict_utf8(input);
 #if PY_VERSION_HEX < 0x030b0000
     // CPython 3.10 csv.reader rejects NUL. Let the reference decide.
@@ -42,6 +42,23 @@ static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim
             if(!input.empty()&&input.front()!=delim&&input.front()!='\r'&&input.front()!='\n')throw Unsupported{};
         } else {
             size_t n=0;
+#if defined(__SSE2__) || defined(_M_X64)
+            while(input.size()-n>=16){
+                auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(input.data()+n));
+                auto stop=_mm_or_si128(_mm_cmpeq_epi8(chunk,_mm_set1_epi8(delim)),
+                                      _mm_cmpeq_epi8(chunk,_mm_set1_epi8(34)));
+                stop=_mm_or_si128(stop,_mm_or_si128(_mm_cmpeq_epi8(chunk,_mm_set1_epi8(13)),
+                                                  _mm_cmpeq_epi8(chunk,_mm_set1_epi8(10))));
+                unsigned mask=unsigned(_mm_movemask_epi8(stop));
+                if(!mask){n+=16;continue;}
+#if defined(__GNUC__)
+                n+=__builtin_ctz(mask);
+#else
+                while(!(mask&1)){mask>>=1;++n;}
+#endif
+                break;
+            }
+#endif
             while(n<input.size()&&input[n]!=delim&&input[n]!='\r'&&input[n]!='\n'){
                 if(input[n]=='"')throw Unsupported{};
                 ++n;
@@ -55,7 +72,24 @@ static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim
     while(!input.empty()){
         if(input.front()=='\r'||input.front()=='\n')throw Unsupported{};
         if(!header&&(t.records.size()>=50000||t.cells.size()+t.keys.size()>1000000))throw Unsupported{};
+        const char* row_start=input.data();
         size_t offset=t.cells.size(),col=0;
+        if(!header&&source&&t.records.size()<source->spans.size()){
+            auto span=source->spans[t.records.size()];
+            if(span.size()<=input.size()&&(span.size()==input.size()||span.back()=='\n'||span.back()=='\r')
+                    &&input.substr(0,span.size())==span
+                    && !(span.back()=='\r'&&span.size()<input.size()&&input[span.size()]=='\n')){
+                // Exact original row bytes, including the record boundary.
+                // The source's cells remain in original file order.
+                const size_t first=t.records.size()*t.keys.size();
+                t.cells.insert(t.cells.end(),source->cells.begin()+first,source->cells.begin()+first+t.keys.size());
+                input.remove_prefix(span.size());
+                View k=t.cells[offset+key_col];
+                if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
+                t.records.push_back({k,offset});
+                continue;
+            }
+        }
         do {
             if(col>=1000||(!header&&col>=t.keys.size()))throw Unsupported{};
             View v=field();
@@ -75,6 +109,7 @@ static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim
         }
         if(header){
             if(t.keys.size()<2||key_col>=t.keys.size())throw Unsupported{};
+            if(source&&t.keys!=source->keys)throw Unsupported{};
             header=false;
             size_t est=std::min<size_t>(50000,input.size()/(t.keys.size()+1));
             t.records.reserve(est);t.cells.reserve(std::min<size_t>(1000000,est*t.keys.size()));
@@ -84,6 +119,7 @@ static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim
             if(!nonblank(k))throw Unsupported{};
             if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
             t.records.push_back({k,offset});
+            if(!source)t.spans.emplace_back(row_start,input.data()-row_start);
         }
     }
     if(t.records.empty())throw Unsupported{};
@@ -100,7 +136,14 @@ static PyObject* csv_report_changes(PyObject*,PyObject* args){
         if(limit<0)throw Unsupported{};
         TableViewsT<false> left,right;
         bool unique_left=parse_csv_report(left,View(a,na),View(id,nid),tsv?'\t':',',size_t(limit));
-        bool unique_right=parse_csv_report(right,View(b,nb),View(id,nid),tsv?'\t':',',size_t(limit));
+        if(na==nb&&View(a,na)==View(b,nb)){
+            if(!unique_left)Py_RETURN_FALSE;
+            Owned header(PyList_New(0)),empty(PyList_New(0));
+            for(View k:left.keys){Owned val(text_value(k,false));if(PyList_Append(header.p,val.p)<0)throw std::bad_alloc();}
+            return Py_BuildValue("(OnnOOOnnnn)",header.p,Py_ssize_t(left.records.size()),Py_ssize_t(left.records.size()),
+                                 empty.p,empty.p,empty.p,Py_ssize_t(0),Py_ssize_t(0),Py_ssize_t(0),Py_ssize_t(0));
+        }
+        bool unique_right=parse_csv_report(right,View(b,nb),View(id,nid),tsv?'\t':',',size_t(limit),&left);
         if(left.keys!=right.keys)throw Unsupported{};
         if(!unique_left||!unique_right)Py_RETURN_FALSE;
         Owned header(PyList_New(0)),missing(PyList_New(0)),added(PyList_New(0)),empty(PyList_New(0));
