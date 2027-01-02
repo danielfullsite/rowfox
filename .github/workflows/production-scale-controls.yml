@@ -1,0 +1,40 @@
+name: production-scale-controls
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lab/production-scale/**'
+      - '.github/workflows/production-scale-controls.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lab/production-scale/**'
+      - '.github/workflows/production-scale-controls.yml'
+permissions:
+  contents: read
+concurrency:
+  group: scale-controls-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  controlled-linux:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: lab/production-scale
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: g++ -O3 -DNDEBUG -std=c++17 -DROWFOX_BUCKETS=2048 -DROWFOX_SPILL_BUFFER=16384 native_partition_prototype.cpp -lcrypto -o native_partition_2048
+      - run: g++ -O3 -std=c++17 make_uniform_fixture.cpp -o make_uniform_fixture
+      - run: g++ -O3 -std=c++17 verify_uniform_fixture.cpp -o verify_uniform_fixture
+      - run: python -m unittest test_uniform_fixture -v
+      - run: python bounded_fanout_test.py
+      - run: |
+          mkdir -p "${RUNNER_TEMP}/rowfox-uniform"
+          (ulimit -n 64; python uniform_massive_audit.py --rows 10000 --workdir "${RUNNER_TEMP}/rowfox-uniform" --output "${RUNNER_TEMP}/uniform-smoke.json")

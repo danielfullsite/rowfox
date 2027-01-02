@@ -1,0 +1,129 @@
+{
+  "scope": "Experimental Linux native fixed-schema prototype, controlled synthetic files. Disk-space check is not an OS quota and can race with other writers; no SIGKILL guarantee; partition-byte cap does not equal RSS ceiling; child RLIMIT_AS is a virtual-address hard test, not a CLI max-memory implementation; full RFC-4180 parser, MCP operator limits and production integration not implemented. All signals sent only to child test processes. No global page-cache drop.",
+  "total": 13,
+  "passed": 13,
+  "results": [
+    {
+      "case": "valid_reordered",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "PASS"
+    },
+    {
+      "case": "spill_budget_preflight",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "spill admission budget exceeded"
+    },
+    {
+      "case": "free_space_reserve",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "insufficient free scratch space"
+    },
+    {
+      "case": "partition_byte_cap",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "partition exceeds bounded memory admission"
+    },
+    {
+      "case": "negative_budget",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "invalid byte budget"
+    },
+    {
+      "case": "zero_partition_budget",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "invalid configured resource budget"
+    },
+    {
+      "case": "unknown_option",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "unknown budget option"
+    },
+    {
+      "case": "native_partition_2048_under_1024_fds",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "PASS"
+    },
+    {
+      "case": "native_partition_prototype_under_1024_fds",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "PASS"
+    },
+    {
+      "case": "massive_harness_preflight_16_fds",
+      "expected_exit": "nonzero",
+      "observed_exit": 1,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "reason": "insufficient file descriptor budget (need >=64) before fixture generation"
+    },
+    {
+      "case": "SIGINT_during_spill",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "spill_started": true,
+      "reason": "cancelled"
+    },
+    {
+      "case": "SIGTERM_during_spill",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "spill_started": true,
+      "reason": "cancelled"
+    },
+    {
+      "case": "11m_full_guarded_run_with_256_mib_address_space",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "cleaned": true,
+      "inputs_unchanged": true,
+      "raw": {
+        "status": "FAIL",
+        "source_rows": 11000000,
+        "candidate_rows": 11000000,
+        "matched_rows": 11000000,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 1,
+        "source_sha256": "818a6e054ada0aa51ae5ab73ac2cbea25d93767a4daa0dddb208c8c8d866d218",
+        "candidate_sha256": "8115057ecc7b9f7ede69683fc2782b620fd314e5e9b69926ea25ed1ddd643e49",
+        "partitions": 256,
+        "max_partition_rows": 42969,
+        "spill_bytes": 440000000,
+        "time_seconds": 8.2983,
+        "peak_rss_mib": 20.8633
+      },
+      "child_rlimit_as_bytes": 268435456
+    }
+  ]
+}
