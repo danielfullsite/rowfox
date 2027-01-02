@@ -42,3 +42,28 @@ The [action](../action.yml) runs in a temporary environment on Linux. CSV and TS
 Use a trusted, independently reviewed baseline. If a contributor can replace both files, a passing comparison alone cannot authorize deployment. The project owner chooses whether to make this check mandatory.
 
 [See a CLI regression example](../examples/llm-cost-ledger/) · [Inspect the check running in Rowfox](../.github/workflows/rowfox-action.yml)
+
+## Composite keys and exact decimal columns
+
+Pin a reviewed Action commit that contains these inputs, not the earlier
+commit in the examples above. Add these inputs to the existing
+step's `with:` block:
+
+```yaml
+key: store
+additional-keys: |
+  invoice
+  line
+numeric: |
+  amount
+  tax
+```
+
+The combination of all key columns must be unique and nonblank. Use up to eight
+key columns. Each list contains one exact column name per line. Column names
+are passed as separate arguments (not shell expressions). Only named numeric
+columns use exact decimal comparison, so `10.00` and `10` match in those columns;
+identifiers and all other values retain literal comparison. Blank list entries
+and invalid or duplicate columns block the check. Omit both new inputs to keep
+the previous behavior. The CSV/TSV gate emits counts; other comparisons redact
+keys, values and column names. The existing format and size limits still apply.

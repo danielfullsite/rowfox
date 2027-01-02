@@ -48,6 +48,128 @@ jobs:
           candidate: export.xlsx
           candidate-sheet: Orders
           key: id
+      - name: Prepare composite-key decimal delivery controls
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import csv, openpyxl
+          header = ["store", "invoice", "amount"]
+          approved = [["A", "001", "90"], ["A", "002", "10"], ["B", "001", "100"]]
+          corrected = [["B", "001", "100.00"], ["A", "002", "10.0"], ["A", "001", "90.000"]]
+          swapped = [["A", "001", "10"], ["A", "002", "90"], ["B", "001", "100"]]
+          duplicate = [["A", "001", "90"], ["A", "001", "10"], ["B", "001", "100"]]
+          def write_csv(name, rows):
+              with Path(name).open("w", newline="", encoding="utf8") as f:
+                  writer = csv.writer(f)
+                  writer.writerows([header, *rows])
+          def write_excel(name, rows):
+              book = openpyxl.Workbook()
+              sheet = book.active
+              sheet.title = "Orders"
+              sheet.append(header)
+              for row in rows:
+                  sheet.append([row[0], row[1], row[2]])
+              book.save(name)
+              book.close()
+          write_csv("composite-approved.csv", approved)
+          write_csv("composite-fixed.csv", corrected)
+          write_csv("composite-swapped.csv", swapped)
+          write_csv("composite-duplicate.csv", duplicate)
+          write_excel("composite-fixed.xlsx", corrected)
+          write_excel("composite-swapped.xlsx", swapped)
+          write_excel("composite-duplicate.xlsx", duplicate)
+          write_excel("composite-formula.xlsx", [["A", "001", "=90"], *approved[1:]])
+          PYTHON
+      - name: Confirm published wheel has native engine and exact decimal gate
+        run: |
+          python -m venv "$RUNNER_TEMP/rowfox-native-validation"
+          py="$RUNNER_TEMP/rowfox-native-validation/bin/python"
+          "$py" -I -m pip install --only-binary=:all: --no-deps rowfox==0.7.8
+          "$py" -I -c 'from rowfox import _scan; assert _scan'
+          "$py" -I -m rowfox gate --engine native --key store --key invoice --numeric amount composite-approved.csv composite-fixed.csv
+      - name: Accept composite and numeric CSV
+        uses: ./
+        with:
+          source: composite-approved.csv
+          candidate: composite-fixed.csv
+          key: store
+          additional-keys: invoice
+          numeric: amount
+      - name: Reject same-total swapped CSV
+        id: csv_swap
+        continue-on-error: true
+        uses: ./
+        with:
+          source: composite-approved.csv
+          candidate: composite-swapped.csv
+          key: store
+          additional-keys: invoice
+          numeric: amount
+      - name: Reject ambiguous composite CSV key
+        id: csv_duplicate
+        continue-on-error: true
+        uses: ./
+        with:
+          source: composite-approved.csv
+          candidate: composite-duplicate.csv
+          key: store
+          additional-keys: invoice
+          numeric: amount
+      - name: Accept composite and numeric CSV to Excel
+        uses: ./
+        with:
+          source: composite-approved.csv
+          candidate: composite-fixed.xlsx
+          candidate-sheet: Orders
+          key: store
+          additional-keys: invoice
+          numeric: amount
+      - name: Reject same-total swapped Excel
+        id: excel_swap
+        continue-on-error: true
+        uses: ./
+        with:
+          source: composite-approved.csv
+          candidate: composite-swapped.xlsx
+          candidate-sheet: Orders
+          key: store
+          additional-keys: invoice
+          numeric: amount
+      - name: Reject ambiguous composite Excel key
+        id: excel_duplicate
+        continue-on-error: true
+        uses: ./
+        with:
+          source: composite-approved.csv
+          candidate: composite-duplicate.xlsx
+          candidate-sheet: Orders
+          key: store
+          additional-keys: invoice
+          numeric: amount
+      - name: Reject Excel formula
+        id: excel_formula
+        continue-on-error: true
+        uses: ./
+        with:
+          source: composite-approved.csv
+          candidate: composite-formula.xlsx
+          candidate-sheet: Orders
+          key: store
+          additional-keys: invoice
+          numeric: amount
+      - name: Require each malformed or incorrect export to be rejected
+        if: always()
+        env:
+          CSV_SWAP: ${{ steps.csv_swap.outcome }}
+          CSV_DUPLICATE: ${{ steps.csv_duplicate.outcome }}
+          EXCEL_SWAP: ${{ steps.excel_swap.outcome }}
+          EXCEL_DUPLICATE: ${{ steps.excel_duplicate.outcome }}
+          EXCEL_FORMULA: ${{ steps.excel_formula.outcome }}
+        run: |
+          set -eu
+          for outcome in "$CSV_SWAP" "$CSV_DUPLICATE" "$EXCEL_SWAP" "$EXCEL_DUPLICATE" "$EXCEL_FORMULA"; do
+            test "$outcome" = failure
+          done
       - name: Compile the checkout and compare with the Python reader
         run: |
           python -m pip install setuptools
