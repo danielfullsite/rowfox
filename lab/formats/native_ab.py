@@ -63,7 +63,16 @@ def orjson_report(a, b, key, header):
                         findings, total, [], "0", [key], False)
 
 
-def matrix_cases():
+def same_width_edit(value):
+    """Change the final code point without changing its UTF-8 byte length."""
+    if not value:
+        return value
+    width = len(value[-1].encode("utf8"))
+    a,b = {1:("x","y"),2:("é","ö"),3:("漢","字"),4:("😀","😁")}[width]
+    return value[:-1]+(b if value[-1]==a else a)
+
+
+def matrix_cases(same_length=False):
     """Fixed workloads, generated before timing; never select by outcome."""
     for dataset, key in (("s-and-p-500-companies", "Symbol"), ("finance-vix", "DATE")):
         old, new = [load(f"{dataset}{i}.csv") for i in (1, 0)]
@@ -75,7 +84,8 @@ def matrix_cases():
         for percent in (0, 1, 10, 50, 100):
             selected = set(order[:len(new)*percent//100])
             edited = [
-                {f: v + " revised" if i in selected and f in fields else v
+                {f: (same_width_edit(v) if same_length else v + " revised")
+                 if i in selected and f in fields else v
                  for f, v in row.items()}
                 for i, row in enumerate(new)
             ]
@@ -83,7 +93,7 @@ def matrix_cases():
             yield f"{dataset}/shuffle-edit-{percent}", new, [edited[i] for i in order], key
 
 
-def compare_pair(baseline, candidate, trials, dense_matrix=False):
+def compare_pair(baseline, candidate, trials, dense_matrix=False, same_length=False):
     if trials < 1:
         raise ValueError("trials must be positive")
     mods = {}
@@ -101,7 +111,7 @@ def compare_pair(baseline, candidate, trials, dense_matrix=False):
         "rowfox_wrapper": rowfox.__version__, "orjson": version("orjson"),
         "native_sha256": fingerprints, "trials": trials, "cases": {},
         "orjson_scope": "validated key/schema and row counts plus hashes; not full Rowfox findings",
-        "dense_matrix": dense_matrix,
+        "dense_matrix": dense_matrix, "same_length": same_length,
         "orjson_report_scope": "full report parity on pinned string fixtures only; not equivalent general validation",
     }
     had_module = hasattr(rowfox, "_scan")
@@ -109,7 +119,7 @@ def compare_pair(baseline, candidate, trials, dense_matrix=False):
     try:
         with tempfile.TemporaryDirectory() as folder:
             a, b = [Path(folder) / f"{name}.json" for name in ("a", "b")]
-            cases = matrix_cases() if dense_matrix else (
+            cases = matrix_cases(same_length) if dense_matrix else (
                 ("historical", old, new, "Symbol"),
                 ("shuffled", old, shuffled, "Symbol"),
                 ("edited", old, edited, "Symbol"),
@@ -170,8 +180,12 @@ def main():
     p.add_argument("--candidate", required=True)
     p.add_argument("--trials", type=int, default=160)
     p.add_argument("--dense-matrix", action="store_true", help="two pinned datasets, five edit densities, ordered and shuffled")
+    p.add_argument("--same-length-matrix", action="store_true",
+                   help="also select dense matrix; edits preserve UTF-8 byte width of nonempty cells")
     args = p.parse_args()
-    print(json.dumps(compare_pair(args.baseline, args.candidate, args.trials, args.dense_matrix), indent=2))
+    print(json.dumps(compare_pair(args.baseline, args.candidate, args.trials,
+                                 args.dense_matrix or args.same_length_matrix,
+                                 args.same_length_matrix), indent=2))
 
 
 if __name__ == "__main__":

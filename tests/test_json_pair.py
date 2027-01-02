@@ -285,6 +285,38 @@ class PairedJson(unittest.TestCase):
         self.check(a, lines([dict(changed[0], id="\u2003")]+changed[1:]),
                    key="id", numeric=[])
 
+    def test_exact_rank_permutation_membership_and_duplicates(self):
+        rng = random.Random(193)
+        keys = [f"common-prefix-{i:05}-東京" for i in range(2048)]
+        rng.shuffle(keys)
+        # Key in the middle: comparison cannot assume the first field is ID.
+        source = [{"left": "same", "id": k, "right": str(i), "tail": "x"}
+                  for i, k in enumerate(keys)]
+        edited = [dict(r, left="longer", right=r["right"]+"!", tail="y")
+                  for r in source]
+        rng.shuffle(edited)
+        invalid_duplicate = edited[:-1]+[dict(edited[0])]
+        membership = edited[:-1]+[dict(edited[-1], id="new-key")]
+        variants = [edited, membership, edited[1:], edited+[dict(edited[0],id="added")],
+                    invalid_duplicate, sorted(edited,key=lambda r:r["id"])]
+        def raw(rows):
+            return json.dumps(rows,ensure_ascii=False,separators=(",",":")).encode()
+        a = raw(source)
+        for variant in variants:
+            b = raw(variant)
+            self.check(a,b,key="id",numeric=[])
+            if core._text_table:
+                from rowfox import _scan
+                if hasattr(_scan, "json_report_changes"):
+                    native = _scan.json_report_changes(a,b,b"id")
+                    if variant is invalid_duplicate:
+                        self.assertIsNone(native)
+                    else:
+                        self.assertIsNotNone(native)
+        # Also exercise the small schema path (no suffix past the key).
+        self.check(raw([{"x":r["left"],"id":r["id"]} for r in source]),
+                   raw([{"x":r["left"],"id":r["id"]} for r in edited]),key="id",numeric=[])
+
     def test_same_order_unsorted_keys_with_edits_and_changed_membership(self):
         # Native sorting optimization must not trust record position if any
         # key changes, any key repeats, or the number of records differs.

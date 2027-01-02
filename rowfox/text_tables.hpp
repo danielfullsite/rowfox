@@ -317,6 +317,10 @@ struct PackedCells {
         auto s=data[i];
         return View(base+s.offset,s.size);
     }
+    bool equal(size_t i,const PackedCells& other,size_t j) const {
+        auto a=data[i], b=other.data[j];
+        return a.size==b.size && (!a.size || memcmp(base+a.offset,other.base+b.offset,a.size)==0);
+    }
     void append_source(const PackedCells& source,size_t first,size_t last,
                        const char* source_tail,const char* candidate_tail) {
         // Called only after matching the full suffix byte for byte.
@@ -331,10 +335,12 @@ struct PackedCells {
 
 template<bool packed=false>
 struct TableViewsT {
-    struct Record { View key; size_t offset; bool shared=false; };
+    struct Record { View key; size_t offset; bool shared=false; uint32_t rank=UINT32_MAX; };
     Fields keys, prefixes;
     std::conditional_t<packed,PackedCells,Fields> cells;
     std::vector<Record> records;
+    // For source JSON only: the verified sorted rank of each file-order row.
+    std::vector<uint32_t> file_ranks;
 
     // Own decoded entity values for the entire comparison, including sorting.
     std::deque<std::string> decoded;
@@ -403,6 +409,64 @@ struct TableViewsT {
         check_order(sorted);
     }
 
+    // Bounded open addressing is only an accelerator. Every hit compares
+    // the full key bytes; an overfull probe falls back to exact binary search.
+    struct RankIndex {
+        const TableViewsT* source;
+        std::vector<uint32_t> slots;
+        bool attempted=false;
+        explicit RankIndex(const TableViewsT* s):source(s) {}
+        uint32_t binary(View key) const {
+            auto it=std::lower_bound(source->records.begin(),source->records.end(),key,
+                [](const Record& r,View k){return r.key<k;});
+            return it!=source->records.end() && it->key==key ?
+                uint32_t(it-source->records.begin()) : UINT32_MAX;
+        }
+#if defined(_MSC_VER)
+        __declspec(noinline)
+#elif defined(__GNUC__)
+        __attribute__((noinline))
+#endif
+        void build() {
+            attempted=true;
+            size_t n=source->records.size();
+            if (n<128) return;
+            size_t capacity=1;
+            while (capacity<2*n) capacity*=2;
+            slots.assign(capacity,UINT32_MAX);
+            for (size_t i=0;i<n;++i) {
+                size_t pos=std::hash<View>{}(source->records[i].key)&(capacity-1);
+                size_t probes=0;
+                while (slots[pos]!=UINT32_MAX && probes<32) {
+                    pos=(pos+1)&(capacity-1);
+                    ++probes;
+                }
+                if (slots[pos]!=UINT32_MAX) { slots.clear(); return; }
+                slots[pos]=uint32_t(i);
+            }
+        }
+#if defined(_MSC_VER)
+        __declspec(noinline)
+#elif defined(__GNUC__)
+        __attribute__((noinline))
+#endif
+        uint32_t find(View key,size_t position,size_t cols,size_t key_col) {
+            if (position<source->records.size() &&
+                source->cells[position*cols+key_col]==key)
+                return source->file_ranks[position];
+            if (!attempted) build();
+            if (slots.empty()) return binary(key);
+            size_t pos=std::hash<View>{}(key)&(slots.size()-1);
+            for (size_t probes=0;probes<=32;++probes) {
+                uint32_t rank=slots[pos];
+                if (rank==UINT32_MAX) return UINT32_MAX;
+                if (source->records[rank].key==key) return rank;
+                pos=(pos+1)&(slots.size()-1);
+            }
+            return binary(key);
+        }
+    };
+
     void parse(View input, View id, const TableViewsT* source=nullptr) {
         if constexpr (packed) cells.init(input);
         TextInput in{input};
@@ -415,6 +479,7 @@ struct TableViewsT {
         size_t key_col=1000;
         bool sorted=true;
         bool same_order=source!=nullptr;
+        RankIndex index(source);
         for (;;) {
             if (records.size()>=50000) throw Unsupported{};
             const char* start_row=in.v.data();
@@ -426,6 +491,7 @@ struct TableViewsT {
                 View key=source->cells[offset+key_col];
                 if (key<=records.back().key) sorted=false;
                 records.push_back({key,offset,true});
+                if constexpr (packed) records.back().rank=source->file_ranks[n];
                 in.space();
                 if (in.take("]")) break;
                 in.expect(","); in.space();
@@ -434,6 +500,7 @@ struct TableViewsT {
             in.expect("{"); in.space();
             const size_t offset=cells.size();
             size_t match_offset=View::npos;
+            uint32_t rank=UINT32_MAX;
             for (size_t col=0;;++col) {
                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
                 if (records.empty()) {
@@ -464,15 +531,18 @@ struct TableViewsT {
                 }
                 cells.push_back(cell);
                 if (source && !records.empty() && col==key_col) {
-                    const size_t n=records.size();
-                    // Records are sorted by key, but spans are in file order.
-                    // Try the original position before searching the index.
-                    if (n<source->records.size() && source->cells[n*keys.size()+key_col]==cell)
-                        match_offset=n*keys.size();
-                    else if (keys.size()>=4) {
-                        auto it=std::lower_bound(source->records.begin(),source->records.end(),cell,
-                            [](const Record& r,View k){return r.key<k;});
-                        if (it!=source->records.end() && it->key==cell) match_offset=it->offset;
+                    if constexpr (packed) {
+                        rank=index.find(cell,n,keys.size(),key_col);
+                        if (rank!=UINT32_MAX) match_offset=source->records[rank].offset;
+                    } else {
+                        // Records are sorted by key, but spans are in file order.
+                        if (n<source->records.size() && source->cells[n*keys.size()+key_col]==cell)
+                            match_offset=n*keys.size();
+                        else if (keys.size()>=4) {
+                            auto it=std::lower_bound(source->records.begin(),source->records.end(),cell,
+                                [](const Record& r,View k){return r.key<k;});
+                            if (it!=source->records.end() && it->key==cell) match_offset=it->offset;
+                        }
                     }
                 }
                 // The reference covers all bytes up to and including the
@@ -503,6 +573,9 @@ struct TableViewsT {
             if (!source) spans.emplace_back(start_row,in.v.data()-start_row);
             if (records.empty()) {
                 if (source && keys!=source->keys) throw Unsupported{};
+                if constexpr (packed) {
+                    if (source) rank=index.find(cells[offset+key_col],n,keys.size(),key_col);
+                }
                 size_t first_size=input.size()-in.v.size();
                 size_t estimate=std::min<size_t>(50000,1+input.size()/first_size);
                 // Avoid reserving a large source-sized buffer when the candidate
@@ -519,16 +592,34 @@ struct TableViewsT {
                     source->cells[n*keys.size()+key_col]!=key)) same_order=false;
             if (!records.empty() && key<=records.back().key) sorted=false;
             records.push_back({key,offset});
+            if constexpr (packed) records.back().rank=rank;
             in.space();
             if (in.take("]")) break;
             in.expect(","); in.space();
         }
         in.space();
         if (!in.v.empty()) throw Unsupported{};
-        if (same_order && records.size()==source->records.size() && !sorted) {
-            // Every candidate key matches its original source position byte
-            // for byte. Source is already sorted and unique; use that verified
-            // permutation instead of sorting and checking the same keys again.
+        if constexpr (packed) {
+            // A complete bijection of exact source ranks gives an in-place
+            // permutation. A duplicate rank is rejected, not overwritten.
+            if (source && !sorted && records.size()==source->records.size() &&
+                std::all_of(records.begin(),records.end(),
+                    [](const Record& r){return r.rank!=UINT32_MAX;})) {
+                for (size_t i=0;i<records.size();++i) {
+                    while (records[i].rank!=i) {
+                        size_t target=records[i].rank;
+                        if (records[target].rank==target) throw Unsupported{};
+                        std::swap(records[i],records[target]);
+                    }
+                }
+            } else check_order(sorted);
+            if (!source) {
+                file_ranks.resize(records.size());
+                for (size_t i=0;i<records.size();++i)
+                    file_ranks[records[i].offset/keys.size()]=uint32_t(i);
+            }
+        } else if (same_order && records.size()==source->records.size() && !sorted) {
+            // Legacy path: reuse the verified original file permutation.
             std::vector<Record> ordered;
             ordered.reserve(records.size());
             for (const auto& row:source->records)
@@ -687,12 +778,16 @@ static PyObject* table_changes(PyObject* args,bool xml) {
             bool different=false;
             PyObject* row_key=nullptr;
             for (size_t c=0;c<left.keys.size();++c) {
-                View u=left.cells[x.offset+c],v=right.cells[y.offset+c];
-                if (u==v) continue;
-                different=true;
-                if (++total>5000) continue;
-                if constexpr (report) refs.push_back({i-1,c,y.offset});
-                else append_change(changes.p,row_key,x.key,PyList_GET_ITEM(header.p,c),u,v);
+                if constexpr (report) {
+                    if (left.cells.equal(x.offset+c,right.cells,y.offset+c)) continue;
+                    different=true;
+                    if (++total<=5000) refs.push_back({i-1,c,y.offset});
+                } else {
+                    View u=left.cells[x.offset+c],v=right.cells[y.offset+c];
+                    if (u==v) continue;
+                    different=true;
+                    if (++total<=5000) append_change(changes.p,row_key,x.key,PyList_GET_ITEM(header.p,c),u,v);
+                }
             }
             changed+=different;
         }
