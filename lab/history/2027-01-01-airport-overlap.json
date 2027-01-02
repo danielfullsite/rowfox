@@ -1,0 +1,245 @@
+{
+  "date": "2027-01-01",
+  "method": "Three independent alternating process pairs, warmup excluded, six measured runs per method per process; all counts and input hashes checked. Pinned historical Airports snapshots. This is a two-way spot check against the existing Polars adapter, not a new six-way ranking. Local shared host timing varies; no claim of 3x.",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "polars": "2.2.0",
+    "rowfox": "0.7.8"
+  },
+  "baseline_gate_blob": "bcb6f8a9f84c9ef868ad4b6b64eb35a98698eb95",
+  "candidate_gate_sha256": "505cd35aca928e906b2aba7d792bc48ea4af179645802934bc3d13af015ffbe0",
+  "scanner_blob": "42da1f51c465a227706f9ba92f3441f6a020dda9",
+  "pairs": [
+    {
+      "process_order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "scope": "gate vs previously fastest Polars adapter; full six-way comparison not run",
+        "counts": [
+          0,
+          31,
+          23
+        ],
+        "hashes": [
+          "e234ec8d62379c32e879bb25894e33f30b7a78651bc40132155d14db88811d0c",
+          "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955"
+        ],
+        "samples_ms": {
+          "gate": [
+            100.386836,
+            101.877909,
+            57.448469,
+            56.025811,
+            55.647713,
+            70.559957
+          ],
+          "polars": [
+            135.967774,
+            145.193905,
+            101.019734,
+            107.479808,
+            90.673118,
+            98.490365
+          ]
+        },
+        "median_ms": {
+          "gate": 64.004213,
+          "polars": 104.24977100000001
+        }
+      },
+      "candidate": {
+        "scope": "gate vs previously fastest Polars adapter; full six-way comparison not run",
+        "counts": [
+          0,
+          31,
+          23
+        ],
+        "hashes": [
+          "e234ec8d62379c32e879bb25894e33f30b7a78651bc40132155d14db88811d0c",
+          "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955"
+        ],
+        "samples_ms": {
+          "gate": [
+            75.034428,
+            50.965203,
+            48.212864,
+            51.958239,
+            43.423953,
+            43.601201
+          ],
+          "polars": [
+            125.226723,
+            129.394357,
+            124.814968,
+            124.74926,
+            142.562645,
+            133.929313
+          ]
+        },
+        "median_ms": {
+          "gate": 49.5890335,
+          "polars": 127.31054
+        }
+      },
+      "baseline_over_candidate": 1.2906928907981237,
+      "polars_over_candidate": 2.567312387727823
+    },
+    {
+      "process_order": [
+        "candidate",
+        "baseline"
+      ],
+      "baseline": {
+        "scope": "gate vs previously fastest Polars adapter; full six-way comparison not run",
+        "counts": [
+          0,
+          31,
+          23
+        ],
+        "hashes": [
+          "e234ec8d62379c32e879bb25894e33f30b7a78651bc40132155d14db88811d0c",
+          "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955"
+        ],
+        "samples_ms": {
+          "gate": [
+            51.287098,
+            57.969711,
+            53.871208,
+            62.076198,
+            54.395373,
+            56.836543
+          ],
+          "polars": [
+            91.870425,
+            99.493888,
+            107.939698,
+            97.379864,
+            104.233901,
+            132.437047
+          ]
+        },
+        "median_ms": {
+          "gate": 55.615958,
+          "polars": 101.8638945
+        }
+      },
+      "candidate": {
+        "scope": "gate vs previously fastest Polars adapter; full six-way comparison not run",
+        "counts": [
+          0,
+          31,
+          23
+        ],
+        "hashes": [
+          "e234ec8d62379c32e879bb25894e33f30b7a78651bc40132155d14db88811d0c",
+          "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955"
+        ],
+        "samples_ms": {
+          "gate": [
+            43.141021,
+            44.972911,
+            60.226054,
+            56.103151,
+            40.502792,
+            45.26695
+          ],
+          "polars": [
+            131.972596,
+            116.725719,
+            109.690791,
+            108.714825,
+            120.070196,
+            121.088658
+          ]
+        },
+        "median_ms": {
+          "gate": 45.1199305,
+          "polars": 118.39795749999999
+        }
+      },
+      "baseline_over_candidate": 1.2326250812819846,
+      "polars_over_candidate": 2.624072248958805
+    },
+    {
+      "process_order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "scope": "gate vs previously fastest Polars adapter; full six-way comparison not run",
+        "counts": [
+          0,
+          31,
+          23
+        ],
+        "hashes": [
+          "e234ec8d62379c32e879bb25894e33f30b7a78651bc40132155d14db88811d0c",
+          "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955"
+        ],
+        "samples_ms": {
+          "gate": [
+            173.913135,
+            86.094871,
+            78.311548,
+            57.089385,
+            62.833111,
+            56.910858
+          ],
+          "polars": [
+            156.279506,
+            123.71962,
+            89.201208,
+            107.477733,
+            92.685541,
+            100.646661
+          ]
+        },
+        "median_ms": {
+          "gate": 70.5723295,
+          "polars": 104.062197
+        }
+      },
+      "candidate": {
+        "scope": "gate vs previously fastest Polars adapter; full six-way comparison not run",
+        "counts": [
+          0,
+          31,
+          23
+        ],
+        "hashes": [
+          "e234ec8d62379c32e879bb25894e33f30b7a78651bc40132155d14db88811d0c",
+          "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955"
+        ],
+        "samples_ms": {
+          "gate": [
+            51.657366,
+            41.824746,
+            41.65654,
+            50.084995,
+            38.937495,
+            42.830888
+          ],
+          "polars": [
+            112.356774,
+            132.017821,
+            112.198427,
+            135.855913,
+            114.411717,
+            200.449321
+          ]
+        },
+        "median_ms": {
+          "gate": 42.327816999999996,
+          "polars": 123.21476899999999
+        }
+      },
+      "baseline_over_candidate": 1.6672801599950218,
+      "polars_over_candidate": 2.9109644137801864
+    }
+  ],
+  "median_baseline_over_candidate": 1.2906928907981237,
+  "median_polars_over_candidate": 2.624072248958805
+}

@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+import hashlib
 
 from rowfox.core import InvalidInput, compare, read_table
 from rowfox.gate import gate, _scan
@@ -92,6 +94,32 @@ class TestGate(unittest.TestCase):
             f.write(b"000000,3\n")
         with self.assertRaises(InvalidInput):
             gate(self.a,self.b,"id",["x"],engine="native")
+
+    @unittest.skipIf(_scan is None, "C++17 extension unavailable")
+    def test_overlapped_hashes_preserve_exact_result(self):
+        self.a.write_bytes(b"id,x,label\n01,1,NA\n02,0,NULL\n")
+        for payload in (
+            self.a.read_bytes(),
+            b"id,x,label\n01,2,NA\n03,0,NULL\n",
+            b'id,x,label\n01,1,"quoted, value"\n02,0,NULL\n',
+        ):
+            self.b.write_bytes(payload)
+            expected = gate(self.a, self.b, "id", engine="python")
+            expected.pop("engine")
+            with patch("rowfox.gate._HASH_MIN_FILE", 1), patch("rowfox.gate._HASH_MIN_TOTAL", 1):
+                actual = gate(self.a, self.b, "id")
+                actual.pop("engine")
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual["source_sha256"], hashlib.sha256(self.a.read_bytes()).hexdigest())
+                self.assertEqual(actual["candidate_sha256"], hashlib.sha256(payload).hexdigest())
+                with patch("rowfox.gate.ThreadPoolExecutor.submit", side_effect=RuntimeError("no threads")):
+                    fallback = gate(self.a, self.b, "id")
+                    fallback.pop("engine")
+                    self.assertEqual(fallback, expected)
+        self.b.write_bytes(b"id,x,label\n01,1,NA\n01,1,NA\n")
+        with patch("rowfox.gate._HASH_MIN_FILE", 1), patch("rowfox.gate._HASH_MIN_TOTAL", 1):
+            with self.assertRaises(InvalidInput):
+                gate(self.a, self.b, "id")
 
     def test_cli(self):
         for extra,rc in [(b"",0),(b"03,1,x\n",1),(b"01,1,x\n",2)]:
