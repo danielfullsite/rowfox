@@ -43,7 +43,7 @@ runs:
               echo 'Worksheet selection requires XLSX.' >&2
               exit 2
             fi
-            "$py" -I -m pip install --disable-pip-version-check --only-binary=:all: --no-deps rowfox==0.7.7
+            "$py" -I -m pip install --disable-pip-version-check --only-binary=:all: --no-deps rowfox==0.7.8
             exec "$py" -I -m rowfox gate --key="$ROWFOX_KEY" -- "$ROWFOX_SOURCE" "$ROWFOX_CANDIDATE"
             ;;
           xlsx:*|*:xlsx)
