@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<rect width="1200" height="720" rx="28" fill="#111214"/>
+<text x="70" y="76" font-family="sans-serif" font-size="29" font-weight="bold" fill="#ff561c">ROWFOX / DELIVERY PASSPORT</text>
+<text x="70" y="155" font-family="sans-serif" font-size="59" font-weight="bold" fill="#fff9ef">AI delivers. Evidence decides.</text>
+<text x="72" y="204" font-family="sans-serif" font-size="27" fill="#bdbdc1">10 controlled delivery bundles · 1,461 public weather records · v0.7.8</text>
+<text x="72" y="292" font-family="sans-serif" font-size="30" font-weight="bold" fill="#fff9ef">Delivery gate</text>
+<text x="1124" y="292" text-anchor="end" font-family="sans-serif" font-size="50" font-weight="bold" fill="#ff561c">10/10</text>
+<rect x="72" y="314" width="1050" height="34" rx="7" fill="#ff561c"/>
+<text x="72" y="408" font-family="sans-serif" font-size="30" font-weight="bold" fill="#fff9ef">Strict row comparison alone</text>
+<text x="1124" y="408" text-anchor="end" font-family="sans-serif" font-size="50" font-weight="bold" fill="#ddd8d3">5/10</text>
+<rect x="72" y="430" width="1050" height="34" rx="7" fill="#2d2e31"/>
+<rect x="72" y="430" width="525" height="34" rx="7" fill="#aaa8a6"/>
+<text x="72" y="521" font-family="sans-serif" font-size="26" fill="#fff9ef">3/3 correct deliveries accepted. 7/7 defective or incomplete blocked.</text>
+<text x="72" y="562" font-family="sans-serif" font-size="22" fill="#bdbdc1">Replay rejects changed bytes. Separately pinned source + rules.</text>
+<line x1="72" y1="602" x2="1122" y2="602" stroke="#3a3a3e"/>
+<text x="72" y="646" font-family="sans-serif" font-size="20" fill="#bdbdc1">Deliberately injected defects · scoped workflow test, not a competitor benchmark</text>
+<text x="72" y="680" font-family="sans-serif" font-size="20" fill="#ff561c">github.com/danielfullsite/rowfox</text>
+</svg>
