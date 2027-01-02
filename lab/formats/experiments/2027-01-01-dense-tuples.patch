@@ -1,0 +1,33 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -510,13 +510,28 @@
+             // object, and keys are unique on both sides.
+             if (y.shared) continue;
+             bool different=false;
++            PyObject* row_key=nullptr;
+             for (size_t c=0;c<left.keys.size();++c) {
+                 View u=left.cells[x.offset+c],v=right.cells[y.offset+c];
+                 if (u==v) continue;
+                 different=true;
+                 if (++total>5000) continue;
+-                Owned key(text_value(x.key,false)), before(text_value(u,false)), after(text_value(v,false));
+-                Owned item(PyTuple_Pack(4,key.p,PyList_GET_ITEM(header.p,c),before.p,after.p));
++                Owned item(PyTuple_New(4));
++                // The tuple owns each reference as soon as it is created.
++                // Previously appended tuples retain the row key.
++                if (row_key) Py_INCREF(row_key);
++                else row_key=text_value(x.key,false);
++                if (!row_key) throw std::bad_alloc();
++                PyTuple_SET_ITEM(item.p,0,row_key);
++                auto* field=PyList_GET_ITEM(header.p,c);
++                Py_INCREF(field);
++                PyTuple_SET_ITEM(item.p,1,field);
++                auto* before=text_value(u,false);
++                if (!before) throw std::bad_alloc();
++                PyTuple_SET_ITEM(item.p,2,before);
++                auto* after=text_value(v,false);
++                if (!after) throw std::bad_alloc();
++                PyTuple_SET_ITEM(item.p,3,after);
+                 if (PyList_Append(changes.p,item.p)<0) throw std::bad_alloc();
+             }
+             changed+=different;
