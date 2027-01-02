@@ -1,0 +1,1400 @@
+{
+  "round10": {
+    "head": "ad682bd6ba96bb769c48665e5d19b5d2d14f6353",
+    "run": 53264672801,
+    "linux": {
+      "platform": "linux",
+      "original_bytes": 841463,
+      "candidate_bytes": 89550,
+      "deepdiff_bytes": 98180,
+      "cases_identical": 22,
+      "large": {
+        "single": {
+          "trials": [
+            {
+              "candidate": 0.06752351099999032,
+              "original": 0.06802748999999153
+            },
+            {
+              "candidate": 0.06941681300000369,
+              "original": 0.06713797099999397
+            },
+            {
+              "original": 0.06694357800000716,
+              "candidate": 0.06844593000002419
+            },
+            {
+              "candidate": 0.06766595600001324,
+              "original": 0.06625176500000407
+            },
+            {
+              "original": 0.06713572700002146,
+              "candidate": 0.0661402570000007
+            },
+            {
+              "candidate": 0.06588493299997822,
+              "original": 0.06557933199999866
+            },
+            {
+              "candidate": 0.067330510000005,
+              "original": 0.06653553299997839
+            },
+            {
+              "original": 0.06679030700001931,
+              "candidate": 0.0680620420000082
+            },
+            {
+              "original": 0.06649937800000316,
+              "candidate": 0.06798052999999982
+            }
+          ],
+          "deepdiff_trials": [],
+          "median_s": {
+            "original": 0.06679030700001931,
+            "candidate": 0.06766595600001324
+          },
+          "paired_ratio": 1.0190407120001488
+        },
+        "composite": {
+          "trials": [
+            {
+              "candidate": 0.06597578899999235,
+              "original": 0.0660760100000175
+            },
+            {
+              "candidate": 0.06530745300000262,
+              "original": 0.06586995100002468
+            },
+            {
+              "candidate": 0.06355040600001871,
+              "original": 0.06328895300001136
+            },
+            {
+              "candidate": 0.06221760900001527,
+              "original": 0.06399310300000138
+            },
+            {
+              "candidate": 0.06463251700000683,
+              "original": 0.06524671199997556
+            },
+            {
+              "candidate": 0.06334894299999405,
+              "original": 0.06710461000000123
+            },
+            {
+              "original": 0.06583877399998528,
+              "candidate": 0.06415734099999781
+            },
+            {
+              "original": 0.065527765000013,
+              "candidate": 0.06468404399998917
+            },
+            {
+              "original": 0.06634920199999783,
+              "candidate": 0.06719637899999498
+            }
+          ],
+          "deepdiff_trials": [
+            6.605164455000022,
+            6.7888949190000005,
+            6.583676803000003
+          ],
+          "median_s": {
+            "original": 0.06583877399998528,
+            "candidate": 0.06463251700000683,
+            "deepdiff": 6.605164455000022
+          },
+          "paired_ratio": 0.9905865754588682
+        }
+      },
+      "parallel_validation": {
+        "original": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.03474152699999422
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.031018387000003145
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ],
+        "candidate": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.058829053000010845
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.03349657600000455
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ]
+      },
+      "text_parity": {
+        "cases": 10,
+        "sha256": "9bcd7f770ef1ccc0315f2bcd636d227832b0ac763f80dede36b974385d297ebc"
+      },
+      "csv_differential": {
+        "cases": 600,
+        "sha256": "5b6491709e6c077b9c672aa5c6f4f3d33e24a0535802319a7d3920b717be7796"
+      },
+      "small": {
+        "trials": [
+          {
+            "deepdiff": 0.0472323259999996,
+            "candidate": 0.04295166800000061,
+            "original": 0.04323431400001709
+          },
+          {
+            "deepdiff": 0.04743611300000339,
+            "candidate": 0.04273720500000877,
+            "original": 0.04315369700000815
+          },
+          {
+            "deepdiff": 0.04689671100001647,
+            "original": 0.042506647999999814,
+            "candidate": 0.042398465000019314
+          },
+          {
+            "deepdiff": 0.047117272999997795,
+            "candidate": 0.04329603700000462,
+            "original": 0.042344263000018145
+          },
+          {
+            "original": 0.04181669899998042,
+            "candidate": 0.041989459000006946,
+            "deepdiff": 0.05076739099999372
+          },
+          {
+            "deepdiff": 0.052757968999998184,
+            "original": 0.04785548500001369,
+            "candidate": 0.04503067999999644
+          },
+          {
+            "candidate": 0.042511174999987134,
+            "deepdiff": 0.0461390700000095,
+            "original": 0.042667620000003126
+          },
+          {
+            "original": 0.04261887700002376,
+            "deepdiff": 0.04760580899997535,
+            "candidate": 0.04237639100000479
+          },
+          {
+            "candidate": 0.04250906199999349,
+            "original": 0.042732228000005534,
+            "deepdiff": 0.04778339600002823
+          }
+        ],
+        "median_s": {
+          "original": 0.042667620000003126,
+          "candidate": 0.042511174999987134,
+          "deepdiff": 0.04743611300000339
+        }
+      },
+      "approval_checks": {
+        "size": true,
+        "small_speed": true,
+        "large_speed": true,
+        "no_single_regression": false,
+        "no_composite_regression": true,
+        "correctness": true
+      }
+    },
+    "macOS": {
+      "platform": "darwin",
+      "original_bytes": 132400,
+      "candidate_bytes": 92193,
+      "deepdiff_bytes": 98180,
+      "cases_identical": 22,
+      "large": {
+        "single": {
+          "trials": [
+            {
+              "candidate": 0.10978237499999466,
+              "original": 0.1370786249999867
+            },
+            {
+              "candidate": 0.13056212500001152,
+              "original": 0.12097229199999049
+            },
+            {
+              "original": 0.1332902919999981,
+              "candidate": 0.15041554200000462
+            },
+            {
+              "candidate": 0.12637691699998754,
+              "original": 0.12709574999999518
+            },
+            {
+              "original": 0.13815891699999838,
+              "candidate": 0.12514904200000387
+            },
+            {
+              "candidate": 0.11002274999999884,
+              "original": 0.13782170800000415
+            },
+            {
+              "candidate": 0.13309362500000077,
+              "original": 0.11276091699998858
+            },
+            {
+              "original": 0.15579041700000573,
+              "candidate": 0.1153720000000078
+            },
+            {
+              "original": 0.11287704200000803,
+              "candidate": 0.1781147079999954
+            }
+          ],
+          "deepdiff_trials": [],
+          "median_s": {
+            "original": 0.1332902919999981,
+            "candidate": 0.12637691699998754
+          },
+          "paired_ratio": 0.994344161783477
+        },
+        "composite": {
+          "trials": [
+            {
+              "candidate": 0.11537845899999866,
+              "original": 0.11833237499999427
+            },
+            {
+              "candidate": 0.11824204100000202,
+              "original": 0.1179584170000112
+            },
+            {
+              "candidate": 0.11061124999999095,
+              "original": 0.12243166700000074
+            },
+            {
+              "candidate": 0.12700004200000592,
+              "original": 0.10901445899999374
+            },
+            {
+              "candidate": 0.11301066599999388,
+              "original": 0.14906012499999122
+            },
+            {
+              "candidate": 0.10791358400000206,
+              "original": 0.11360866600000463
+            },
+            {
+              "original": 0.10896937500000092,
+              "candidate": 0.11919345799999803
+            },
+            {
+              "original": 0.12128104199999257,
+              "candidate": 0.10093345800000009
+            },
+            {
+              "original": 0.13437083300000552,
+              "candidate": 0.11077324999999405
+            }
+          ],
+          "deepdiff_trials": [
+            11.706135875000001,
+            11.078713542000003,
+            12.031140541000013
+          ],
+          "median_s": {
+            "original": 0.11833237499999427,
+            "candidate": 0.11301066599999388,
+            "deepdiff": 11.706135875000001
+          },
+          "paired_ratio": 0.94987106001225
+        }
+      },
+      "parallel_validation": {
+        "original": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.08805187499999079
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.04671720899999343
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ],
+        "candidate": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.06384537499999965
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.04539687499999445
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ]
+      },
+      "text_parity": {
+        "cases": 10,
+        "sha256": "9bcd7f770ef1ccc0315f2bcd636d227832b0ac763f80dede36b974385d297ebc"
+      },
+      "csv_differential": {
+        "cases": 600,
+        "sha256": "5b6491709e6c077b9c672aa5c6f4f3d33e24a0535802319a7d3920b717be7796"
+      },
+      "small": {
+        "trials": [
+          {
+            "deepdiff": 0.08831545799999674,
+            "candidate": 0.0848279579999911,
+            "original": 0.08609795799999631
+          },
+          {
+            "deepdiff": 0.08303200000000288,
+            "candidate": 0.09169537500000047,
+            "original": 0.09221833300000526
+          },
+          {
+            "deepdiff": 0.0974845829999964,
+            "original": 0.08750225,
+            "candidate": 0.08114662500000236
+          },
+          {
+            "deepdiff": 0.08726454099999614,
+            "candidate": 0.0789502919999876,
+            "original": 0.10969362499999136
+          },
+          {
+            "original": 0.09759266699998648,
+            "candidate": 0.10403962499999864,
+            "deepdiff": 0.12525470900000357
+          },
+          {
+            "deepdiff": 0.12179104199999813,
+            "original": 0.11217666599999632,
+            "candidate": 0.11473312500000077
+          },
+          {
+            "candidate": 0.11091983299999697,
+            "deepdiff": 0.11613420899999483,
+            "original": 0.09794049999999288
+          },
+          {
+            "original": 0.10555783400000962,
+            "deepdiff": 0.08292799999999545,
+            "candidate": 0.07702237499999853
+          },
+          {
+            "candidate": 0.08843075000000056,
+            "original": 0.1513839579999967,
+            "deepdiff": 0.10592312500000389
+          }
+        ],
+        "median_s": {
+          "original": 0.09794049999999288,
+          "candidate": 0.08843075000000056,
+          "deepdiff": 0.0974845829999964
+        }
+      },
+      "approval_checks": {
+        "size": true,
+        "small_speed": true,
+        "large_speed": true,
+        "no_single_regression": true,
+        "no_composite_regression": true,
+        "correctness": true
+      }
+    },
+    "windows_build_error": [
+      "Traceback (most recent call last):",
+      "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmpjndq7x0l\\rowfox-0.7.8\\rowfox\\text_tables.hpp(93): error C2664: 'void CompactArray<char>::insert(T *,const T *,const T *)': cannot convert argument 2 from 'std::_String_view_iterator<_Traits>' to 'const T *'",
+      "    if p.returncode:raise RuntimeError(p.stderr.decode(errors=\"replace\"))",
+      "RuntimeError: cl : Command line warning D9025 : overriding '/O2' with '/O1'",
+      "error: Command '['C:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\VC\\\\Tools\\\\MSVC\\\\14.52.37025\\\\bin\\\\HostX86\\\\x64\\\\cl.exe', '/c', '/nologo', '/O2', '/W3', '/GL', '/DNDEBUG', '/MD', '-IC:\\\\hostedtoolcache\\\\windows\\\\Python\\\\3.12.10\\\\x64\\\\include', '-IC:\\\\hostedtoolcache\\\\windows\\\\Python\\\\3.12.10\\\\x64\\\\Include', '-IC:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\VC\\\\Tools\\\\MSVC\\\\14.52.37025\\\\include', '-IC:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\VC\\\\Tools\\\\MSVC\\\\14.52.37025\\\\ATLMFC\\\\include', '-IC:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\VC\\\\Auxiliary\\\\VS\\\\include', '-IC:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\include\\\\10.0.26100.0\\\\ucrt', '-IC:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\\\\\include\\\\10.0.26100.0\\\\\\\\um', '-IC:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\\\\\include\\\\10.0.26100.0\\\\\\\\shared', '-IC:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\\\\\include\\\\10.0.26100.0\\\\\\\\winrt', '-IC:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\\\\\include\\\\10.0.26100.0\\\\\\\\cppwinrt', '-IC:\\\\Program Files (x86)\\\\Windows Kits\\\\NETFXSDK\\\\4.8.1\\\\include\\\\um', '/EHsc', '/TpC:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\tmpjndq7x0l\\\\rowfox-0.7.8\\\\rowfox\\\\_scan.cpp', '/FoC:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\tmpjndq7x0l\\\\objects\\\\Release\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\tmpjndq7x0l\\\\rowfox-0.7.8\\\\rowfox\\\\_scan.obj', '/std:c++17', '/O1', '/Ob2', '/Oi', '/Ot', '/GL', '/MD', '/Gy', '/Gw', '/GR-', '/D_USE_STD_VECTOR_ALGORITHMS=0']' returned non-zero exit status 2.",
+      "Traceback (most recent call last):",
+      "    raise CalledProcessError(retcode, process.args,",
+      "subprocess.CalledProcessError: Command '['C:\\\\hostedtoolcache\\\\windows\\\\Python\\\\3.12.10\\\\x64\\\\python.exe', 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\tmpjndq7x0l\\\\setup.py', 'build_ext', '--build-lib', 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\tmpjndq7x0l\\\\compiled', '--build-temp', 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\tmpjndq7x0l\\\\objects']' returned non-zero exit status 1."
+    ]
+  },
+  "round11": {
+    "head": "3b2a8d701451962d7d1ac67bcbe8ec8f3d546650",
+    "run": 53264810246,
+    "linux": {
+      "platform": "linux",
+      "original_bytes": 841463,
+      "candidate_bytes": 89552,
+      "deepdiff_bytes": 98180,
+      "cases_identical": 22,
+      "large": {
+        "single": {
+          "trials": [
+            {
+              "candidate": 0.09951466100000061,
+              "original": 0.0968184909999934
+            },
+            {
+              "candidate": 0.0985328589999881,
+              "original": 0.0972254449999923
+            },
+            {
+              "original": 0.09661649200000966,
+              "candidate": 0.09591867200001047
+            },
+            {
+              "candidate": 0.09675771700000269,
+              "original": 0.09771194700002184
+            },
+            {
+              "original": 0.09572483799999532,
+              "candidate": 0.09622172100000626
+            },
+            {
+              "candidate": 0.09771634599999857,
+              "original": 0.0957782479999878
+            },
+            {
+              "candidate": 0.09733872199998927,
+              "original": 0.09594374400001016
+            },
+            {
+              "original": 0.09576432899999077,
+              "candidate": 0.09622285699998656
+            },
+            {
+              "original": 0.09550170599999319,
+              "candidate": 0.09600117200000113
+            }
+          ],
+          "deepdiff_trials": [],
+          "median_s": {
+            "original": 0.09594374400001016,
+            "candidate": 0.09675771700000269
+          },
+          "paired_ratio": 1.0052299170447068
+        },
+        "composite": {
+          "trials": [
+            {
+              "candidate": 0.09427648400000521,
+              "original": 0.0963248280000073
+            },
+            {
+              "candidate": 0.0933481359999746,
+              "original": 0.09540449499999681
+            },
+            {
+              "candidate": 0.09217088100001547,
+              "original": 0.09612424299999134
+            },
+            {
+              "candidate": 0.09231477000000154,
+              "original": 0.09650516599998582
+            },
+            {
+              "candidate": 0.09317776600002503,
+              "original": 0.09557429199998069
+            },
+            {
+              "candidate": 0.09275399300000231,
+              "original": 0.09627720899999304
+            },
+            {
+              "original": 0.09642443499998876,
+              "candidate": 0.09271359800001733
+            },
+            {
+              "original": 0.0951760470000238,
+              "candidate": 0.093230095000024
+            },
+            {
+              "original": 0.09603867199999172,
+              "candidate": 0.09281947600001672
+            }
+          ],
+          "deepdiff_trials": [
+            13.398900655999995,
+            13.516030418000014,
+            13.385076026000007
+          ],
+          "median_s": {
+            "original": 0.09612424299999134,
+            "candidate": 0.09281947600001672,
+            "deepdiff": 13.398900655999995
+          },
+          "paired_ratio": 0.966480211221837
+        }
+      },
+      "parallel_validation": {
+        "original": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.04764557800000091
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.04008499799999754
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ],
+        "candidate": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.0784295700000115
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.04534334400000262
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ]
+      },
+      "text_parity": {
+        "cases": 10,
+        "sha256": "9bcd7f770ef1ccc0315f2bcd636d227832b0ac763f80dede36b974385d297ebc"
+      },
+      "csv_differential": {
+        "cases": 600,
+        "sha256": "5b6491709e6c077b9c672aa5c6f4f3d33e24a0535802319a7d3920b717be7796"
+      },
+      "small": {
+        "trials": [
+          {
+            "deepdiff": 0.0690959810000038,
+            "candidate": 0.06200586399999963,
+            "original": 0.06234460999999669
+          },
+          {
+            "deepdiff": 0.06813278299999581,
+            "candidate": 0.06152088400000366,
+            "original": 0.06160858900000221
+          },
+          {
+            "deepdiff": 0.06831297099999745,
+            "original": 0.06181050799999355,
+            "candidate": 0.06162715300000343
+          },
+          {
+            "deepdiff": 0.06841338000000974,
+            "candidate": 0.06255442399999822,
+            "original": 0.061543155999999044
+          },
+          {
+            "original": 0.06158780900000238,
+            "candidate": 0.061897971999997026,
+            "deepdiff": 0.07006489900001611
+          },
+          {
+            "deepdiff": 0.0722175790000108,
+            "original": 0.062184889999997495,
+            "candidate": 0.061548815999998396
+          },
+          {
+            "candidate": 0.06306029899999999,
+            "deepdiff": 0.06966968699998688,
+            "original": 0.06256489300000112
+          },
+          {
+            "original": 0.06201042300000381,
+            "deepdiff": 0.06901606100001345,
+            "candidate": 0.06253742199999124
+          },
+          {
+            "candidate": 0.06361090599997965,
+            "original": 0.06280603599998358,
+            "deepdiff": 0.06959844400000748
+          }
+        ],
+        "median_s": {
+          "original": 0.06201042300000381,
+          "candidate": 0.06200586399999963,
+          "deepdiff": 0.0690959810000038
+        }
+      },
+      "approval_checks": {
+        "size": true,
+        "small_speed": true,
+        "large_speed": true,
+        "no_single_regression": false,
+        "no_composite_regression": true,
+        "correctness": true
+      }
+    },
+    "macOS": {
+      "platform": "darwin",
+      "original_bytes": 132400,
+      "candidate_bytes": 92193,
+      "deepdiff_bytes": 98180,
+      "cases_identical": 22,
+      "large": {
+        "single": {
+          "trials": [
+            {
+              "candidate": 0.10467241700000329,
+              "original": 0.09931466700000158
+            },
+            {
+              "candidate": 0.11636129199999345,
+              "original": 0.11097858299999075
+            },
+            {
+              "original": 0.11623837500000889,
+              "candidate": 0.11132175000000188
+            },
+            {
+              "candidate": 0.10663337500000125,
+              "original": 0.13169175000000166
+            },
+            {
+              "original": 0.10908337499999732,
+              "candidate": 0.13649429200000895
+            },
+            {
+              "candidate": 0.1423126250000024,
+              "original": 0.13418391700000143
+            },
+            {
+              "candidate": 0.13702762500000176,
+              "original": 0.12401295899999809
+            },
+            {
+              "original": 0.12448812499999917,
+              "candidate": 0.1393175000000042
+            },
+            {
+              "original": 0.16575979099999927,
+              "candidate": 0.14107179100000167
+            }
+          ],
+          "deepdiff_trials": [],
+          "median_s": {
+            "original": 0.12401295899999809,
+            "candidate": 0.13649429200000895
+          },
+          "paired_ratio": 1.0539472180881564
+        },
+        "composite": {
+          "trials": [
+            {
+              "candidate": 0.10716375000001221,
+              "original": 0.10145850000000678
+            },
+            {
+              "candidate": 0.08978820800000165,
+              "original": 0.11221654099999512
+            },
+            {
+              "candidate": 0.1083036250000049,
+              "original": 0.29627041700000234
+            },
+            {
+              "candidate": 0.1334342090000007,
+              "original": 0.1223249580000072
+            },
+            {
+              "candidate": 0.09508545899998921,
+              "original": 0.10660291699998936
+            },
+            {
+              "candidate": 0.12652641600000436,
+              "original": 0.14591337500000634
+            },
+            {
+              "original": 0.12444879199999548,
+              "candidate": 0.1112271249999992
+            },
+            {
+              "original": 0.104203708,
+              "candidate": 0.1143126670000072
+            },
+            {
+              "original": 0.1890542499999981,
+              "candidate": 0.11921399999999949
+            }
+          ],
+          "deepdiff_trials": [
+            10.252630666999991,
+            9.711698958000028,
+            9.73768662500001
+          ],
+          "median_s": {
+            "original": 0.1223249580000072,
+            "candidate": 0.1112271249999992,
+            "deepdiff": 9.73768662500001
+          },
+          "paired_ratio": 0.8919592603643173
+        }
+      },
+      "parallel_validation": {
+        "original": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.055977374999997664
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.045403082999996514
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ],
+        "candidate": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.07323962499999936
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.05494437500000515
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ]
+      },
+      "text_parity": {
+        "cases": 10,
+        "sha256": "9bcd7f770ef1ccc0315f2bcd636d227832b0ac763f80dede36b974385d297ebc"
+      },
+      "csv_differential": {
+        "cases": 600,
+        "sha256": "5b6491709e6c077b9c672aa5c6f4f3d33e24a0535802319a7d3920b717be7796"
+      },
+      "small": {
+        "trials": [
+          {
+            "deepdiff": 0.07716887500001235,
+            "candidate": 0.07379333299999757,
+            "original": 0.07836737499999913
+          },
+          {
+            "deepdiff": 0.08946195800000112,
+            "candidate": 0.08846108400000219,
+            "original": 0.07709966699999882
+          },
+          {
+            "deepdiff": 0.08945979199999954,
+            "original": 0.09960762500000442,
+            "candidate": 0.09919170900001006
+          },
+          {
+            "deepdiff": 0.09229854199999465,
+            "candidate": 0.09573058299999104,
+            "original": 0.08818370800000253
+          },
+          {
+            "original": 0.10003670900000827,
+            "candidate": 0.08951591699999994,
+            "deepdiff": 0.12498674999999082
+          },
+          {
+            "deepdiff": 0.08942062499998826,
+            "original": 0.08004258399999742,
+            "candidate": 0.09097900000000436
+          },
+          {
+            "candidate": 0.10544620799998938,
+            "deepdiff": 0.10910166700000445,
+            "original": 0.10738683399999616
+          },
+          {
+            "original": 0.08317633300001148,
+            "deepdiff": 0.07896887500000105,
+            "candidate": 0.07315400000000238
+          },
+          {
+            "candidate": 0.07782883400000173,
+            "original": 0.07357337500000938,
+            "deepdiff": 0.07395137500000715
+          }
+        ],
+        "median_s": {
+          "original": 0.08317633300001148,
+          "candidate": 0.08951591699999994,
+          "deepdiff": 0.08945979199999954
+        }
+      },
+      "approval_checks": {
+        "size": true,
+        "small_speed": false,
+        "large_speed": true,
+        "no_single_regression": false,
+        "no_composite_regression": true,
+        "correctness": true
+      }
+    },
+    "windows": {
+      "platform": "win32",
+      "original_bytes": 333036,
+      "candidate_bytes": 92364,
+      "deepdiff_bytes": 98180,
+      "cases_identical": 22,
+      "large": {
+        "single": {
+          "trials": [
+            {
+              "candidate": 0.298494900000037,
+              "original": 0.30714369999998326
+            },
+            {
+              "candidate": 0.3088365999999496,
+              "original": 0.31299350000006143
+            },
+            {
+              "original": 0.31029829999999947,
+              "candidate": 0.30823450000002595
+            },
+            {
+              "candidate": 0.31485540000005585,
+              "original": 0.31265669999993406
+            },
+            {
+              "original": 0.2940863000000036,
+              "candidate": 0.3147680000000719
+            },
+            {
+              "candidate": 0.31283330000007936,
+              "original": 0.29572970000003806
+            },
+            {
+              "candidate": 0.3099988999999823,
+              "original": 0.3123623999999836
+            },
+            {
+              "original": 0.3037952999999334,
+              "candidate": 0.3151096999999936
+            },
+            {
+              "original": 0.31146430000001146,
+              "candidate": 0.3056602000000339
+            }
+          ],
+          "deepdiff_trials": [],
+          "median_s": {
+            "original": 0.31029829999999947,
+            "candidate": 0.3099988999999823
+          },
+          "paired_ratio": 0.993348980642261
+        },
+        "composite": {
+          "trials": [
+            {
+              "candidate": 0.31458869999994477,
+              "original": 0.3256121000000576
+            },
+            {
+              "candidate": 0.304331500000103,
+              "original": 0.3184330999999929
+            },
+            {
+              "candidate": 0.3170160999999325,
+              "original": 0.31280820000006315
+            },
+            {
+              "candidate": 0.31476280000003953,
+              "original": 0.3143605000000207
+            },
+            {
+              "candidate": 0.3026482999999871,
+              "original": 0.31345840000005865
+            },
+            {
+              "candidate": 0.3211413999999877,
+              "original": 0.31116950000000543
+            },
+            {
+              "original": 0.326136799999972,
+              "candidate": 0.3282477000000199
+            },
+            {
+              "original": 0.31335810000007314,
+              "candidate": 0.31869670000003225
+            },
+            {
+              "original": 0.31758589999992637,
+              "candidate": 0.31549500000005537
+            }
+          ],
+          "deepdiff_trials": [
+            13.458821100000023,
+            14.670017700000017,
+            14.668677700000103
+          ],
+          "median_s": {
+            "original": 0.3143605000000207,
+            "candidate": 0.31549500000005537,
+            "deepdiff": 14.668677700000103
+          },
+          "paired_ratio": 1.001279740934433
+        }
+      },
+      "parallel_validation": {
+        "original": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.06110249999994721
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.05977819999998246
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ],
+        "candidate": [
+          {
+            "multi": false,
+            "bytes": 42457810,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.07673629999999321
+          },
+          {
+            "multi": false,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": false,
+            "invalid_left": false,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "bytes": 44657832,
+            "rows": 220000,
+            "actual": [
+              220000,
+              220000,
+              220000,
+              1,
+              0
+            ],
+            "seconds": 0.05543420000003607
+          },
+          {
+            "multi": true,
+            "invalid_left": true,
+            "invalid": true
+          },
+          {
+            "multi": true,
+            "invalid_left": false,
+            "invalid": true
+          }
+        ]
+      },
+      "text_parity": {
+        "cases": 10,
+        "sha256": "9bcd7f770ef1ccc0315f2bcd636d227832b0ac763f80dede36b974385d297ebc"
+      },
+      "csv_differential": {
+        "cases": 600,
+        "sha256": "5b6491709e6c077b9c672aa5c6f4f3d33e24a0535802319a7d3920b717be7796"
+      },
+      "small": {
+        "trials": [
+          {
+            "deepdiff": 0.1086172999999917,
+            "candidate": 0.10569029999999202,
+            "original": 0.10086349999994582
+          },
+          {
+            "deepdiff": 0.1094209000000319,
+            "candidate": 0.10175930000002609,
+            "original": 0.10372540000003028
+          },
+          {
+            "deepdiff": 0.11295369999993454,
+            "original": 0.10309610000001612,
+            "candidate": 0.10323859999994056
+          },
+          {
+            "deepdiff": 0.10946230000001833,
+            "candidate": 0.10251070000003892,
+            "original": 0.10486660000003667
+          },
+          {
+            "original": 0.10564640000006875,
+            "candidate": 0.10194239999998445,
+            "deepdiff": 0.11124250000000302
+          },
+          {
+            "deepdiff": 0.11118310000006204,
+            "original": 0.10234130000003461,
+            "candidate": 0.10235430000000179
+          },
+          {
+            "candidate": 0.10374480000007225,
+            "deepdiff": 0.11136569999996482,
+            "original": 0.10273629999994682
+          },
+          {
+            "original": 0.10360990000003767,
+            "deepdiff": 0.11097979999999552,
+            "candidate": 0.10402699999997367
+          },
+          {
+            "candidate": 0.1033373999999867,
+            "original": 0.10379430000000411,
+            "deepdiff": 0.10832970000001296
+          }
+        ],
+        "median_s": {
+          "original": 0.10360990000003767,
+          "candidate": 0.10323859999994056,
+          "deepdiff": 0.11097979999999552
+        }
+      },
+      "approval_checks": {
+        "size": true,
+        "small_speed": true,
+        "large_speed": true,
+        "no_single_regression": true,
+        "no_composite_regression": false,
+        "correctness": true
+      }
+    },
+    "windows_audit": [
+      "Map symbols: 605 ambiguous alias span bytes: 100",
+      "Top object spans: [('_scan.obj', 88652), ('MSVCRT:throw_bad_alloc.obj', 1608), ('MSVCRT:dll_dllmain.obj', 1276), ('MSVCRT:utility.obj', 1020), ('MSVCRT:cpu_disp.obj', 792), ('MSVCRT:gshandler.obj', 536), ('MSVCRT:ehvecdtr.obj', 464), ('MSVCRT:loadcfg.obj', 352), ('MSVCRT:processor_features.obj', 248), ('MSVCRT:ehvecctr.obj', 220), ('MSVCRT:std_type_info_static.obj', 216), ('MSVCRT:gs_support.obj', 192), ('MSVCRT:initsect.obj', 192), ('MSVCRT:gshandlereh4.obj', 144), ('MSVCRT:new_scalar.obj', 80), ('MSVCRT:default_local_stdio_options.obj', 80), ('MSVCRT:initializers.obj', 80), ('MSVCRT:gs_cookie.obj', 72), ('MSVCRT:guard_support.obj', 64), ('MSVCRT:amdsecgs.obj', 52), ('MSVCRT:dll_dllmain_stub.obj', 48), ('MSVCRT:tncleanup.obj', 48), ('MSVCRT:ucrt_stubs.obj', 48), ('MSVCRT:guard_dispatch.obj', 40), ('MSVCRT:guard_xfg_dispatch.obj', 36), ('MSVCRT:utility_desktop.obj', 20), ('MSVCRT:new_array.obj', 16), ('MSVCRT:delete_scalar.obj', 16), ('MSVCRT:dyn_tls_init.obj', 16), ('MSVCRT:argv_mode.obj', 16)]",
+      "Approximate by-library spans: [('_scan.obj', 88652), ('MSVCRT', 8008), ('vcruntime', 8)]",
+      "Windows imports: ['api-ms-win-crt-heap-l1-1-0.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'api-ms-win-crt-string-l1-1-0.dll', 'kernel32.dll', 'python312.dll', 'vcruntime140.dll', 'vcruntime140_1.dll']",
+      "Verified CPython-provided vcruntime140_1.dll: 1 imported symbols, no additional distribution",
+      "Verified CPython-provided vcruntime140.dll: 13 imported symbols, no additional distribution",
+      "Largest compressed wheel members: [('rowfox/_scan.cp312-win_amd64.pyd', 49718, 104960), ('rowfox/core.py', 11347, 42062), ('rowfox/xlsx_integrity.py', 6148, 22752), ('rowfox/cli.py', 5877, 19571), ('rowfox/deliverables.py', 2921, 9104), ('rowfox/markdown_tables.py', 2397, 6774), ('rowfox/gate.py', 2238, 6746), ('rowfox/mcp_server.py', 2040, 6441), ('rowfox/bundled_skill.txt', 1654, 3562), ('rowfox-0.7.8.dist-info/RECORD', 1250, 2125), ('rowfox/skill_install.py', 710, 1485), ('rowfox-0.7.8.dist-info/licenses/LICENSE', 605, 1080), ('rowfox/inspect_table.py', 547, 1112), ('rowfox-0.7.8.dist-info/METADATA', 405, 700), ('reportrift/__init__.py', 190, 341)]",
+      "Experimental candidate bytes: 92364"
+    ]
+  }
+}
