@@ -105,6 +105,10 @@ def rewrite(source):
         assert "std::vector<" in v
     s=s.replace("std::vector<bool>","CompactArray<unsigned char>").replace("std::vector<","CompactArray<")
     t=t.replace("std::vector<","CompactArray<")
+    # MSVC string_view iterators are not raw pointers even in release mode.
+    old="decoded.insert(decoded.end(),piece.begin(),piece.end());"
+    if t.count(old)!=1:raise ValueError("Unexpected decoded range")
+    t=t.replace(old,"decoded.insert(decoded.end(),piece.data(),piece.data()+piece.size());")
     # All original substr callers use an identifier or member-qualified identifier.
     # Boundaries and clamp-to-remainder are equivalent to string_view::substr.
     pat=r"\b([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\.substr\("
