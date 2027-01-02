@@ -16,5 +16,8 @@ if sys.platform=="linux":
     flags+=["-pthread"]
     link_flags+=["-pthread"]
 extensions = [Extension("rowfox._scan", ["rowfox/_scan.cpp"], language="c++", depends=["rowfox/text_tables.hpp"],
+                        optional=True, extra_compile_args=flags,extra_link_args=link_flags),
+              Extension("rowfox._csvscan", ["rowfox/csv_scan.cpp"], language="c++",
+                        depends=["rowfox/_scan.cpp","rowfox/text_tables.hpp","rowfox/csv_report.hpp"],
                         optional=True, extra_compile_args=flags,extra_link_args=link_flags)]
 setup(ext_modules=[] if os.getenv("ROWFOX_PURE") == "1" else extensions)

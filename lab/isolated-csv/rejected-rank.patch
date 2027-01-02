@@ -1,0 +1,70 @@
+--- a/rowfox/csv_report.hpp
++++ b/rowfox/csv_report.hpp
+@@ -10,6 +10,7 @@
+     if(input.empty())throw Unsupported{};
+     size_t key_col=1000;
+     bool sorted=true;
++    TableViewsT<false>::RankIndex index(source);
+     auto nonblank=[](View s) {
+         if(ascii_only(s))return !blank(s);
+         Owned val(text_value(s,false));
+@@ -87,6 +88,7 @@
+                 View k=t.cells[offset+key_col];
+                 if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
+                 t.records.push_back({k,offset});
++                t.records.back().rank=source->file_ranks[t.records.size()-1];
+                 continue;
+             }
+         }
+@@ -119,12 +121,41 @@
+             if(!nonblank(k))throw Unsupported{};
+             if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
+             t.records.push_back({k,offset});
++            if(source)t.records.back().rank=index.find(k,t.records.size()-1,t.keys.size(),key_col);
+             if(!source)t.spans.emplace_back(row_start,input.data()-row_start);
+         }
+     }
+     if(t.records.empty())throw Unsupported{};
+-    if(!sorted)std::sort(t.records.begin(),t.records.end(),[](const auto& x,const auto& y){return x.key<y.key;});
++    if(!sorted&&source){
++        // Rank hits are exact full-key matches. A duplicated rank is invalid;
++        // unknown keys are sorted and merged, not discarded.
++        using R=TableViewsT<false>::Record;
++        std::vector<uint32_t> matched(source->records.size(),UINT32_MAX);
++        std::vector<R> unknown;
++        for(size_t i=0;i<t.records.size();++i){
++            auto rank=t.records[i].rank;
++            if(rank==UINT32_MAX)unknown.push_back(t.records[i]);
++            else{
++                if(matched[rank]!=UINT32_MAX)return false;
++                matched[rank]=uint32_t(i);
++            }
++        }
++        std::sort(unknown.begin(),unknown.end(),[](const R& a,const R& b){return a.key<b.key;});
++        for(size_t i=1;i<unknown.size();++i)if(unknown[i-1].key==unknown[i].key)return false;
++        std::vector<R> ordered;ordered.reserve(t.records.size());size_t u=0;
++        for(auto rank:matched)if(rank!=UINT32_MAX){
++            const auto& r=t.records[rank];
++            while(u<unknown.size()&&unknown[u].key<r.key)ordered.push_back(unknown[u++]);
++            ordered.push_back(r);
++        }
++        while(u<unknown.size())ordered.push_back(unknown[u++]);
++        t.records.swap(ordered);
++    }else if(!sorted)std::sort(t.records.begin(),t.records.end(),[](const auto& x,const auto& y){return x.key<y.key;});
+     for(size_t i=1;i<t.records.size();++i)if(t.records[i-1].key==t.records[i].key)return false;
++    if(!source){
++        t.file_ranks.resize(t.records.size());
++        for(size_t i=0;i<t.records.size();++i)t.file_ranks[t.records[i].offset/t.keys.size()]=uint32_t(i);
++    }
+     return true;
+ }
+ static PyObject* csv_report_changes(PyObject*,PyObject* args){
+@@ -143,7 +174,7 @@
+             return Py_BuildValue("(OnnOOOnnnn)",header.p,Py_ssize_t(left.records.size()),Py_ssize_t(left.records.size()),
+                                  empty.p,empty.p,empty.p,Py_ssize_t(0),Py_ssize_t(0),Py_ssize_t(0),Py_ssize_t(0));
+         }
+-        bool unique_right=parse_csv_report(right,View(b,nb),View(id,nid),tsv?'\t':',',size_t(limit),&left);
++        bool unique_right=parse_csv_report(right,View(b,nb),View(id,nid),tsv?'\t':',',size_t(limit),unique_left?&left:nullptr);
+         if(left.keys!=right.keys)throw Unsupported{};
+         if(!unique_left||!unique_right)Py_RETURN_FALSE;
+         Owned header(PyList_New(0)),missing(PyList_New(0)),added(PyList_New(0)),empty(PyList_New(0));
