@@ -2,6 +2,10 @@
 
 Rowfox is a deterministic verification tool for AI-generated files, not a general-purpose query engine. A benchmark is meaningful only if inputs and work are comparable.
 
+## The Rowfox Benchmark — v0.2
+
+[120 fixed scenarios with orjson, DuckDB and Polars, raw samples and losses](lab/world-benchmark-v2/). Includes native relational full joins with bounded exact report projection, independent controlled oracle parity, pinned versions, two local runs and a separate adapter parity workflow. These are controlled source-build adapter results, not a universal 3× claim.
+
 ## The Rowfox Benchmark — v0.1
 
 [120 fixed scenarios, exact report parity, and all raw samples](lab/world-benchmark/): pinned public snapshots with controlled mutations, ordered and shuffled CSV/JSON, two repeats. This is an in-house source-build benchmark, distinct from the release-wheel comparisons below. It publishes losses and does not claim universal 3× or independent certification.
