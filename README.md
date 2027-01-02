@@ -1,26 +1,30 @@
 <!-- mcp-name: io.github.danielfullsite/rowfox -->
 
-[![Rowfox: Same total, wrong rows. Both files total 200, but B and C traded amounts. Try your own CSVs locally.](assets/readme-hero.svg)](https://danielfullsite.github.io/rowfox/playground.html#workspace)
+<p align="center">
+  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
+    <img src="assets/brand/hero-dark.png" alt="Rowfox — Catch wrong rows, even when totals match." width="960">
+  </a>
+</p>
 
 <div align="center">
 
 **AI writes the file. Rowfox checks it.**
 
-Verify AI-generated exports against your source files, one ID at a time.
+Verify AI-generated CSV, JSON, Excel and Markdown deliverables against the reviewed source — not the model's confidence.
 
-[**Check your own CSVs locally →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · No upload, account or API key.
+[**Try Rowfox in your browser →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Install](#quickstart) · [Benchmarks](#on-real-exports) · [Agents](#make-it-an-agent-skill)
 
-[Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](#on-real-exports) · [Real conversion bugs](#verify-ai-ingestion-not-just-exports)
-
-[**Play the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**The AI Spreadsheet Olympics**](https://danielfullsite.github.io/rowfox/olympics/) · Three local models, 24 cases. [Inspect all 72 answers](docs/olympics/).
-
-</div>
+[PyPI](https://pypi.org/project/rowfox/0.7.8/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [GitHub Action](docs/action.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
 
+MIT licensed · Local-first · No API keys
+
+</div>
+
 ## Quickstart
 
-Run five local checks with [uv](https://docs.astral.sh/uv/). The built-in demo starts with a different error, a missing order masked by an increase in another.
+Run five local checks with [uv](https://docs.astral.sh/uv/) — no account or API key required. The built-in demo catches a missing order masked by an increase in another.
 
 ```sh
 uvx rowfox==0.7.8 demo
@@ -28,7 +32,17 @@ uvx rowfox==0.7.8 demo
 
 Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
 
-[PyPI](https://pypi.org/project/rowfox/0.7.8/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
+## Same total. Wrong rows.
+
+<p align="center">
+  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
+    <img src="assets/readme-hero.svg" alt="Source and candidate both total 200; two IDs have swapped amounts, and Rowfox fails the export." width="960">
+  </a>
+</p>
+
+The total, number of rows and set of values all match. The export is still wrong. This is a reproducible, synthetic example — [try it with your own CSVs](https://danielfullsite.github.io/rowfox/playground.html#workspace), locally in your browser.
+
+[**Take the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**AI Spreadsheet Olympics**](https://danielfullsite.github.io/rowfox/olympics/) — three local models, 24 cases; [all 72 answers](docs/olympics/).
 
 <details>
 <summary><strong>Reveal the two errors and reproduce the check</strong></summary>
@@ -99,6 +113,10 @@ Compare a reviewed file with a generated export. Reordered rows pass. A changed 
 
 ## On real exports
 
+**14/14 lowest medians · 7/14 above 3× · up to 9.76× on the measured Excel pairs.**
+
+Published Rowfox 0.7.8 wheel, one Linux host, scoped full-file reconciliation. These are not general-purpose parser or data-engine rankings.
+
 [![Rowfox 0.7.8 on Linux. The next fastest adapter took 4.32 to 9.76 times as long on three Excel pairs. Seven of fourteen comparisons exceeded 3x.](lab/formats/v0.7.8.svg)](lab/formats/)
 
 We compared [twelve public CSV files](lab/history/), [six converted JSON and Excel pairs and two JSON stress tests](lab/formats/). Rowfox had the lowest median on this Linux host in all 14 cases. Seven exceeded 3×. These tests include reading, hashing and comparing two files. The Excel inputs are single-sheet text exports. [Download the wheel](https://pypi.org/project/rowfox/0.7.8/#files) · [Inspect the initial CSV run](lab/history/released.json)
@@ -113,6 +131,12 @@ On checkout `59797e9`, all eight measured scenarios were faster. These earlier f
 </details>
 
 ## Your data, your rules
+
+Three ways to use Rowfox:
+
+- **Developers:** compare actual files and block a wrong export in CI.
+- **AI agents:** verify a delivered artifact with a reviewed contract and return the exact differences.
+- **Data teams:** reconcile IDs, totals and approved edits without uploading sensitive files.
 
 Not sure which column should be the key? Inspect your own file locally:
 ```sh
@@ -446,3 +470,6 @@ MIT license.
 ## Migration from ReportRift
 
 Use `python -m rowfox demo` in this checkout. Reinstall locally for the new commands. The previous CLI and MCP entry points remain aliases. Existing v1 JSON schema identifiers and historical benchmark keys stay stable for replay. [Migration details](docs/migration.md).
+
+
+[Rowfox brand assets — original light wordmark and dark banner](assets/brand/README.md).
