@@ -1,0 +1,18 @@
+{
+  "source_checkout": "7b45cf15389d400f70cb384cc03fd5a051e9cd1f",
+  "6001_changes": {
+    "exit": 1,
+    "changed_rows": 6001,
+    "findings_emitted": 5000,
+    "findings_total": 6001,
+    "findings_truncated": true
+  },
+  "50001_rows": {
+    "exit": 2,
+    "result": {
+      "schema": "reportrift.error.v1",
+      "status": "INVALID",
+      "error": "Input exceeds 50,000 data rows."
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "scope": "One controlled synthetic 11M-row disordered fixture on ext4-backed temporary workspace. Input files are 220,000,017 bytes each; partition files on disk, may be OS-cached. RSS process only. No DuckDB or Polars installed; not a competitive result, no 10+ GB run. Bounded schema prototype; no production engine claim.",
+  "exit": 1,
+  "result": {
+    "status": "FAIL",
+    "source_rows": 11000000,
+    "candidate_rows": 11000000,
+    "matched_rows": 11000000,
+    "missing_rows": 0,
+    "added_rows": 0,
+    "changed_rows": 1,
+    "source_sha256": "818a6e054ada0aa51ae5ab73ac2cbea25d93767a4daa0dddb208c8c8d866d218",
+    "candidate_sha256": "8115057ecc7b9f7ede69683fc2782b620fd314e5e9b69926ea25ed1ddd643e49",
+    "partition_count": 256,
+    "max_partition_rows": 42969,
+    "partition_cap": 100000,
+    "spill_bytes": 440000000,
+    "time_seconds": 54.3019,
+    "peak_rss_mib": 35.488,
+    "scope": "exact fixed-width ASCII key partitioning over literal values; stable local files required; process RSS excludes OS cache; not a full engine"
+  },
+  "source_rows": 11000000,
+  "files_bytes": [
+    220000017,
+    220000017
+  ],
+  "controls": [
+    {
+      "case": "valid reorder",
+      "expected": 0,
+      "exit": 0
+    },
+    {
+      "case": "duplicate across input",
+      "expected": 2,
+      "exit": 2
+    },
+    {
+      "case": "missing/added",
+      "expected": 1,
+      "exit": 1
+    },
+    {
+      "case": "malformed width",
+      "expected": 2,
+      "exit": 2
+    },
+    {
+      "case": "skew over cap",
+      "expected": 2,
+      "exit": 2
+    }
+  ]
+}
