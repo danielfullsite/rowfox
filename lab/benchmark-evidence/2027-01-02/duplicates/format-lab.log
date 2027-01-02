@@ -1,0 +1,11 @@
+test_arrow_parquet_and_reference (__main__.Formats.test_arrow_parquet_and_reference) ... ok
+test_nested_exact (__main__.Formats.test_nested_exact) ... ok
+test_nested_invalid (__main__.Formats.test_nested_invalid) ... ok
+test_nested_truncation_and_order (__main__.Formats.test_nested_truncation_and_order) ... ok
+test_polars_duckdb (__main__.Formats.test_polars_duckdb) ... ok
+test_reject_unsupported_and_duplicates (__main__.Formats.test_reject_unsupported_and_duplicates) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.104s
+
+OK
