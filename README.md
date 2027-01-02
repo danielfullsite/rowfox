@@ -566,6 +566,8 @@ The [synthetic lab](lab/results.json) ran 14 declared controls/mutations against
 
 ## Try it on your own data
 
+**New to Rowfox?** [Volunteer for our independent first-use study](https://github.com/danielfullsite/rowfox/issues/53). Compare three tools without assistance; critical feedback is welcome. No private data, payment, star, or endorsement required. The study uses frozen README revisions.
+
 Run a first check on two local files you control. If Rowfox helped you make
 a decision, or something blocked your first run, [share a sanitized trial result](https://github.com/danielfullsite/rowfox/issues/new?template=try-rowfox.yml).
 No data upload, star, account with Rowfox, or endorsement required.
