@@ -1,0 +1,152 @@
+--- a/rowfox/csv_report.hpp
++++ b/rowfox/csv_report.hpp
+@@ -291,6 +291,141 @@
+     for(size_t i=1;i<t.records.size();++i)if(t.records[i-1].key==t.records[i].key)return false;
+     return true;
+ }
++// Large quote-free CSV. Validate widths and key uniqueness up front, but
++// retain only whole-row views. Materialize cell boundaries only for differing
++// matched rows; exact full-byte equality is the sole skipping criterion.
++static PyObject* lazy_csv_report(View a,View b,View id,size_t limit) {
++    struct Row {View key,line;};
++    auto prepare=[](View v){
++        if(v.find('"')!=View::npos)throw Unsupported{};
++        strict_utf8(v);
++#if PY_VERSION_HEX < 0x030b0000
++        if(v.find(char(0))!=View::npos)throw Unsupported{};
++#endif
++        if(v.substr(0,3)=="\xef\xbb\xbf")v.remove_prefix(3);
++        return v;
++    };
++    auto line=[](View& v){
++        auto n=v.find('\n');size_t end=n==View::npos?v.size():n+1;
++        View r=v.substr(0,end);v.remove_prefix(end);
++        if(!r.empty()&&r.back()=='\n'){r.remove_suffix(1);if(!r.empty()&&r.back()=='\r')r.remove_suffix(1);}
++        if(r.empty()||r.find('\r')!=View::npos)throw Unsupported{};
++        return r;
++    };
++    auto nonblank=[](View s){
++        if(ascii_only(s))return !blank(s);
++        Owned val(text_value(s,false));Owned trim(PyObject_CallMethod(val.p,"strip",nullptr));
++        return PyUnicode_GET_LENGTH(trim.p)!=0;
++    };
++    auto fields=[&](View r,auto emit){
++        size_t count=0;
++        while(true){
++            auto n=r.find(',');View f=r.substr(0,n);
++            if(f.size()>limit||count>=1000)throw Unsupported{};
++            emit(count++,f);if(n==View::npos)break;r.remove_prefix(n+1);
++        }
++        return count;
++    };
++    a=prepare(a);b=prepare(b);View ha=line(a),hb=line(b);
++    if(ha!=hb)throw Unsupported{};
++    std::vector<View> keys;
++    fields(ha,[&](size_t,View f){if(!nonblank(f)||std::find(keys.begin(),keys.end(),f)!=keys.end())throw Unsupported{};keys.push_back(f);});
++    if(keys.size()<2||keys[0]!=id)throw Unsupported{};
++    const size_t cols=keys.size(),cap=std::min<size_t>(50000,1000000/cols);
++    auto valid=[&](View r){
++        // If an entire line is within the field limit, every field is too.
++        if(r.size()<=limit){
++            if(size_t(std::count(r.begin(),r.end(),','))+1!=cols)throw Unsupported{};
++        }else if(fields(r,[](size_t,View){})!=cols)throw Unsupported{};
++    };
++    std::vector<Row> left;
++    left.reserve(std::min(cap,a.size()/(cols+1)));
++    bool sorted=true;
++    while(!a.empty()){
++        if(left.size()>=cap)throw Unsupported{};
++        View r=line(a),k=r.substr(0,r.find(','));
++        if(k.size()>limit||!nonblank(k))throw Unsupported{};
++        valid(r);
++        if(!left.empty()&&k<=left.back().key)sorted=false;
++        left.push_back({k,r});
++    }
++    if(left.empty())throw Unsupported{};
++    if(!sorted)std::sort(left.begin(),left.end(),[](const Row& x,const Row& y){return x.key<y.key;});
++    for(size_t i=1;i<left.size();++i)if(left[i-1].key==left[i].key)throw Unsupported{};
++    std::vector<uint32_t> slots;
++    auto build=[&]{
++        size_t n=1;while(n<2*left.size())n*=2;slots.assign(n,UINT32_MAX);
++        for(size_t i=0;i<left.size();++i){
++            size_t pos=std::hash<View>{}(left[i].key)&(n-1),probes=0;
++            while(slots[pos]!=UINT32_MAX&&probes<32){pos=(pos+1)&(n-1);++probes;}
++            if(slots[pos]!=UINT32_MAX){slots.clear();return;}
++            slots[pos]=uint32_t(i);
++        }
++    };
++    bool attempted=false;
++    auto lookup=[&](View k,size_t ordinal){
++        if(ordinal<left.size()&&left[ordinal].key==k)return uint32_t(ordinal);
++        if(!attempted){attempted=true;build();}
++        if(!slots.empty()){
++            size_t pos=std::hash<View>{}(k)&(slots.size()-1);
++            for(size_t n=0;n<=32;++n){
++                uint32_t i=slots[pos];if(i==UINT32_MAX)return UINT32_MAX;
++                if(left[i].key==k)return i;
++                pos=(pos+1)&(slots.size()-1);
++            }
++        }
++        auto it=std::lower_bound(left.begin(),left.end(),k,[](const Row&r,View x){return r.key<x;});
++        return it!=left.end()&&it->key==k?uint32_t(it-left.begin()):UINT32_MAX;
++    };
++    std::vector<View> matches(left.size());
++    std::vector<View> added_keys;
++    size_t nright=0;
++    while(!b.empty()){
++        if(nright>=cap)throw Unsupported{};
++        View r=line(b),k=r.substr(0,r.find(','));
++        auto rank=lookup(k,nright++);
++        if(rank!=UINT32_MAX){
++            if(!matches[rank].empty())throw Unsupported{};
++            // Matched key and exact identical line inherit source validation.
++            if(r!=left[rank].line)valid(r);
++            matches[rank]=r;
++        }else{
++            if(k.size()>limit||!nonblank(k))throw Unsupported{};
++            valid(r);added_keys.push_back(k);
++        }
++    }
++    if(!nright)throw Unsupported{};
++    std::sort(added_keys.begin(),added_keys.end());
++    for(size_t i=1;i<added_keys.size();++i)if(added_keys[i-1]==added_keys[i])throw Unsupported{};
++    Owned header(PyList_New(0)),missing(PyList_New(0)),added(PyList_New(0));
++    auto append=[](PyObject* list,View v){Owned val(text_value(v,false));if(PyList_Append(list,val.p)<0)throw std::bad_alloc();};
++    for(View k:keys)append(header.p,k);
++    for(size_t i=0;i<std::min<size_t>(5000,added_keys.size());++i)append(added.p,added_keys[i]);
++    size_t mc=0,changed=0,total=0;
++    for(size_t i=0;i<left.size();++i)if(matches[i].empty()){if(++mc<=5000)append(missing.p,left[i].key);}
++    size_t membership=mc+added_keys.size(),budget=membership>=5000?0:5000-membership;
++    TableViewsT<false> lvalues,rvalues;lvalues.keys=keys;rvalues.keys=keys;
++    std::vector<ChangeRef> refs;
++    std::vector<View> lv(cols),rv(cols);
++    for(size_t i=0;i<left.size();++i){
++        View x=left[i].line,y=matches[i];if(y.empty()||x==y)continue;
++        fields(x,[&](size_t c,View f){lv[c]=f;});
++        fields(y,[&](size_t c,View f){rv[c]=f;});
++        bool diff=false,retained=false;size_t off=0;
++        for(size_t c=1;c<cols;++c){
++            if(lv[c]==rv[c])continue;
++            diff=true;++total;
++            if(refs.size()<budget){
++                if(!retained){off=lvalues.cells.size();lvalues.records.push_back({left[i].key,off});
++                    lvalues.cells.insert(lvalues.cells.end(),lv.begin(),lv.end());rvalues.cells.insert(rvalues.cells.end(),rv.begin(),rv.end());retained=true;}
++                refs.push_back({lvalues.records.size()-1,c,off});
++            }
++        }
++        changed+=diff;
++    }
++    Owned changes(materialize_changes(refs,budget,lvalues,rvalues,header.p));
++    return Py_BuildValue("(OnnOOOnnnn)",header.p,Py_ssize_t(left.size()),Py_ssize_t(nright),missing.p,added.p,changes.p,Py_ssize_t(changed),Py_ssize_t(total),Py_ssize_t(mc),Py_ssize_t(added_keys.size()));
++}
+ static PyObject* csv_report_changes(PyObject*,PyObject* args){
+     const char *a,*b,*id;
+     Py_ssize_t na,nb,nid,limit;
+@@ -298,6 +433,7 @@
+     if(!PyArg_ParseTuple(args,"y#y#y#pn",&a,&na,&b,&nb,&id,&nid,&tsv,&limit))return nullptr;
+     try{
+         if(limit<0)throw Unsupported{};
++        if(!tsv&&na>=65536&&nb>=65536){try{return lazy_csv_report(View(a,na),View(b,nb),View(id,nid),size_t(limit));}catch(const Unsupported&){}}
+         TableViewsT<false> left,right;
+         bool unique_left=parse_csv_report(left,View(a,na),View(id,nid),tsv?'\t':',',size_t(limit));
+         if(na==nb&&View(a,na)==View(b,nb)){

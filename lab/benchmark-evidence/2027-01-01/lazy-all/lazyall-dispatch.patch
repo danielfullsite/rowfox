@@ -1,0 +1,23 @@
+--- a/rowfox/core.py
++++ b/rowfox/core.py
+@@ -348,8 +348,18 @@
+         if (hasattr(_scan, "json_changes") and not redact and type(key) is str
+                 and key.strip() and not numeric and tolerance == "0"):
+             encoded = key.encode("utf8", "surrogatepass")
+-            delta = _xlsx_delta(a, b, encoded) if excel else getattr(_scan, "json_report_changes", _scan.json_changes)(a, b, encoded)
+-            if delta is None and not excel and (b"\\" in a or b"\\" in b):
++            escaped_first = not excel and len(a) + len(b) >= 131072 and (b"\\" in a or b"\\" in b)
++            delta = None
++            if escaped_first:
++                try:
++                    from . import _escapescan
++                except ImportError:
++                    _escapescan = None
++                if _escapescan is not None:
++                    delta = _escapescan.json_canonical_escape_changes(a,b,encoded)
++            if delta is None:
++                delta = _xlsx_delta(a, b, encoded) if excel else getattr(_scan, "json_report_changes", _scan.json_changes)(a, b, encoded)
++            if delta is None and not excel and not escaped_first and (b"\\" in a or b"\\" in b):
+                 try:
+                     from . import _escapescan
+                 except ImportError:
