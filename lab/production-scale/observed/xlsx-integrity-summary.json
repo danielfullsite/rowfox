@@ -1,0 +1,17 @@
+{
+  "existing_suite": "tests/test_xlsx_integrity.py",
+  "source_checkout": "7b45cf15389d400f70cb384cc03fd5a051e9cd1f",
+  "tests": 11,
+  "passed": 11,
+  "failed": 0,
+  "fixture_writer": "openpyxl 3.1.5",
+  "workbook_report": {
+    "highlighted_cells": 44,
+    "verified_notes": 44,
+    "rows_compared": 50000,
+    "style_check": "PASS",
+    "formula_check": "PASS",
+    "worksheet_order": "PASS",
+    "native_Excel_execution": false
+  }
+}

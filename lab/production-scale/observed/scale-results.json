@@ -1,0 +1,128 @@
+{
+  "source_checkout": "7b45cf15389d400f70cb384cc03fd5a051e9cd1f",
+  "scope": "Synthetic sorted CSV records, two literal value columns, one deliberate changed amount. One run per size, tmpfs filesystem, process RSS excludes kernel page cache and ram-backed fixture storage. No external engine, disk spill, arbitrary-order support, or tens of GB test, no production claim. Native compiled exact source.",
+  "measurements": [
+    {
+      "rows_per_file": 1000000,
+      "bytes_per_file": [
+        20000017,
+        20000017
+      ],
+      "expected_changed": 1,
+      "source_hashes": [
+        "c40768095554fbe5814fef548e9aa5bbeee448ebf060108b85da7efd1d9d484c",
+        "d6f88bd07c13b23e74b80ceb25948c129c28a4957b2a941008d116757d432ca3"
+      ],
+      "prototype": {
+        "exit": 1,
+        "wall_seconds": 1.2146,
+        "peak_rss_mib": 15.824,
+        "result": {
+          "status": "FAIL",
+          "source_rows": 1000000,
+          "candidate_rows": 1000000,
+          "matched_rows": 1000000,
+          "missing_rows": 0,
+          "added_rows": 0,
+          "changed_rows": 1,
+          "source_sha256": "c40768095554fbe5814fef548e9aa5bbeee448ebf060108b85da7efd1d9d484c",
+          "candidate_sha256": "d6f88bd07c13b23e74b80ceb25948c129c28a4957b2a941008d116757d432ca3",
+          "time_seconds": 1.1547,
+          "peak_rss_mib": 15.824,
+          "scope": "exact fixed-width sorted key prototype; process peak RSS excludes kernel cache and tmpfs backing"
+        },
+        "stderr": "RSS_KIB=16204\n"
+      },
+      "current_native_gate": {
+        "exit": 1,
+        "wall_seconds": 0.3147,
+        "peak_rss_mib": 54.875,
+        "result": {
+          "schema": "rowfox.gate.v1",
+          "status": "FAIL",
+          "engine": "native",
+          "source_rows": 1000000,
+          "candidate_rows": 1000000,
+          "matched_rows": 1000000,
+          "changed_rows": 1,
+          "missing_rows": 0,
+          "added_rows": 0,
+          "columns_changed": false,
+          "source_sha256": "c40768095554fbe5814fef548e9aa5bbeee448ebf060108b85da7efd1d9d484c",
+          "candidate_sha256": "d6f88bd07c13b23e74b80ceb25948c129c28a4957b2a941008d116757d432ca3"
+        },
+        "stderr": "RSS_KIB=56192\n"
+      }
+    },
+    {
+      "rows_per_file": 11000000,
+      "bytes_per_file": [
+        220000017,
+        220000017
+      ],
+      "expected_changed": 1,
+      "source_hashes": [
+        "818a6e054ada0aa51ae5ab73ac2cbea25d93767a4daa0dddb208c8c8d866d218",
+        "6748671f7b172cde5bad793d201ad602f5a192facbe7ed431e4f0d78d2a1bfd5"
+      ],
+      "prototype": {
+        "exit": 1,
+        "wall_seconds": 14.8448,
+        "peak_rss_mib": 16.117,
+        "result": {
+          "status": "FAIL",
+          "source_rows": 11000000,
+          "candidate_rows": 11000000,
+          "matched_rows": 11000000,
+          "missing_rows": 0,
+          "added_rows": 0,
+          "changed_rows": 1,
+          "source_sha256": "818a6e054ada0aa51ae5ab73ac2cbea25d93767a4daa0dddb208c8c8d866d218",
+          "candidate_sha256": "6748671f7b172cde5bad793d201ad602f5a192facbe7ed431e4f0d78d2a1bfd5",
+          "time_seconds": 14.7907,
+          "peak_rss_mib": 16.117,
+          "scope": "exact fixed-width sorted key prototype; process peak RSS excludes kernel cache and tmpfs backing"
+        },
+        "stderr": "RSS_KIB=16504\n"
+      },
+      "current_native_gate": {
+        "exit": 2,
+        "wall_seconds": 1.1359,
+        "peak_rss_mib": 436.508,
+        "result": {
+          "schema": "reportrift.error.v1",
+          "status": "INVALID",
+          "error": "Invalid key, decimal, column, row width or size limit."
+        },
+        "stderr": "RSS_KIB=446984\n"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "case": "valid",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "case": "duplicate",
+      "exit": 2,
+      "expected": 2
+    },
+    {
+      "case": "unordered",
+      "exit": 2,
+      "expected": 2
+    },
+    {
+      "case": "malformed",
+      "exit": 2,
+      "expected": 2
+    },
+    {
+      "case": "missing_add",
+      "exit": 1,
+      "expected": 1
+    }
+  ]
+}

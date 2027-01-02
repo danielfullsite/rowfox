@@ -1,0 +1,45 @@
+# Experimental production-scale verification lab
+
+**EXPERIMENTAL / NOT THE RELEASED ENGINE.** This isolated lab investigates memory-bounded exact reconciliation of large AI-generated exports. It is not a replacement for a general SQL engine, nor a claim of competitor superiority.
+
+## Existing product and experiment boundaries
+
+| Capability | Verified today / exact scope | Next gate |
+|---|---|---|
+| Key identity | Composite keys up to eight; duplicate tuple returns INVALID. Leading zero IDs and invisible changes preserved. | Explicit approved composite key; if no unique key, multiset count comparison or a reviewed matching policy. Never guess row identity. |
+| Normalization | Explicit numeric columns and exact decimal normalization; compare supports a single absolute tolerance. Gate exact only. Dates and whitespace remain literal; Latin-1 and UTF-16 rejected instead of guessed. | Per-column locale/date/trim policy, retain raw values, reject ambiguity and normalization collisions. Separate tolerance per column with zero tolerance for IDs. Test both positive equivalence and false-PASS traps. |
+| Reporting | Existing JSON/HTML/JUnit, findings are capped. Actual 50,000-row synthetic invoice audit produced 44 changes; Excel prototype shows every emitted changed cell in red with 44 notes. | Official `report` needs explicit findings coverage, exact IDs, summaries by observed patterns, output separate from source, typed literal values safe from spreadsheet formula coercion. No inference of causal error; no formula calculation by default. |
+| Workbook integrity | Existing inspector detects stored errors and broken references; uncertain formula structures or missing caches trigger review. Formula calculation/cached values not validated. Existing integrity suite 11/11 passed on checkpoint. | Add fixture corpus for merged cells, volatile functions, UTF16 import adapters, formula recalculation scope and parser parity. Never treat stale cache as verified calculation. |
+| Agent and CI | MCP read-only calls, approved contracts, receipts, Action, workflow builder, Delivery Passport example. | Structured failure payload with stable key/field, expected/actual only when explicitly allowed, bounded coverage, idempotent remediation suggestion; write only candidate under explicit permission, rerun original independently pinned contract. No automatic change to source or policy. |
+| Scale | Current `gate` max 10M rows, 512 MiB per file; portable fallback 8M cells. Compare max 50k rows/16 MiB; rejects 50,001. On 6,001 changed cells emits 5,000 findings and marks truncated. | Route validated small/medium cases to existing native fast path; select bounded streaming path for trusted ordered input, adaptive disk partition path for unordered data. Exact bytes/hashes, duplicate validation, no silent truncation. |
+
+## Observed evidence
+
+All tests used synthetic fixtures, not customer data or generated AI mistakes in production. Current Rowfox checkout: `7b45cf15389d400f70cb384cc03fd5a051e9cd1f`; native built locally, version string 0.7.8. It is not an installed wheel. Exact source files retrieved from GitHub were checked against their Git blob hashes.
+
+- 22/22 dirty-data controls matched current fail-closed policy. Some correctly reject unsupported formats; this is not 22 fully supported dirty formats.
+- 11/11 existing workbook-integrity tests passed, including cache and formula controls. The workbook still does not calculate formulas.
+- 50,000 invoice rows, 44 altered cells: 42 tax values changed to zero, two amount changes cancel in their global sum. Summary and full emitted findings in JSON; workbook contains 44 highlighted actual-value cells and 44 Excel notes. The saved workbook was read back and all row IDs, values, notes, formulas and summary numbers verified. No Excel application execution performed, no source data overwritten.
+- On 1M sorted rows per file the existing native gate correctly detects one changed row in 0.315 s, process RSS 54.9 MiB; Python sorted-stream exemplar required 1.21 s, 15.8 MiB. On 11M sorted rows per file existing native gate INVALID; prototype 14.84 s with 16.1 MiB. These two smaller scale runs were on tmpfs; process RSS is not total host memory.
+- On 11M disordered rows per file (440,000,034 bytes combined), Python disk-partition exemplar 54.30 s, 35.5 MiB RSS, 440,000,000 bytes spill. C++ prototype using same byte fingerprints median 6.28 s across 3 runs (5.38–6.53); median RSS 20.64 MiB and 440,000,000 bytes spill, 12/12 fail-closed controls. Approx. 8.6x vs the earlier Python run, not paired and not a competitor result. Exact counts and both hashes checked on every run. Input/partitions on ext4; OS cache not controlled; RSS excludes page cache. The 256 partition build has 100,000 rows and 16 MiB spill-byte cap per bucket; fixed 9-digit ASCII key and literal unquoted 3-column CSV only. Skew or unsupported syntax blocks rather than returning PASS.
+- A larger independent test completed on **100,000,000 rows per file**, one synthetic disordered candidate, exact source/candidate fingerprints; 2,000,000,017 bytes each, 4,000,000,000 bytes temporary partition data, 2,048 buckets, max 48,829 rows/bucket. Exactly one changed row, zero missing/added, 50.7972 s and 38.3711 MiB process RSS, one run on ext4. Both hashes verified independently. This is 4 GB combined, not a 10+ GB file, not a controlled cold-disk benchmark and not released Rowfox.
+- DuckDB/Polars installation was attempted in an isolated environment; the requested versions were not available from the package source. No benchmark comparison or superiority claim was made.
+
+## Proposed acceptance gates (not implemented)
+
+1. Preserve all existing native and portable correctness tests and performance. Production out-of-core routing must handle complete quoted UTF-8 CSV, exact composite keys, strict decimal and literal semantics; use stable snapshots, bounded line length, bytes/row/memory budget, bounded merge runs, adaptive split of skewed partitions, corrupt spill detection, cancellation/cleanup, and explicit FAILED/INVALID outcomes when memory/disk budget insufficient. Never trust hash equality alone: compare exact key and value bytes. Test Windows/Linux/macOS independently.
+2. Benchmark apples-to-apples against current DuckDB, Polars, daff if scope supports full input. Datasets: public historical export pairs, generated TPC-H fixture only when source/license verified, adversarial synthetic cases, 1M/5M/11M/100M plus 10+ GB only when disk reservation allows. Measure full decoding, key uniqueness, full-row-equivalence counts, both hashes, wall time, RSS, peak spill, bytes read/written, cold/warm cache and same threads. Separate sorted vs shuffled, uniform vs skew, ASCII vs complex quoted and Unicode. Include correct cases, single change, all rows altered, missing and added, duplicate/invalid, and output-change assertions. Publish all results, including losses. Require repeated medians and no unsafe passes before claiming performance leadership.
+3. For users: make the first independent delivery review useful within 60 seconds on existing files; the report must show if output is incomplete or findings were truncated. Offer the optional CI gate only to developers who consent and compare their second ordinary delivery. Count 10 recurring external adopters only when two ordinary voluntary executions and a real decision are observed. Stars are a separate outcome.
+
+## Reproduction (Linux scratch directory with sufficient local disk)
+
+The original measurements used an isolated checkout at the exact Git revision above. To reproduce in this checkout use Python 3.12 and run `CC=gcc CXX=g++ python setup.py build_ext --inplace` from the repository root; then `cd lab/production-scale`. The versioned [observed results](observed/) are snapshots; scripts generate new results under `artifacts/`. The C++ prototypes require OpenSSL development libraries and C++17 on Linux. The existing workbook integrity tests need openpyxl for their synthetic fixture writer. No API keys. Do not run the massive fixture on a production volume.
+
+- `python dirty_audit.py`
+- `python scale_audit.py`
+- `ROWFOX_BENCH_WORKDIR=/path/to/disk-backed/scratch python partition_audit.py`
+- `g++ -O3 -DNDEBUG -std=c++17 native_partition_prototype.cpp -lcrypto -o native_partition_prototype`
+- `ROWFOX_BENCH_WORKDIR=/path/to/disk-backed/scratch python native_partition_audit.py`
+- Optional massive demo: `g++ -O3 -DNDEBUG -std=c++17 -DROWFOX_BUCKETS=2048 -DROWFOX_SPILL_BUFFER=16384 native_partition_prototype.cpp -lcrypto -o native_partition_2048`; `g++ -O3 -std=c++17 make_massive_fixture.cpp -o make_massive_fixture`; `ROWFOX_BENCH_WORKDIR=/path/to/disk-backed/scratch python massive_audit.py`. Requires at least 10 GB free for 100M × two inputs + partitions. Temporary fixture paths are created under the explicit work directory and cleaned upon exit.
+
+The lab does not change the released engine, dependencies, package, or workflows. No model API or user data is required. The generated corpus and reports are synthetic controls rather than an independent adoption signal.

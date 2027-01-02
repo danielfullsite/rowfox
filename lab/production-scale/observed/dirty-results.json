@@ -1,0 +1,375 @@
+{
+  "source_checkout": "7b45cf15389d400f70cb384cc03fd5a051e9cd1f",
+  "cases": [
+    {
+      "case": "literal_decimal_spelling",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "amount",
+          "expected": "10",
+          "actual": "10.00"
+        }
+      ]
+    },
+    {
+      "case": "explicit_decimal_spelling",
+      "expected": 0,
+      "exit": 0,
+      "summary": {
+        "status": "PASS",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 0,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": []
+    },
+    {
+      "case": "within_explicit_tolerance",
+      "expected": 0,
+      "exit": 0,
+      "summary": {
+        "status": "PASS",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 0,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": []
+    },
+    {
+      "case": "at_tolerance_boundary",
+      "expected": 0,
+      "exit": 0,
+      "summary": {
+        "status": "PASS",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 0,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": []
+    },
+    {
+      "case": "outside_tolerance",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "amount",
+          "expected": "10.00",
+          "actual": "10.011"
+        }
+      ]
+    },
+    {
+      "case": "leading_zero_id",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 0,
+        "changed_rows": 0,
+        "missing_rows": 1,
+        "added_rows": 1
+      },
+      "findings": [
+        {
+          "code": "MISSING_ROW",
+          "row": "001"
+        },
+        {
+          "code": "ADDED_ROW",
+          "row": "1"
+        }
+      ]
+    },
+    {
+      "case": "literal_NA_vs_empty",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "v",
+          "expected": "NA",
+          "actual": ""
+        }
+      ]
+    },
+    {
+      "case": "nbsp_vs_space",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "v",
+          "expected": "x\u00a0y",
+          "actual": "x y"
+        }
+      ]
+    },
+    {
+      "case": "zero_width_space",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "v",
+          "expected": "x\u200by",
+          "actual": "xy"
+        }
+      ]
+    },
+    {
+      "case": "unicode_canonical_spelling",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "v",
+          "expected": "caf\u00e9",
+          "actual": "cafe\u0301"
+        }
+      ]
+    },
+    {
+      "case": "locale_decimal_needs_policy",
+      "expected": 2,
+      "exit": 2,
+      "summary": {
+        "status": "INVALID"
+      },
+      "findings": []
+    },
+    {
+      "case": "ambiguous_date_literal",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "date",
+          "expected": "01/02/2027",
+          "actual": "2027-02-01"
+        }
+      ]
+    },
+    {
+      "case": "duplicate_key",
+      "expected": 2,
+      "exit": 2,
+      "summary": {
+        "status": "INVALID"
+      },
+      "findings": []
+    },
+    {
+      "case": "composite_key_disambiguates",
+      "expected": 0,
+      "exit": 0,
+      "summary": {
+        "status": "PASS",
+        "source_rows": 2,
+        "candidate_rows": 2,
+        "matched_rows": 2,
+        "changed_rows": 0,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": []
+    },
+    {
+      "case": "duplicate_composite",
+      "expected": 2,
+      "exit": 2,
+      "summary": {
+        "status": "INVALID"
+      },
+      "findings": []
+    },
+    {
+      "case": "quoted_multiline_utf8",
+      "expected": 0,
+      "exit": 0,
+      "summary": {
+        "status": "PASS",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 0,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": []
+    },
+    {
+      "case": "utf8_bom",
+      "expected": 0,
+      "exit": 0,
+      "summary": {
+        "status": "PASS",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 0,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": []
+    },
+    {
+      "case": "latin1_not_silently_guessed",
+      "expected": 2,
+      "exit": 2,
+      "summary": {
+        "status": "INVALID"
+      },
+      "findings": []
+    },
+    {
+      "case": "utf16_not_silently_guessed",
+      "expected": 2,
+      "exit": 2,
+      "summary": {
+        "status": "INVALID"
+      },
+      "findings": []
+    },
+    {
+      "case": "malformed_width",
+      "expected": 2,
+      "exit": 2,
+      "summary": {
+        "status": "INVALID"
+      },
+      "findings": []
+    },
+    {
+      "case": "formula_like_text_literal",
+      "expected": 1,
+      "exit": 1,
+      "summary": {
+        "status": "FAIL",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 1,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": [
+        {
+          "code": "CHANGED_CELL",
+          "row": "A",
+          "field": "v",
+          "expected": "=1+1",
+          "actual": "2"
+        }
+      ]
+    },
+    {
+      "case": "global_tolerance_can_mask_another_column",
+      "expected": 0,
+      "exit": 0,
+      "summary": {
+        "status": "PASS",
+        "source_rows": 1,
+        "candidate_rows": 1,
+        "matched_rows": 1,
+        "changed_rows": 0,
+        "missing_rows": 0,
+        "added_rows": 0
+      },
+      "findings": []
+    }
+  ],
+  "correct": 22,
+  "total": 22,
+  "scope": "Synthetic controls, current source checkout; correct means expected fail-closed policy, not every dirty format supported."
+}

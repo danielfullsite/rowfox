@@ -1,0 +1,133 @@
+{
+  "scope": "C++17 isolated algorithm experiment on 11M-row synthetic fixed-schema, disordered candidate, exact text; ext4 local files may be OS cached. Three runs on same two files, one host, not cold-disk benchmark. No comparison against DuckDB or Polars (install blocked). Native algorithm not integrated in Rowfox. Prototype rejects unsupported formats, limits skew by both rows and bytes; no guarantee of arbitrary 10+ GB support. Process RSS excludes OS cache.",
+  "files_bytes": [
+    220000017,
+    220000017
+  ],
+  "median_seconds": 6.2816,
+  "median_peak_rss_mib": 20.6406,
+  "samples": [
+    {
+      "status": "FAIL",
+      "source_rows": 11000000,
+      "candidate_rows": 11000000,
+      "matched_rows": 11000000,
+      "missing_rows": 0,
+      "added_rows": 0,
+      "changed_rows": 1,
+      "source_sha256": "818a6e054ada0aa51ae5ab73ac2cbea25d93767a4daa0dddb208c8c8d866d218",
+      "candidate_sha256": "8115057ecc7b9f7ede69683fc2782b620fd314e5e9b69926ea25ed1ddd643e49",
+      "partitions": 256,
+      "max_partition_rows": 42969,
+      "spill_bytes": 440000000,
+      "time_seconds": 6.5275,
+      "peak_rss_mib": 20.7227
+    },
+    {
+      "status": "FAIL",
+      "source_rows": 11000000,
+      "candidate_rows": 11000000,
+      "matched_rows": 11000000,
+      "missing_rows": 0,
+      "added_rows": 0,
+      "changed_rows": 1,
+      "source_sha256": "818a6e054ada0aa51ae5ab73ac2cbea25d93767a4daa0dddb208c8c8d866d218",
+      "candidate_sha256": "8115057ecc7b9f7ede69683fc2782b620fd314e5e9b69926ea25ed1ddd643e49",
+      "partitions": 256,
+      "max_partition_rows": 42969,
+      "spill_bytes": 440000000,
+      "time_seconds": 6.2816,
+      "peak_rss_mib": 20.5977
+    },
+    {
+      "status": "FAIL",
+      "source_rows": 11000000,
+      "candidate_rows": 11000000,
+      "matched_rows": 11000000,
+      "missing_rows": 0,
+      "added_rows": 0,
+      "changed_rows": 1,
+      "source_sha256": "818a6e054ada0aa51ae5ab73ac2cbea25d93767a4daa0dddb208c8c8d866d218",
+      "candidate_sha256": "8115057ecc7b9f7ede69683fc2782b620fd314e5e9b69926ea25ed1ddd643e49",
+      "partitions": 256,
+      "max_partition_rows": 42969,
+      "spill_bytes": 440000000,
+      "time_seconds": 5.3788,
+      "peak_rss_mib": 20.6406
+    }
+  ],
+  "controls": [
+    {
+      "case": "valid reorder",
+      "expected": 0,
+      "actual": 0,
+      "reason": "PASS"
+    },
+    {
+      "case": "valid no final newline",
+      "expected": 0,
+      "actual": 0,
+      "reason": "PASS"
+    },
+    {
+      "case": "duplicate source",
+      "expected": 2,
+      "actual": 2,
+      "reason": "duplicate key"
+    },
+    {
+      "case": "duplicate candidate",
+      "expected": 2,
+      "actual": 2,
+      "reason": "duplicate key"
+    },
+    {
+      "case": "missing/added",
+      "expected": 1,
+      "actual": 1,
+      "reason": "FAIL"
+    },
+    {
+      "case": "malformed width",
+      "expected": 2,
+      "actual": 2,
+      "reason": "malformed width or oversized field"
+    },
+    {
+      "case": "invalid quoted field",
+      "expected": 2,
+      "actual": 2,
+      "reason": "unsupported literal syntax"
+    },
+    {
+      "case": "invalid embedded NUL",
+      "expected": 2,
+      "actual": 2,
+      "reason": "unsupported literal syntax"
+    },
+    {
+      "case": "unsupported unicode",
+      "expected": 2,
+      "actual": 2,
+      "reason": "unsupported literal syntax"
+    },
+    {
+      "case": "overlong record",
+      "expected": 2,
+      "actual": 2,
+      "reason": "row exceeds bounded input or I/O failure"
+    },
+    {
+      "case": "skew over row cap",
+      "expected": 2,
+      "actual": 2,
+      "reason": "partition exceeds bounded memory admission"
+    },
+    {
+      "case": "skew over byte cap",
+      "expected": 2,
+      "actual": 2,
+      "reason": "partition exceeds bounded memory admission"
+    }
+  ]
+}
