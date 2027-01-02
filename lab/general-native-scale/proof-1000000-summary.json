@@ -1,0 +1,22 @@
+{
+  "status": "FAIL",
+  "source_rows": 1000000,
+  "candidate_rows": 1000000,
+  "matched_rows": 1000000,
+  "missing_rows": 0,
+  "added_rows": 0,
+  "changed_rows": 10310,
+  "findings_total": 10310,
+  "source_sha256": "7ef9ec75b74ec69a7a0707859d77ddf355fc09f1035cc1b607f6dc14109958b5",
+  "candidate_sha256": "7256fdb5e7ea48c51acd4d94007186d16a1597a4368cf1da1b72ac0b5515576f",
+  "spill_bytes": 29198960,
+  "max_partition_rows": 534,
+  "time_seconds": 2.5615,
+  "peak_rss_mib": 23.0391,
+  "oracle": "independent fixture validation, all row IDs and literals, hashes, counts and exact first 5000 findings",
+  "fd_limit": 64,
+  "n": 1000000,
+  "retained_findings": 5000,
+  "findings_sha256": "e270b320b30a8786ddbcd8e0d6065ffa4a25238f2b586d41cf6ff4227e010ed5",
+  "validation": "PASS: expected FAIL report, counts, values, hashes, exact first 5000 findings and cleanup verified"
+}
