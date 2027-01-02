@@ -1,0 +1,57 @@
+{
+  "scope": "Seeded Fisher-Yates synthetic literal CSV; fixed narrow schema; one changed row. Generator memory separate from verifier RSS; not production or competitor comparison.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "generator": {
+    "rows": 10000,
+    "seed": 20270102,
+    "adjacent_descents": 5013
+  },
+  "generation_seconds": 0.012117348000174388,
+  "independent_oracle": {
+    "source_rows": 10000,
+    "candidate_rows": 10000,
+    "candidate_descents": 5013,
+    "changed": 1
+  },
+  "oracle_seconds": 0.004353943000751315,
+  "soft_fd_limit": 64,
+  "free_bytes_before_generation": 11536678912,
+  "input_bytes": [
+    200017,
+    200017
+  ],
+  "independent_sha256": [
+    "3af0f31c86245049e4657383498507d26386af443f8004cc68db984dd7a6955f",
+    "882442d3123ff0e306f1f9931b68bebb2c00f963fbc798d1b40a66752eb91171"
+  ],
+  "input_unchanged": true,
+  "spill_clean": true,
+  "result": {
+    "status": "FAIL",
+    "source_rows": 10000,
+    "candidate_rows": 10000,
+    "matched_rows": 10000,
+    "missing_rows": 0,
+    "added_rows": 0,
+    "changed_rows": 1,
+    "source_sha256": "3af0f31c86245049e4657383498507d26386af443f8004cc68db984dd7a6955f",
+    "candidate_sha256": "882442d3123ff0e306f1f9931b68bebb2c00f963fbc798d1b40a66752eb91171",
+    "partitions": 2048,
+    "max_partition_rows": 5,
+    "spill_bytes": 400000,
+    "time_seconds": 2.233,
+    "peak_rss_mib": 14.7188
+  },
+  "source_sha256": {
+    "make_uniform_fixture.cpp": "21b30318265152fa79f5d3609954a1ec40d65c53e3bebf64cb86472d40896c22",
+    "uniform_massive_audit.py": "78c6e44bc50a179bbd891181e80ee8edf32c38d002866d774afdb863e5fcf494",
+    "verify_uniform_fixture.cpp": "d974e2ee5c799e18305dadcf5beb4c7372b844ad95154a8f0bd8462874fb648c",
+    "native_partition_prototype.cpp": "50d4c3987b307e5792487b3caf249e79324dd0031fe8ca7dffab282900572a0c"
+  },
+  "binary_sha256": {
+    "make_uniform_fixture": "52199a89d3a6e62ccd452917db4afc76478d4f012f8ca190543292ff68d4dabe",
+    "native_partition_2048": "b6225524aedd34cdf4b4c4c43e8f00e465b0c02398cdf2e4ccfc2d0b45e4d65f",
+    "verify_uniform_fixture": "9756f1f7b28963a4b606376a301a5f38a5ed1f0a876aafa8fbc0d3dd3d648f95"
+  }
+}
