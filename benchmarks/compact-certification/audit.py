@@ -5,6 +5,42 @@ TARGET=os.environ["GITHUB_SHA"]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def call(cmd,**kw):return subprocess.run([str(x) for x in cmd],**kw)
 def med(xs):return statistics.median(xs)
+def external_warm_probe(cmd):
+    """Observe the child externally; do not import ctypes into its address space."""
+    import tempfile
+    def snapshot(pid):
+        # Windows PeakWorkingSet64 is the same OS counter as PeakWorkingSetSize.
+        ps=("$p=Get-Process -Id "+str(int(pid))+" -ErrorAction Stop; "
+            "[pscustomobject]@{peak=[int64]$p.PeakWorkingSet64; modules=@($p.Modules | ForEach-Object {$_.FileName})} | ConvertTo-Json -Compress")
+        p=call(["powershell.exe","-NoProfile","-NonInteractive","-Command",ps],capture_output=True,text=True,timeout=45,check=True)
+        snap=json.loads(p.stdout)
+        if not snap["modules"] or int(snap["peak"])<=0:raise RuntimeError("observer returned no usable data")
+        if not all(isinstance(x,str) and x for x in snap["modules"]):raise RuntimeError("invalid module snapshot")
+        return snap
+    with tempfile.TemporaryFile(mode="w+t",encoding="utf-8") as stderr:
+        proc=subprocess.Popen([str(x) for x in cmd],stdout=subprocess.PIPE,stdin=subprocess.PIPE,stderr=stderr,text=True,encoding="utf-8")
+        try:
+            first=json.loads(proc.stdout.readline())
+            if first["phase"]!="work_done":raise RuntimeError("unexpected first phase")
+            work=snapshot(first["pid"])
+            proc.stdin.write("continue\n");proc.stdin.flush()
+            last=json.loads(proc.stdout.readline())
+            if last["phase"]!="metadata_done" or last["pid"]!=first["pid"]:raise RuntimeError("observer PID/phase mismatch")
+            end=snapshot(last["pid"])
+            proc.stdin.write("continue\n");proc.stdin.flush()
+            extra=proc.stdout.read()
+            if proc.wait(timeout=30) or extra.strip():raise RuntimeError("child did not exit cleanly")
+            result=last["result"]
+            result["peak_rss_bytes"]=int(work["peak"])
+            # Keep every module seen at either checkpoint, without filtering paths.
+            result["modules"]=sorted(set(work["modules"]+end["modules"]),key=str.lower)
+            result["external_observation"]={"pid":first["pid"],"work_done":work,"metadata_done":end,"measurement":"PeakWorkingSet64 before metadata"}
+            return result
+        except Exception as exc:
+            stderr.seek(0)
+            raise RuntimeError(f"external observer failed: {exc}; child stderr: {stderr.read()}") from exc
+        finally:
+            if proc.poll() is None:proc.kill();proc.wait()
 def main():
     src=Path(sys.argv[1]).resolve();work=Path(sys.argv[2]).resolve()
     here=src/"benchmarks/compact-native"
@@ -62,9 +98,15 @@ def main():
         for i in range(5):
             order=list(methods);rng.shuffle(order);trial={}
             for m in order:
-                p=call([methods[m],"-I",probe,m,adapter,left,right,6 if label=="tiny" else 3],capture_output=True,text=True)
-                if p.returncode:trial[m]={"error":p.stderr,"out":p.stdout};raw["warm_process"].append(trial);persist();raise RuntimeError(p.stderr)
-                trial[m]=json.loads(p.stdout)
+                cmd=[methods[m],"-I",probe,m,adapter,left,right,6 if label=="tiny" else 3]
+                if os.name=="nt":
+                    try:trial[m]=external_warm_probe(cmd)
+                    except Exception as exc:
+                        trial[m]={"error":str(exc)};raw["warm_process"].append(trial);persist();raise
+                else:
+                    p=call(cmd,capture_output=True,text=True)
+                    if p.returncode:trial[m]={"error":p.stderr,"out":p.stdout};raw["warm_process"].append(trial);persist();raise RuntimeError(p.stderr)
+                    trial[m]=json.loads(p.stdout)
             raw["warm_process"].append(trial);persist()
         raw["summary"]={}
         for m in methods:
