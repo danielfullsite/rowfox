@@ -51,6 +51,39 @@ class IncrementalScans(unittest.TestCase):
             self.csv_check(prefix + b'ok"\n', prefix + 'é"\n'.encode())
             self.csv_check(prefix + b'ok"\n', prefix + b'\xed\xa0\x80"\n')
 
+    def test_plain_prefix_and_final_quotes_across_vector_boundaries(self):
+        a, b = self.root / "a.csv", self.root / "b.csv"
+        for width in (2, 3, 8, 13, 16, 17, 31, 32, 33, 63, 64, 65):
+            header = b"id," + b",".join(str(i).encode() for i in range(width-1)) + b"\n"
+            for pad in (0, 1, 15, 16, 17, 31, 32, 33):
+                prefix = b"," + b",".join([b"x"*pad]*(width-2)) + b"," if width>2 else b","
+                rows = [
+                    b"a" + prefix + b'"one,two"\n',
+                    b"b" + prefix + b'""\n',
+                    b"c" + prefix + "東京".encode() + b"\n",
+                    b"d" + prefix + b'"a""b"\n',
+                ]
+                a.write_bytes(header + b"".join(rows))
+                b.write_bytes(header + rows[2] + rows[0] + rows[3] + b"e"+prefix+b'"new,x"\n')
+                want=gate(a,b,"id",engine="python")
+                actual=gate(a,b,"id",engine="native")
+                want.pop("engine");actual.pop("engine")
+                self.assertEqual(actual,want,(width,pad))
+        header=b"id,x,y\n"
+        for raw in (
+            b'a,z,"one,two"\na,z,"same"\n',
+            b'a,z,z,"extra"\n',
+            b'a,"missing"\n',
+            b'a,z,"not closed\n',
+            b'a,z,"closed"extra\n',
+            b'a,z,"\xff"\n',
+            b' ,z,"empty key"\n',
+        ):
+            a.write_bytes(header+raw);b.write_bytes(header+raw)
+            for engine in ("auto","python"):
+                with self.assertRaises(core.InvalidInput):
+                    gate(a,b,"id",engine=engine)
+
     def test_unsorted_json_edits_and_reordering(self):
         a, b = self.root / "a.json", self.root / "b.json"
         rows = [dict(name="test", id=k, label=k, note="é") for k in "zxay"]
