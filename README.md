@@ -12,7 +12,7 @@
 
 Verify AI-generated CSV, JSON, Excel and Markdown deliverables against the reviewed source — not the model's confidence.
 
-[**Try it in your browser →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [First check](docs/first-check.md) · [Benchmarks](BENCHMARKS.md) · [Agents](#make-it-an-agent-skill) · [CI](docs/action.md)
+[**Try it in your browser →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [First check](docs/first-check.md) · [Benchmarks](BENCHMARKS.md) · [120-case reproducible benchmark](lab/world-benchmark/) · [Agents](#make-it-an-agent-skill) · [CI](docs/action.md)
 
 [PyPI](https://pypi.org/project/rowfox/0.7.8/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [GitHub Action](docs/action.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
