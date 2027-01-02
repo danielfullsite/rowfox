@@ -61,7 +61,9 @@ struct TextInput {
 static PyObject* text_value(View value, bool xml) {
     std::string decoded;
     if (xml && value.find('&')!=View::npos) {
-        // Decode once. Numeric references and other XML forms use openpyxl.
+        // Decode once. Support bounded, non-ASCII XML character references
+        // emitted by some spreadsheet writers. ASCII numeric references and
+        // all other forms still delegate to the general workbook reader.
         TextInput input{value};
         while (!input.v.empty()) {
             size_t n=input.v.find('&');
@@ -73,6 +75,35 @@ static PyObject* text_value(View value, bool xml) {
             else if (input.take("&gt;")) decoded+='>';
             else if (input.take("&quot;")) decoded+=char(34);
             else if (input.take("&apos;")) decoded+=char(39);
+            else if (input.take("&#")) {
+                const bool hex=input.take("x");
+                const unsigned base=hex?16:10;
+                uint32_t code=0;
+                size_t digits=0;
+                while (!input.v.empty() && input.v.front()!=';') {
+                    unsigned char ch=input.v.front();
+                    unsigned d=ch>='0'&&ch<='9'?unsigned(ch-'0'):
+                        hex&&ch>='a'&&ch<='f'?unsigned(ch-'a'+10):
+                        hex&&ch>='A'&&ch<='F'?unsigned(ch-'A'+10):base;
+                    if (d>=base || ++digits>8 || code>(0x10ffffu-d)/base)
+                        throw Unsupported{};
+                    code=code*base+d;
+                    input.v.remove_prefix(1);
+                }
+                if (!digits || !input.take(";") || code<0x80 ||
+                    (code>=0xd800 && code<=0xdfff) || code==0xfffe || code==0xffff)
+                    throw Unsupported{};
+                if (code<0x800) {
+                    decoded+=char(0xc0|(code>>6));
+                } else {
+                    if (code>=0x10000) {
+                        decoded+=char(0xf0|(code>>18));
+                        decoded+=char(0x80|((code>>12)&0x3f));
+                    } else decoded+=char(0xe0|(code>>12));
+                    if (code>=0x800) decoded+=char(0x80|((code>>6)&0x3f));
+                }
+                decoded+=char(0x80|(code&0x3f));
+            }
             else throw Unsupported{};
         }
         value=decoded;
