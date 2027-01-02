@@ -1,0 +1,14 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -807,9 +807,9 @@
+ // for changed matched rows. Other JSON forms use the existing reader.
+ template<bool serialized=false>
+ static PyObject* lazy_json_report(View a,View b,View id) {
+-    if(a.find('\\')!=View::npos||b.find('\\')!=View::npos||!plain_json_bytes(a)||!plain_json_bytes(b))throw Unsupported{};
++    if(!plain_json_bytes(a)||!plain_json_bytes(b))throw Unsupported{};
+     struct Row{View key,raw;};
+-    auto take=[](View& in,View token){if(in.substr(0,token.size())!=token)throw Unsupported{};in.remove_prefix(token.size());};
++    auto take=[](View& in,View token){TextInput checked{in};if(!checked.take(token))throw Unsupported{};in=checked.v;};
+     auto string_value=[](View& in){size_t n=in.find('"');if(n==View::npos)throw Unsupported{};View v=in.substr(0,n);in.remove_prefix(n+1);return v;};
+     auto nonblank=[](View v){if(ascii_only(v))return !blank(v);Owned s(text_value(v,false));Owned trimmed(PyObject_CallMethod(s.p,"strip",nullptr));return PyUnicode_GET_LENGTH(trimmed.p)!=0;};
+     auto row_end=[](View& in){if(in.empty())throw Unsupported{};if(in.front()==']'){in.remove_prefix(1);if(!in.empty())throw Unsupported{};return true;}if(in.front()!=',')throw Unsupported{};in.remove_prefix(1);return false;};

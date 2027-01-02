@@ -1,0 +1,8 @@
+test_bound (__main__.SerializedTests.test_bound) ... ok
+test_seeded_comparisons (__main__.SerializedTests.test_seeded_comparisons) ... ok
+test_small_and_fallback (__main__.SerializedTests.test_small_and_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.816s
+
+OK
