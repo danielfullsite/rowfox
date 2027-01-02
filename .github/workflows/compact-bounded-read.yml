@@ -1,0 +1,33 @@
+name: Compact bounded-read diagnostic
+on:
+  push:
+    branches: ['lab/compact-bounded-read']
+permissions:
+  contents: read
+jobs:
+  isolate:
+    if: github.event.repository.visibility == 'public'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a6a8789cf5b6c4291e39d38771a4060b72e74c23
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - run: python benchmarks/compact-certification/bounded.py candidate-source bounded-results
+      - name: Retain all diagnostic samples
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          p=Path("bounded-results/bounded-results.json")
+          if p.exists():
+              print(p.read_text())
