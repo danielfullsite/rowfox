@@ -1,5 +1,7 @@
 """Isolated in-process startup/verification probe, no added runtime packages."""
-import ctypes, json, os, sys, time
+import json, os, sys, time
+if os.name != "nt":
+    import ctypes
 from pathlib import Path
 
 def peak():
@@ -57,8 +59,17 @@ def main():
     samples=[];results=[]
     for i in range(int(repeats)):
         t=time.perf_counter_ns();res=compare();samples.append(time.perf_counter_ns()-t);results.append(res)
-    rss=peak()
+    if os.name == "nt":
+        print(json.dumps({"phase":"work_done","pid":os.getpid()}),flush=True)
+        if sys.stdin.readline().strip()!="continue":raise RuntimeError("observer handshake failed")
+        rss=None
+    else:
+        rss=peak()
     import importlib.metadata as md
     required={d.metadata["Name"]:d.requires or [] for d in md.distributions()}
-    print(json.dumps({"import_ns":imp,"work_ns":samples,"results":results,"peak_rss_bytes":rss,"modules":modules(),"metadata_requires":required,"base_prefix":sys.base_prefix,"prefix":sys.prefix,"python":sys.version}))
+    result={"import_ns":imp,"work_ns":samples,"results":results,"peak_rss_bytes":rss,"modules":modules() if os.name!="nt" else None,"metadata_requires":required,"base_prefix":sys.base_prefix,"prefix":sys.prefix,"python":sys.version}
+    if os.name=="nt":
+        print(json.dumps({"phase":"metadata_done","pid":os.getpid(),"result":result}),flush=True)
+        if sys.stdin.readline().strip()!="continue":raise RuntimeError("observer handshake failed")
+    else:print(json.dumps(result))
 if __name__=="__main__":main()
