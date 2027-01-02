@@ -1,0 +1,35 @@
+{
+  "scope": "Single synthetic 100M records per file, fixed literal schema, disordered candidate. Two 2 GB files on ext4, partition 4 GB, OS caching not controlled; 2048-bucket build, 16 KiB write buffers. RSS process only. No competitor comparison, not released Rowfox, no 10+ GB input tested. Repeated after adding spill admission, descriptor preflight, cooperative cancellation and explicit normal cleanup; this is one new run, not a paired overhead benchmark.",
+  "files_bytes": [
+    2000000017,
+    2000000017
+  ],
+  "expected_changed": 1,
+  "independent_sha256": [
+    "48f0e9d297f2d001bacf619338788f01b46b0afe01404d78b527f19a4d89c86d",
+    "d346581fcd7fd9559cf90444540488d403ee5f11f3c2ceeabe6e97e97d822ced"
+  ],
+  "result": {
+    "status": "FAIL",
+    "source_rows": 100000000,
+    "candidate_rows": 100000000,
+    "matched_rows": 100000000,
+    "missing_rows": 0,
+    "added_rows": 0,
+    "changed_rows": 1,
+    "source_sha256": "48f0e9d297f2d001bacf619338788f01b46b0afe01404d78b527f19a4d89c86d",
+    "candidate_sha256": "d346581fcd7fd9559cf90444540488d403ee5f11f3c2ceeabe6e97e97d822ced",
+    "partitions": 2048,
+    "max_partition_rows": 48829,
+    "spill_bytes": 4000000000,
+    "time_seconds": 55.0074,
+    "peak_rss_mib": 38.3711
+  },
+  "guardrails": {
+    "max_spill_bytes": 8589934592,
+    "min_free_bytes": 268435456,
+    "max_partition_bytes": 16777216,
+    "descriptor_preflight": true,
+    "cancel_flags": "SIGINT/SIGTERM"
+  }
+}
