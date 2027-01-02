@@ -54,6 +54,16 @@ def main():
         assert b"native + python" in p.stdout
         p,_=run([methods[key],"-I","-m","rowfox","demo"],check=True)
         assert b"changed candidate bytes rejected: True" in p.stdout
+    # Exercise the actual worker thresholds, including invalid input on either side.
+    parallel={}
+    for key in ("original","candidate"):
+        result=work/(key+"-parallel.json")
+        run([methods[key],"-I",HERE/"parallel_check.py",result],check=True)
+        parallel[key]=json.loads(result.read_text())
+    assert len(parallel["original"])==len(parallel["candidate"])==6
+    for a,b in zip(parallel["original"],parallel["candidate"]):
+        assert {k:v for k,v in a.items() if k!="seconds"}=={k:v for k,v in b.items() if k!="seconds"}
+    data["parallel_validation"]=parallel
     sys.path.insert(0,str(ADOPTION));from fixtures import create
     fixtures=work/"fixtures";manifest=create(fixtures)
     def compare(m,c):

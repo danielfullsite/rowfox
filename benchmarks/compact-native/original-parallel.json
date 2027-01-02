@@ -1,0 +1,48 @@
+[
+  {
+    "multi": false,
+    "bytes": 42457810,
+    "rows": 220000,
+    "actual": [
+      220000,
+      220000,
+      220000,
+      1,
+      0
+    ],
+    "seconds": 0.2618192169975373
+  },
+  {
+    "multi": false,
+    "invalid_left": true,
+    "invalid": true
+  },
+  {
+    "multi": false,
+    "invalid_left": false,
+    "invalid": true
+  },
+  {
+    "multi": true,
+    "bytes": 44657832,
+    "rows": 220000,
+    "actual": [
+      220000,
+      220000,
+      220000,
+      1,
+      0
+    ],
+    "seconds": 0.2593482110023615
+  },
+  {
+    "multi": true,
+    "invalid_left": true,
+    "invalid": true
+  },
+  {
+    "multi": true,
+    "invalid_left": false,
+    "invalid": true
+  }
+]

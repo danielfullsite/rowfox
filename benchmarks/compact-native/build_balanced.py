@@ -40,18 +40,17 @@ def main():
             execute(["codesign","--force","--sign","-",native])
             execute(["codesign","--verify","--strict",native])
         else:
-            # Alternate Windows compiler; statically link the CRT and require
-            # PE dependency validation before removing the vendored DLL.
-            from setuptools._distutils._msvccompiler import _get_vc_env
-            vcenv={k.upper():v for k,v in os.environ.items()};vcenv.update({k.upper():v for k,v in _get_vc_env("x64").items()})
-            clang=shutil.which("clang-cl",path=vcenv.get("PATH")) or "C:/Program Files/LLVM/bin/clang-cl.exe"
-            llvm=Path(clang).parent
-            vcenv["PATH"]=str(llvm)+os.pathsep+vcenv.get("PATH","")
-            binary=tmp/native.name
-            execute([clang,"/nologo","/LD","/std:c++17","/EHsc","/MT","/GR-","/Gy","/Gw",
-                     "/clang:-Oz","/clang:-flto=thin","/clang:-fuse-ld=lld",
-                     "/I"+sysconfig.get_path("include"),source,"/Fe:"+str(binary),
-                     "/link","/LIBPATH:"+str(Path(sys.base_prefix)/"libs"),"/OPT:REF","/OPT:ICF"],env=vcenv,cwd=tmp)
+            # Windows-only experiment: avoid shared-state machinery from
+            # std::future while keeping bounded parallel work and exceptions.
+            from compact_tasks import rewrite
+            rewrite(source)
+            compile_args=["/std:c++17","/O1","/GL","/MT","/Gy","/Gw","/GR-"]
+            link_args=["/LTCG","/OPT:REF","/OPT:ICF"]
+            setup=tmp/"setup.py"
+            setup.write_text("from setuptools import setup,Extension\nsetup(name='rowfox-compact-local',ext_modules=[Extension('rowfox._scan',["+repr(str(source))+"],language='c++',extra_compile_args="+repr(compile_args)+",extra_link_args="+repr(link_args)+")])\n")
+            dst=tmp/"compiled";obj=tmp/"objects"
+            execute([sys.executable,setup,"build_ext","--build-lib",dst,"--build-temp",obj],cwd=tmp)
+            binary=next((dst/"rowfox").glob("_scan*.pyd"))
             shutil.copyfile(binary,native)
             # /MT must remove the dependency on the original vendored C++ DLL.
             # Verify import table and delay-import table before removing any library.
