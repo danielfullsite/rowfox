@@ -1,0 +1,37 @@
+name: Bounded read installed-wheel contracts
+on:
+  push:
+    branches: ['lab/compact-bounded-contract-r13']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 13de1144607920d5b4599dfc38b4a8d52fd7a2e5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - name: Build and install exact candidate; run separate boundary tests
+        shell: python
+        run: |
+          import pathlib,sys,subprocess,os
+          root=pathlib.Path.cwd()
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="13de1144607920d5b4599dfc38b4a8d52fd7a2e5"
+          subprocess.run([sys.executable,"-m","pip","download","--no-deps","--only-binary=:all:","-d","original","rowfox==0.7.8"],check=True)
+          wheel=next((root/"original").glob("*.whl"))
+          subprocess.run([sys.executable,"benchmarks/compact-native/build_balanced.py",str(wheel),"candidate"],check=True)
+          subprocess.run([sys.executable,"-m","venv","contracts-env"],check=True)
+          py=root/"contracts-env"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+          subprocess.run([str(py),"-m","pip","install","--no-index","--no-deps",str(next((root/"candidate").glob("*.whl")))],check=True)
+          subprocess.run([str(py),"-I","benchmarks/compact-certification/bounded_contract.py"],check=True)
