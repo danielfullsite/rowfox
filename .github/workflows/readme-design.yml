@@ -59,7 +59,9 @@ jobs:
         if: always()
         with:
           name: rowfox-readme-captures
-          path: readme-captures/*.png
+          path: |
+            readme-captures/*.png
+            readme-captures/repository-experience.json
           if-no-files-found: error
   first-use-install:
     runs-on: ubuntu-24.04
