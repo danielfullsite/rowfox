@@ -1,0 +1,31 @@
+{
+  "oracle": "PASS",
+  "rows_per_side": 1000000,
+  "seconds_end_to_end": 14.794566352997208,
+  "source_snapshot": {
+    "rows": 1000000,
+    "canonical_bytes": 33000032
+  },
+  "candidate_snapshot": {
+    "rows": 1000000,
+    "canonical_bytes": 32999140
+  },
+  "changed_rows": 10299,
+  "missing_rows": 1004,
+  "added_rows": 1004,
+  "totals": [
+    {
+      "field": "amount",
+      "source": "49995000.00",
+      "candidate": "49950086.22",
+      "equal": false
+    }
+  ],
+  "report_sha256": "9810c7f76d257329fb76bd6546910febae22b856cdc7e88f35aca87eb27afb98",
+  "canonical_snapshot_sha256": [
+    "5b164ce0280ad4207e61c1ed67f8a65be89fb0fcf22413e7ec12fe3dad2ab6ed",
+    "c596afd041a4f76d749e7cef149399c36ace23a1261addf78d6c42dfa7a92afc"
+  ],
+  "scope": "Canonical CSV bytes derived losslessly from trusted flat Arrow batches; hashes refer to those bytes, not source containers.",
+  "synthetic": true
+}

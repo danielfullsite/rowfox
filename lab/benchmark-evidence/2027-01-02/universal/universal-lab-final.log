@@ -1,0 +1,14 @@
+test_composite_and_null (__main__.UniversalTests.test_composite_and_null) ... ok
+test_duplicate_blank_and_nonfinite_unshared (__main__.UniversalTests.test_duplicate_blank_and_nonfinite_unshared) ... ok
+test_finding_bound (__main__.UniversalTests.test_finding_bound) ... ok
+test_float_not_silently_decimal (__main__.UniversalTests.test_float_not_silently_decimal) ... ok
+test_invalid_tolerance_and_unsupported (__main__.UniversalTests.test_invalid_tolerance_and_unsupported) ... ok
+test_membership_and_schema (__main__.UniversalTests.test_membership_and_schema) ... ok
+test_nested_reordered_and_tolerance (__main__.UniversalTests.test_nested_reordered_and_tolerance) ... ok
+test_pandas_nan_and_cast_rejected (__main__.UniversalTests.test_pandas_nan_and_cast_rejected) ... ok
+test_same_tables_cross_ecosystem (__main__.UniversalTests.test_same_tables_cross_ecosystem) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.567s
+
+OK
