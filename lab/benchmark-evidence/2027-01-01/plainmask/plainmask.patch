@@ -1,0 +1,31 @@
+--- a/rowfox/csv_report.hpp
++++ b/rowfox/csv_report.hpp
+@@ -18,14 +18,22 @@
+         return std::pair<View,View>{raw,line};
+     };
+     auto fields=[&](View line,auto emit){
+-        size_t col=0;
+-        while(true){
+-            auto next=line.find(delim);View v=line.substr(0,next);
++        size_t col=0,start=0,pos=0;
++        auto field_at=[&](size_t end){
++            View v=line.substr(start,end-start);
+             if(v.size()>limit||col>=1000)throw Unsupported{};
+-            emit(col++,v);
+-            if(next==View::npos)break;line.remove_prefix(next+1);
++            emit(col++,v);start=end+1;
++        };
++#if (defined(__SSE2__) || defined(_M_X64)) && defined(__GNUC__)
++        auto sep=_mm_set1_epi8(delim);
++        for(;line.size()-pos>=16;pos+=16){
++            auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(line.data()+pos));
++            unsigned mask=unsigned(_mm_movemask_epi8(_mm_cmpeq_epi8(chunk,sep)));
++            while(mask){field_at(pos+__builtin_ctz(mask));mask&=mask-1;}
+         }
+-        return col;
++#endif
++        for(;pos<line.size();++pos)if(line[pos]==delim)field_at(pos);
++        field_at(line.size());return col;
+     };
+     auto header=next_line();
+     fields(header.second,[&](size_t,View v){
