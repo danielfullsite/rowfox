@@ -198,3 +198,67 @@ class TextTables(unittest.TestCase):
                         payload = payload.replace(old, new, 1)
                     z.writestr(name, payload)
             check()
+
+    @unittest.skipUnless(openpyxl and core._text_table, "native Excel")
+    def test_non_ascii_xml_numeric_references(self):
+        # Some XML writers emit decimal references instead of raw UTF-8.
+        # Check direct native parsing and full workbook report parity.
+        self.workbook([["id", "name"], ["one", "plain"], ["two", "plain"]])
+        with zipfile.ZipFile(self.path) as z:
+            entries = {n: z.read(n) for n in z.namelist()}
+        sheet = "xl/worksheets/sheet1.xml"
+        target = self.path.with_name("source.xlsx")
+        target.write_bytes(self.path.read_bytes())
+        for encoded, decoded in (
+            (b"&#233;", "é"), (b"&#x8211;", "舑"), (b"&#8211;", "–"),
+            (b"&#x1f98a;", "🦊"), (b"&amp;#233;", "&#233;"),
+        ):
+            raw = entries[sheet].replace(b"plain", encoded, 1)
+            table = core._inline_rows(raw)
+            self.assertIsNotNone(table)
+            self.assertEqual(table[0][1][0]["name"], decoded)
+            with zipfile.ZipFile(self.path, "w") as z:
+                for name, payload in entries.items():
+                    z.writestr(name, raw if name == sheet else payload)
+            self.parity()
+            actual = core.compare_files(target, self.path, "id", [])
+            with patch.object(core, "_text_table", None):
+                self.assertEqual(actual, core.compare_files(target, self.path, "id", []))
+        for invalid in (b"&#;", b"&#x;", b"&#xD800;", b"&#1114112;",
+                        b"&#xFFFF;", b"&#0;", b"&#38;", b"&#233", b"&#xzz;"):
+            raw = entries[sheet].replace(b"plain", invalid, 1)
+            self.assertIsNone(core._inline_rows(raw))
+
+        # Equality and unique-key rules are applied after decoding, including
+        # different spellings of the same character.
+        self.workbook([["id", "name"], ["alpha", "one"], ["beta", "two"]])
+        with zipfile.ZipFile(self.path) as z:
+            entries = {n: z.read(n) for n in z.namelist()}
+        def variant(path, first, second):
+            with zipfile.ZipFile(path, "w") as z:
+                for name, payload in entries.items():
+                    if name == sheet:
+                        payload = payload.replace(b"alpha", first).replace(b"beta", second)
+                    z.writestr(name, payload)
+        variant(target, b"&#233;", b"beta")
+        variant(self.path, b"&#xE9;", b"beta")
+        self.assertEqual(core.compare_files(target, self.path, "id", [])["status"], "PASS")
+        variant(self.path, b"&#233;", b"&#xE9;")
+        with self.assertRaises(core.InvalidInput):
+            core.compare_files(target, self.path, "id", [])
+
+    @unittest.skipUnless(openpyxl, "optional Excel")
+    def test_default_layout_preserves_exact_reference_metadata(self):
+        self.workbook([["id", "note"], ["one", "é"]])
+        _, meta = core._dense_sheet(self.path.read_bytes())
+        self.assertTrue(core._default_layout(meta))
+        book = "xl/workbook.xml"
+        variants = (
+            meta[book].replace(b"Main", b"Other"),
+            meta[book].replace(b"Main", b"Other&amp;"),
+            meta[book].replace(b'state="visible"', b'state="hidden"'),
+            meta[book].replace(b'activeTab="0"', b'activeTab="1"'),
+        )
+        self.assertTrue(core._default_layout(dict(meta, **{book: variants[0]})))
+        for value in variants[1:]:
+            self.assertFalse(core._default_layout(dict(meta, **{book: value})))
