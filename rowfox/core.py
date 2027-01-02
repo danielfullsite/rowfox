@@ -349,6 +349,13 @@ def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
                 and key.strip() and not numeric and tolerance == "0"):
             encoded = key.encode("utf8", "surrogatepass")
             delta = _xlsx_delta(a, b, encoded) if excel else getattr(_scan, "json_report_changes", _scan.json_changes)(a, b, encoded)
+            if delta is None and not excel and (b"\\" in a or b"\\" in b):
+                try:
+                    from . import _escapescan
+                except ImportError:
+                    _escapescan = None
+                if _escapescan is not None:
+                    delta = _escapescan.json_canonical_escape_changes(a,b,encoded)
             if delta is not None:
                 header, na, nb, missing, added, cells, changed, count = delta[:8]
                 missing_count, added_count = delta[8:] if len(delta)==10 else (len(missing), len(added))
