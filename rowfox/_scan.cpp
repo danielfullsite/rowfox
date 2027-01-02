@@ -363,10 +363,43 @@ bool utf8_compare(View a, View b, char sep, View key, const Fields& numeric,
                cells[id].find('"')!=View::npos) throw Unsupported{};
             return cells[id];
         };
+        // Bounded common shape: first key unquoted, plain fields followed
+        // by at most one final quoted field. Every other shape is parsed in full.
+        auto source_key=[&](View line) -> View {
+            if (!id && line.size()<=131072 && !line.empty() && line.front()!='"') {
+                auto quote=line.find('"');
+                auto prefix=line.substr(0,quote);
+                bool shape=quote==View::npos ||
+                    (quote>0 && line[quote-1]==sep && quote+1<line.size() &&
+                     line.back()=='"' && line.find('"',quote+1)==line.size()-1);
+                if (shape) {
+                    auto first=prefix.find(sep);
+                    size_t n=0,i=0;
+#if defined(__SSE2__) || defined(_M_X64)
+                    const auto target=_mm_set1_epi8(sep);
+                    for (;prefix.size()-i>=16;i+=16) {
+                        auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(prefix.data()+i));
+                        unsigned m=unsigned(_mm_movemask_epi8(_mm_cmpeq_epi8(chunk,target)));
+                        // Portable population count on a 16-bit mask.
+                        m -= (m>>1)&0x5555u;
+                        m = (m&0x3333u)+((m>>2)&0x3333u);
+                        m = (m+(m>>4))&0x0f0fu;
+                        n += (m+(m>>8))&0x1fu;
+                    }
+#endif
+                    for (;i<prefix.size();++i) n+=prefix[i]==sep;
+                    if (first!=View::npos && n+1==names.size()) {
+                        auto k=prefix.substr(0,first);
+                        if (ascii(k) && !blank(k)) return k;
+                    }
+                }
+            }
+            return extract(line);
+        };
         while(!a.empty()) {
             auto line=next(a);
             if((entries.size()+1)*names.size()>8000000)throw Unsupported{};
-            entries.emplace_back(extract(line),line);
+            entries.emplace_back(source_key(line),line);
         }
         rows=entries.size();
         if(!rows || b.empty())throw Unsupported{};
