@@ -136,6 +136,28 @@ class PairedJson(unittest.TestCase):
                         b.replace(b"plain",b"escaped\\n",1)):
                 self.check(a,bad,key="id",numeric=[])
 
+    def test_dense_findings_keep_each_row_key_and_exact_values(self):
+        # Thousands of differences, with a finding cap in the middle of a
+        # row, Unicode keys, reversed row order, and mixed added/missing rows.
+        left = [{"id": f"東京-{i:04}", **{f"c{j}": f"old-{i}-{j}" for j in range(7)}}
+                for i in range(900)]
+        right = [{"id": r["id"], **{f"c{j}": f"new-{i}-{j}" for j in range(7)}}
+                 for i, r in enumerate(left)]
+        right = right[1:] + [dict(right[-1], id="new-row")]
+        right.reverse()
+        a = json.dumps(left, ensure_ascii=False).encode()
+        b = json.dumps(right, ensure_ascii=False).encode()
+        self.check(a, b, key="id", numeric=[])
+        report = core.compare_files(self.a, self.b, "id", [])
+        self.assertEqual(report["changed_rows"], 899)
+        self.assertEqual(report["findings_total"], 899 * 7 + 2)
+        self.assertEqual(len(report["findings"]), 5000)
+        self.assertTrue(report["findings_truncated"])
+        self.assertEqual(report["findings"][2]["row"], "東京-0001")
+        self.assertEqual(report["findings"][3]["row"], "東京-0001")
+        self.assertEqual(report["findings"][3]["field"], "c1")
+        self.assertEqual(report["findings"][3]["actual"], "new-1-1")
+
     def test_limit_and_final_invalid_cell(self):
         rows = [{"id": str(i), "x": "a", "y": "b"} for i in range(2600)]
         a = json.dumps(rows).encode()
