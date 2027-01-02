@@ -15,6 +15,19 @@ main{max-width:800px;padding:36px 0}textarea{display:block;width:100%;padding:14
 <main><div class="tag">Event 02 / Manual chat · Batch 01</div>
 <h2>One prompt.<br><em>24 decisions.</em></h2>
 <p>Which chat would you trust with an export? Try the same public CSV pairs in a fresh conversation. This is a separate event because the first contest gave models one pair per call.</p>
+<section id="human">
+<div class="tag">AI vs Human · Observed web runs · 1 Jan 2027</div>
+<h3>Three chats tied. Can you spot the edit?</h3>
+<video style="display:block;width:min(100%,340px);aspect-ratio:9/16;margin:18px auto;border-radius:16px;background:#101115" src="match.mp4" controls playsinline preload="metadata" aria-label="Case 17. Find a changed Seattle temperature in six seconds. Text answer below."></video>
+<div class="actions"><a href="./">Play today's five cases →</a><a href="match.mp4" download="Rowfox_AI_vs_Human.mp4">Download video</a></div>
+<p><strong>ChatGPT 24/24 · Claude 24/24 · Gemini 24/24</strong></p>
+<p>All three accepted 12 valid exports and rejected 12 altered ones. One completed batch per service, with no human score recorded. The six-second clock is for the viewer only. These small cases did not separate the models.</p>
+<details><summary>Case 17 answer and test conditions</summary>
+<p>We changed August 20, 2014 from 21.7 to 21.8 °C and reordered the rows. All three flagged the export. Their replies gave verdicts only, so we cannot tell which detail each model noticed.</p>
+<p>ChatGPT web was signed out, version unspecified. Claude showed Opus 5.6 Medium in incognito. Gemini used Auto in a temporary chat. The Gemini tab crashed after an initial send attempt. We recorded the first visible reply in a replacement session. The prompt prohibited tools. Internal routing and tool settings were not independently verified.</p>
+<p>These are transcribed decisions without public provider transcripts. They are separate from verified entries and from the one-case local runs.</p></details>
+<p><a href="web-observations.csv">72 decisions and answer key</a> · <a href="batch.txt">Original prompt</a></p>
+</section>
 <section id="board"><div class="tag">Verified runs</div>
 <table><thead><tr><th>Service</th><th>Score</th><th>Status</th></tr></thead><tbody>
 <tr><td>ChatGPT</td><td>—</td><td>Awaiting evidence</td></tr>
