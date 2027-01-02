@@ -352,13 +352,20 @@ def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
             if delta is not None:
                 header, na, nb, missing, added, cells, changed, count = delta
                 names(header)
-                findings = []
-                for code, rows in (("MISSING_ROW", missing), ("ADDED_ROW", added)):
-                    findings.extend({"code": code, "row": k} for k in rows[:5000-len(findings)])
-                findings.extend(
-                    {"code": "CHANGED_CELL", "row": k, "field": f, "expected": u, "actual": v}
-                    for k, f, u, v in cells[:5000-len(findings)]
-                )
+                # The native delta caps cell findings at 5000 already.
+                # Avoid generators and list copies on the frequent no-row-change case.
+                if not missing and not added:
+                    findings = [
+                        {"code": "CHANGED_CELL", "row": k, "field": f, "expected": u, "actual": v}
+                        for k, f, u, v in cells
+                    ]
+                else:
+                    findings = [{"code": "MISSING_ROW", "row": k} for k in missing[:5000]]
+                    findings.extend([{"code": "ADDED_ROW", "row": k} for k in added[:5000-len(findings)]])
+                    findings.extend([
+                        {"code": "CHANGED_CELL", "row": k, "field": f, "expected": u, "actual": v}
+                        for k, f, u, v in cells[:5000-len(findings)]
+                    ])
                 return _report(hashlib.sha256(a).hexdigest(), hashlib.sha256(b).hexdigest(),
                                na, nb, missing, added, changed, findings,
                                count + len(missing) + len(added), [], "0", [key], False)
