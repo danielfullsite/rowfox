@@ -110,6 +110,40 @@ python examples/swap/verify.py
 
 [Open the live CSV playground](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Try the workflow builder](https://danielfullsite.github.io/rowfox/workflow.html) · [Take the 10-second challenge](https://danielfullsite.github.io/rowfox/swap/).
 
+The demo below checks the same three rows with identical totals. The swapped export fails; the corrected export passes.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/screenshots/playground-desktop-dark-fail.png">
+    <img src="assets/brand/screenshots/playground-desktop-light-fail.png" alt="Actual Rowfox playground: FAIL, two changed rows despite identical totals" width="760">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/screenshots/playground-desktop-dark-pass.png">
+    <img src="assets/brand/screenshots/playground-desktop-light-pass.png" alt="Actual Rowfox playground: PASS, no changed rows after correction" width="760">
+  </picture>
+</p>
+
+<details>
+<summary>Mobile captures (390 px viewport)</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/screenshots/playground-mobile-dark-fail.png">
+    <img src="assets/brand/screenshots/playground-mobile-light-fail.png" alt="Actual mobile playground result: FAIL" width="340">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/screenshots/playground-mobile-dark-pass.png">
+    <img src="assets/brand/screenshots/playground-mobile-light-pass.png" alt="Actual mobile playground result: PASS" width="340">
+  </picture>
+</p>
+
+</details>
+
+[Capture provenance and reproduction](assets/brand/screenshots/README.md).
+
 <details>
 <summary>Local CLI output capture (historical v0.7.3)</summary>
 
