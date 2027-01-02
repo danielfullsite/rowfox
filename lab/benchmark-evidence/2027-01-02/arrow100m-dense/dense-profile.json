@@ -1,0 +1,122 @@
+[
+  {
+    "case": "s-and-p-500-companies/ordered/same",
+    "escaped": false,
+    "rows": 503,
+    "findings": 0,
+    "native_full_ms": 0.08801400000000001,
+    "native_without_materialize_ms": 0.0947495,
+    "complete_ms": 0.34218950000000004,
+    "hash_read_ms": 0.193217
+  },
+  {
+    "case": "s-and-p-500-companies/ordered/edit-100",
+    "escaped": false,
+    "rows": 503,
+    "findings": 4024,
+    "native_full_ms": 1.314067,
+    "native_without_materialize_ms": 0.248425,
+    "complete_ms": 1.6812635,
+    "hash_read_ms": 0.24866100000000002
+  },
+  {
+    "case": "s-and-p-500-companies/ordered/dense-same-length",
+    "escaped": false,
+    "rows": 503,
+    "findings": 4024,
+    "native_full_ms": 1.1694885,
+    "native_without_materialize_ms": 0.2631645,
+    "complete_ms": 1.6698515,
+    "hash_read_ms": 0.1949975
+  },
+  {
+    "case": "s-and-p-500-companies/shuffled/same",
+    "escaped": false,
+    "rows": 503,
+    "findings": 0,
+    "native_full_ms": 0.1115685,
+    "native_without_materialize_ms": 0.11035800000000001,
+    "complete_ms": 0.357489,
+    "hash_read_ms": 0.20498149999999998
+  },
+  {
+    "case": "s-and-p-500-companies/shuffled/edit-100",
+    "escaped": false,
+    "rows": 503,
+    "findings": 4024,
+    "native_full_ms": 1.251503,
+    "native_without_materialize_ms": 0.278231,
+    "complete_ms": 1.7109175,
+    "hash_read_ms": 0.2666465
+  },
+  {
+    "case": "s-and-p-500-companies/shuffled/dense-same-length",
+    "escaped": false,
+    "rows": 503,
+    "findings": 4024,
+    "native_full_ms": 1.2918425,
+    "native_without_materialize_ms": 0.281639,
+    "complete_ms": 1.710664,
+    "hash_read_ms": 0.2231355
+  },
+  {
+    "case": "finance-vix/ordered/same",
+    "escaped": false,
+    "rows": 1024,
+    "findings": 0,
+    "native_full_ms": 0.0941045,
+    "native_without_materialize_ms": 0.09243299999999999,
+    "complete_ms": 0.31395799999999996,
+    "hash_read_ms": 0.156972
+  },
+  {
+    "case": "finance-vix/ordered/edit-100",
+    "escaped": false,
+    "rows": 1024,
+    "findings": 4096,
+    "native_full_ms": 1.0638005000000001,
+    "native_without_materialize_ms": 0.23329450000000002,
+    "complete_ms": 1.4448215,
+    "hash_read_ms": 0.19718049999999998
+  },
+  {
+    "case": "finance-vix/ordered/dense-same-length",
+    "escaped": false,
+    "rows": 1024,
+    "findings": 4096,
+    "native_full_ms": 1.0948405,
+    "native_without_materialize_ms": 0.2824805,
+    "complete_ms": 1.378814,
+    "hash_read_ms": 0.16141450000000002
+  },
+  {
+    "case": "finance-vix/shuffled/same",
+    "escaped": false,
+    "rows": 1024,
+    "findings": 0,
+    "native_full_ms": 0.125811,
+    "native_without_materialize_ms": 0.1254115,
+    "complete_ms": 0.3829205,
+    "hash_read_ms": 0.15826600000000002
+  },
+  {
+    "case": "finance-vix/shuffled/edit-100",
+    "escaped": false,
+    "rows": 1024,
+    "findings": 4096,
+    "native_full_ms": 1.1452395,
+    "native_without_materialize_ms": 0.2859,
+    "complete_ms": 1.620772,
+    "hash_read_ms": 0.1804775
+  },
+  {
+    "case": "finance-vix/shuffled/dense-same-length",
+    "escaped": false,
+    "rows": 1024,
+    "findings": 4096,
+    "native_full_ms": 1.158847,
+    "native_without_materialize_ms": 0.317869,
+    "complete_ms": 1.5419515000000001,
+    "hash_read_ms": 0.15975899999999998
+  }
+]

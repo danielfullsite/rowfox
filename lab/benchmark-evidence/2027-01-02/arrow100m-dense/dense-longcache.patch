@@ -1,0 +1,49 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -753,19 +753,37 @@
+             }
+         };
+         std::vector<ValueSlot> before_cache(left.keys.size()),after_cache(left.keys.size());
++        // Exact, bounded shared cache for common short values. The
++        // appended report owns cached objects; byte equality is required.
++        std::vector<ValueSlot> cache(2048);
++        auto value=[&](View v,ValueSlot& fallback){
++            if(fallback.object&&fallback.bytes==v){Py_INCREF(fallback.object);return fallback.object;}
++            uint64_t a=0,b=0;size_t n=std::min<size_t>(8,v.size());
++            if(n){memcpy(&a,v.data(),n);if(v.size()>8)memcpy(&b,v.data()+v.size()-8,8);}
++            uint64_t bits=a^(b*0x9e3779b97f4a7c15ULL)^uint64_t(v.size())*0xc2b2ae3d27d4eb4fULL;
++            bits^=bits>>33;bits*=0xff51afd7ed558ccdULL;bits^=bits>>33;
++            size_t pos=(bits&1023)*2;
++            auto& one=cache[pos];auto& two=cache[pos+1];
++            PyObject* result=nullptr;
++            if(one.object&&one.bytes==v)result=one.get(v);
++            else if(two.object&&two.bytes==v){result=two.get(v);std::swap(one,two);}
++            else{two=one;one.object=nullptr;result=one.get(v);}
++            if(result){fallback.bytes=v;fallback.object=result;}
++            return result;
++        };
+         for (size_t i=0;i<limit;++i) {
+             auto r=refs[i];
+             const auto& x=left.records[r.row];
+-            if (r.row!=last) { row_key=nullptr; last=r.row; }
+-            Owned key(row_key ? (Py_INCREF(row_key),row_key) : text_value(x.key,false));
+-            Owned before(before_cache[r.col].get(left.cells[x.offset+r.col])),
+-                  after(after_cache[r.col].get(right.cells[r.candidate+r.col]));
++            if(r.row!=last){
++                Owned key(text_value(x.key,false));
++                put(shape.p,krow.p,key.p);row_key=key.p;last=r.row;
++            }
++            Owned before(value(left.cells[x.offset+r.col],before_cache[r.col])),
++                  after(value(right.cells[r.candidate+r.col],after_cache[r.col]));
+             Owned item(PyDict_Copy(shape.p));
+-            put(item.p,krow.p,key.p); put(item.p,kfield.p,PyList_GET_ITEM(header,r.col));
+-            put(item.p,kexpected.p,before.p); put(item.p,kactual.p,after.p);
+-            Py_INCREF(item.p);
+-            PyList_SET_ITEM(result.p,i,item.p);
+-            row_key=key.p; // retained by the appended dictionary
++            put(item.p,kfield.p,PyList_GET_ITEM(header,r.col));
++            put(item.p,kexpected.p,before.p);put(item.p,kactual.p,after.p);
++            PyList_SET_ITEM(result.p,i,item.p);item.p=nullptr;
+         }
+     }
+     Py_INCREF(result.p);

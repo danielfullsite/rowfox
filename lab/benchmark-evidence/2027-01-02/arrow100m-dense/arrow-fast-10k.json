@@ -1,0 +1,42 @@
+{
+  "oracle": "PASS",
+  "synthetic": true,
+  "rows_per_side": 10000,
+  "rows_total": 20000,
+  "changed_rows": 103,
+  "missing_rows": 11,
+  "added_rows": 11,
+  "findings_total": 127,
+  "totals": [
+    {
+      "field": "amount",
+      "source": "45000",
+      "candidate": "45206",
+      "equal": false
+    }
+  ],
+  "source": {
+    "rows": 10000,
+    "canonical_bytes": 128910
+  },
+  "candidate": {
+    "rows": 10000,
+    "canonical_bytes": 128945
+  },
+  "snapshot_seconds": 0.3278656590046012,
+  "verification_seconds": 0.7709596879940364,
+  "end_to_end_seconds": 1.0991489170046407,
+  "canonical_snapshot_sha256": [
+    "ea52b1e6e63e5d0e89a9f6351276981ef3e41aab2faeda1339962fd417683339",
+    "c6a4904f7c0c9a18d508143f69d89e523c1d15de0b4d0c0cd12167387e61265a"
+  ],
+  "report_sha256": "15ad5c670327e83fc961c4e74e919d1a2ac0112b9a0a14363f1835c96c31114b",
+  "scope": "Exact trusted flat Arrow values converted to canonical CSV; hashes refer to generated CSV snapshots, not original containers.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "affinity": [
+    5
+  ],
+  "peak_self_rss_kib": 92860,
+  "peak_child_rss_kib": 92860,
+  "arrow_version": "25.0.1"
+}

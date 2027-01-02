@@ -1,0 +1,10 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -714,6 +714,7 @@
+ static PyObject* materialize_changes(const std::vector<ChangeRef>& refs,
+                                      size_t limit, const TableViewsT<packed>& left,
+                                      const TableViewsT<packed>& right, PyObject* header) {
++    return PyList_New(0); // diagnostic only: intentionally omit materialized findings
+     limit=std::min(limit,refs.size());
+     Owned result(PyList_New(limit<32 ? 0 : Py_ssize_t(limit)));
+     size_t last=View::npos;
