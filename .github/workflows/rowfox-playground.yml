@@ -24,7 +24,7 @@ jobs:
           node web/cases.cjs
           python examples/swap/verify.py
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
           python-version: '3.12'
       - name: Install pinned real Chromium test runtime
         run: |
-          python -m pip install playwright==1.51.0 PyYAML==6.0.2
-          python -m playwright install --with-deps chromium
+          python -m pip install playwright==1.62.0 PyYAML==6.0.2
+          python -m playwright install --with-deps chromium --only-shell
       - name: Exercise workflow builder in real Chromium
         run: python web/workflow-browser-test.py
