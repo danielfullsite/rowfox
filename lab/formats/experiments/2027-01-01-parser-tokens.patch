@@ -1,0 +1,28 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -37,8 +37,23 @@
+     bool non_ascii=false;
+     bool plain_json=false;
+     bool take(View token) {
+-        if (v.substr(0,token.size())!=token) return false;
+-        v.remove_prefix(token.size());
++        const size_t n=token.size();
++        if (n>v.size()) return false;
++        const char* a=v.data();
++        const char* b=token.data();
++        // Short tokens dominate the schema-identical JSON path. Match fixed
++        // loads only within the checked token bounds; overlapping is fine.
++        bool equal;
++        if (n==1) equal=*a==*b;
++        else if (n>=8 && n<=16)
++            equal=memcmp(a,b,8)==0 && memcmp(a+n-8,b+n-8,8)==0;
++        else if (n>=4 && n<8)
++            equal=memcmp(a,b,4)==0 && memcmp(a+n-4,b+n-4,4)==0;
++        else if (n>=2 && n<4)
++            equal=memcmp(a,b,2)==0 && a[n-1]==b[n-1];
++        else equal=!n || memcmp(a,b,n)==0;
++        if (!equal) return false;
++        v.remove_prefix(n);
+         return true;
+     }
+     void expect(View token) { if (!take(token)) throw Unsupported{}; }
