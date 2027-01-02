@@ -9,6 +9,7 @@ import csv
 import hashlib
 import json
 import sqlite3
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -21,15 +22,35 @@ def digest(path):
     return h.hexdigest()
 
 
+class BoundedLines:
+    """Limit physical reads and cumulative logical-record characters."""
+    def __init__(self,stream,max_record_chars,max_bytes):
+        self.stream=stream;self.record_limit=max_record_chars;self.max_bytes=max_bytes
+        self.record_chars=0;self.bytes=0
+    def __iter__(self):return self
+    def __next__(self):
+        remaining=self.record_limit-self.record_chars
+        line=self.stream.readline(remaining+1)
+        if not line:raise StopIteration
+        self.record_chars+=len(line)
+        self.bytes+=len(line.encode("utf-8"))
+        if self.record_chars>self.record_limit or self.bytes>self.max_bytes:
+            raise ValueError("logical CSV record or input read budget exceeded")
+        return line
+    def reset(self):self.record_chars=0
+
+
 def report(source,candidate,keys,workdir,max_db_bytes=2**30,max_input_bytes=2**34,
-           max_rows=100_000_000):
+           max_rows=100_000_000,max_record_chars=1024*1024,min_free_bytes=256*1024*1024):
     if not 1<=len(keys)<=8 or len(set(keys))!=len(keys) or any(not k.strip() for k in keys):
         raise ValueError("invalid keys")
-    if max_db_bytes<4096 or max_input_bytes<1 or max_rows<1:
+    if max_db_bytes<4096 or max_input_bytes<1 or max_rows<1 or max_record_chars<1 or min_free_bytes<0:
         raise ValueError("invalid budgets")
     paths=[Path(source),Path(candidate)]
     if any(not p.is_file() or p.stat().st_size>max_input_bytes for p in paths):
         raise ValueError("input admission exceeded")
+    if shutil.disk_usage(workdir).free<min_free_bytes+max_db_bytes:
+        raise ValueError("scratch admission budget exceeded")
     pins=[digest(p) for p in paths]
     keycols=["k"+str(i) for i in range(len(keys))]
     pk=",".join(keycols)
@@ -49,8 +70,9 @@ def report(source,candidate,keys,workdir,max_db_bytes=2**30,max_input_bytes=2**3
             for name,p in zip(("a","b"),paths):
                 con.execute(f"CREATE TABLE {name}({definitions},payload TEXT NOT NULL,PRIMARY KEY({pk})) WITHOUT ROWID")
                 with p.open(encoding="utf-8-sig",newline="") as f:
-                    rows=csv.reader(f,strict=True)
-                    header=next(rows,[])
+                    bounded=BoundedLines(f,max_record_chars,max_input_bytes)
+                    rows=csv.reader(bounded,strict=True)
+                    header=next(rows,[]);bounded.reset()
                     if not header or len(header)>1000 or len(set(header))!=len(header) or any(not x.strip() for x in header):
                         raise ValueError("invalid header")
                     if any(k not in header for k in keys) or len(header)<=len(keys):
@@ -61,7 +83,9 @@ def report(source,candidate,keys,workdir,max_db_bytes=2**30,max_input_bytes=2**3
                     count=0
                     sql=f"INSERT INTO {name} VALUES ({','.join('?' for _ in range(len(keys)+1))})"
                     for row in rows:
-                        count+=1
+                        count+=1;bounded.reset()
+                        if count%4096==0 and shutil.disk_usage(tmp).free<min_free_bytes:
+                            raise ValueError("scratch reserve exhausted")
                         if count>max_rows or len(row)!=len(header):raise ValueError("row budget or width invalid")
                         k=tuple(row[i] for i in indices)
                         if any(not x.strip() for x in k):raise ValueError("blank key")
@@ -115,8 +139,10 @@ def main():
     p.add_argument("--max-db-bytes",type=int,default=2**30)
     p.add_argument("--max-input-bytes",type=int,default=2**34)
     p.add_argument("--max-rows",type=int,default=100_000_000)
+    p.add_argument("--max-record-chars",type=int,default=1024*1024)
+    p.add_argument("--min-free-bytes",type=int,default=256*1024*1024)
     a=p.parse_args()
-    try:r=report(a.source,a.candidate,a.key,a.workdir,a.max_db_bytes,a.max_input_bytes,a.max_rows)
+    try:r=report(a.source,a.candidate,a.key,a.workdir,a.max_db_bytes,a.max_input_bytes,a.max_rows,a.max_record_chars,a.min_free_bytes)
     except (ValueError,OSError,UnicodeError,csv.Error,sqlite3.Error) as exc:
         print(json.dumps({"status":"INVALID","reason":str(exc)}));raise SystemExit(2)
     print(json.dumps(r,ensure_ascii=False))

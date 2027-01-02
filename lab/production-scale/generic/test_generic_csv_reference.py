@@ -17,7 +17,7 @@ class TestReference(unittest.TestCase):
             actual=report(a,b,['area','id'],root)
             self.assertEqual(expected,actual)
             self.assertEqual([],list(root.glob('rowfox-reference-*')))
-            for opts in ({'max_rows':1},{'max_db_bytes':4096},{'max_input_bytes':1}):
+            for opts in ({'max_rows':1},{'max_db_bytes':4096},{'max_input_bytes':1},{'max_record_chars':16},{'min_free_bytes':10**18}):
                 with self.assertRaises(Exception):report(a,b,['area','id'],root,**opts)
                 self.assertEqual([],list(root.glob('rowfox-reference-*')))
             with b.open('a',newline='',encoding='utf8') as f:csv.writer(f).writerow(right[0])
