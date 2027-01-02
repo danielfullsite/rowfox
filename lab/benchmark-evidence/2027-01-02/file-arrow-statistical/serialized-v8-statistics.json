@@ -1,0 +1,2122 @@
+{
+  "scope": "Descriptive paired-within-trial percentile bootstrap (10,000 resamples); 2.5th percentile lower; one run per variant, no multiple-comparison correction or independent replication. Different candidate versions must not be pooled.",
+  "runs": [
+    {
+      "file": "serialized-v8-benchmark.json",
+      "sha256": "c8cab83777e40a50dc43c7277dc18042872e288c3825804d244efdffb2458082",
+      "trials": 15,
+      "summary": {
+        "duckdb+orjson": {
+          "cases": 60,
+          "wins": 60,
+          "median_speedup": 16.09288348384243,
+          "minimum": 11.38288314833736,
+          "at_least_3": 60,
+          "at_least_5": 60,
+          "lower_95_at_least_3": 60,
+          "lower_95_at_least_5": 60
+        },
+        "orjson-adapter+orjson": {
+          "cases": 54,
+          "wins": 54,
+          "median_speedup": 10.307806933678584,
+          "minimum": 6.585048073503319,
+          "at_least_3": 54,
+          "at_least_5": 54,
+          "lower_95_at_least_3": 54,
+          "lower_95_at_least_5": 54
+        },
+        "polars+orjson": {
+          "cases": 60,
+          "wins": 60,
+          "median_speedup": 6.403308331720305,
+          "minimum": 5.158954250909728,
+          "at_least_3": 60,
+          "at_least_5": 60,
+          "lower_95_at_least_3": 60,
+          "lower_95_at_least_5": 53
+        },
+        "rowfox-object+orjson": {
+          "cases": 60,
+          "wins": 49,
+          "median_speedup": 1.1474972513367097,
+          "minimum": 0.8969565471209793,
+          "at_least_3": 0,
+          "at_least_5": 0,
+          "lower_95_at_least_3": 0,
+          "lower_95_at_least_5": 0
+        },
+        "rowfox-prior-serialized": {
+          "cases": 60,
+          "wins": 38,
+          "median_speedup": 1.0184711088631517,
+          "minimum": 0.8551710268734818,
+          "at_least_3": 0,
+          "at_least_5": 0,
+          "lower_95_at_least_3": 0,
+          "lower_95_at_least_5": 0
+        }
+      },
+      "cases": [
+        {
+          "case": "s-and-p-500-companies/json/ordered/same",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.062332670860503,
+          "lower_95": 0.8879763872356338,
+          "upper_95": 1.2962224495340995
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/same",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.5986104495507778,
+          "lower_95": 1.1576106348784965,
+          "upper_95": 2.480030200623614
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/same",
+          "competitor": "polars+orjson",
+          "ratio": 9.102554079135391,
+          "lower_95": 7.865570596867912,
+          "upper_95": 10.740596073344733
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/same",
+          "competitor": "duckdb+orjson",
+          "ratio": 32.28029170704466,
+          "lower_95": 24.662961472258143,
+          "upper_95": 39.291788116490196
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/same",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 14.664297094427015,
+          "lower_95": 12.686725527305114,
+          "upper_95": 16.570173062667504
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-1",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.060108757367492,
+          "lower_95": 0.8615630965307757,
+          "upper_95": 1.1950691338475334
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-1",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0934629172536507,
+          "lower_95": 0.8615216987961889,
+          "upper_95": 1.2735484728978368
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-1",
+          "competitor": "polars+orjson",
+          "ratio": 6.070742177570516,
+          "lower_95": 5.010402172517974,
+          "upper_95": 6.800724491198563
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-1",
+          "competitor": "duckdb+orjson",
+          "ratio": 23.99178974525879,
+          "lower_95": 18.810728711152652,
+          "upper_95": 26.85133068373052
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-1",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 10.084254888498755,
+          "lower_95": 8.559223728198933,
+          "upper_95": 11.385684023972694
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-10",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0698907393656518,
+          "lower_95": 0.8905622428268007,
+          "upper_95": 1.2506890864331994
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-10",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.2983791237933595,
+          "lower_95": 1.1376372410632607,
+          "upper_95": 1.6981160496446377
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-10",
+          "competitor": "polars+orjson",
+          "ratio": 6.192069587355468,
+          "lower_95": 5.4553343287872496,
+          "upper_95": 7.448295457236079
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-10",
+          "competitor": "duckdb+orjson",
+          "ratio": 17.582331600721336,
+          "lower_95": 14.942591824919145,
+          "upper_95": 19.983850943360732
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-10",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.779713588628407,
+          "lower_95": 8.688203696610012,
+          "upper_95": 11.471890079603734
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-50",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0050043876688846,
+          "lower_95": 0.8556482839338833,
+          "upper_95": 1.1666688166217327
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-50",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.6782996492581717,
+          "lower_95": 1.4385541908009476,
+          "upper_95": 2.042288182843645
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-50",
+          "competitor": "polars+orjson",
+          "ratio": 5.958340238591383,
+          "lower_95": 5.072857056943141,
+          "upper_95": 6.924116697777149
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-50",
+          "competitor": "duckdb+orjson",
+          "ratio": 14.323887393126983,
+          "lower_95": 12.433582527999704,
+          "upper_95": 15.89371964868704
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-50",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 7.324365553946592,
+          "lower_95": 6.227898126991492,
+          "upper_95": 8.238864554128522
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-100",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.985517596980867,
+          "lower_95": 0.8202534239426544,
+          "upper_95": 1.2325657376486054
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-100",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.338258074425136,
+          "lower_95": 1.9919096469672635,
+          "upper_95": 2.936346637119915
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-100",
+          "competitor": "polars+orjson",
+          "ratio": 6.91187905915394,
+          "lower_95": 5.860330330358421,
+          "upper_95": 8.166696015656125
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-100",
+          "competitor": "duckdb+orjson",
+          "ratio": 14.107099131121643,
+          "lower_95": 12.256854827512575,
+          "upper_95": 16.98481930095698
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/edit-100",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 7.343061040898719,
+          "lower_95": 6.26101748186008,
+          "upper_95": 8.742615606918369
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/dense-same-length",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.8637621861847662,
+          "lower_95": 0.8128492943070947,
+          "upper_95": 1.0769416509498606
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/dense-same-length",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.9623597042154606,
+          "lower_95": 1.8446803069053708,
+          "upper_95": 2.2380232012093058
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/dense-same-length",
+          "competitor": "polars+orjson",
+          "ratio": 5.75162574299285,
+          "lower_95": 5.31881026806858,
+          "upper_95": 6.761905668335405
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/dense-same-length",
+          "competitor": "duckdb+orjson",
+          "ratio": 12.786688293147684,
+          "lower_95": 11.989445224548406,
+          "upper_95": 14.58290496142082
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/dense-same-length",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 6.585048073503319,
+          "lower_95": 6.14778713440086,
+          "upper_95": 7.570939897628666
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/missing",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0164480316862676,
+          "lower_95": 0.7911227987191183,
+          "upper_95": 1.1960156472514953
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/missing",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9677427726681985,
+          "lower_95": 0.7897995769118777,
+          "upper_95": 1.1013273202249971
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/missing",
+          "competitor": "polars+orjson",
+          "ratio": 5.812707247395246,
+          "lower_95": 4.875904256716934,
+          "upper_95": 6.6606880302873614
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/missing",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.37364921113731,
+          "lower_95": 13.95408934934429,
+          "upper_95": 20.126734840208876
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/missing",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 8.989632888876468,
+          "lower_95": 7.780630913498476,
+          "upper_95": 10.2486108190911
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/added",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.972022200761774,
+          "lower_95": 0.806801677659778,
+          "upper_95": 1.1477934659097484
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/added",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.005355750139889,
+          "lower_95": 0.7936621102822193,
+          "upper_95": 1.2248840116292679
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/added",
+          "competitor": "polars+orjson",
+          "ratio": 5.928653371270797,
+          "lower_95": 5.011399320842093,
+          "upper_95": 7.020087803139529
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/added",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.994097656562253,
+          "lower_95": 14.390766140744887,
+          "upper_95": 19.075395952228238
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/added",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 10.739720049171792,
+          "lower_95": 8.785117271631528,
+          "upper_95": 12.237046989920366
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/mixed",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.911990653142674,
+          "lower_95": 0.8055380661266588,
+          "upper_95": 1.2061525588702378
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/mixed",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9973324234622661,
+          "lower_95": 0.8111345060136124,
+          "upper_95": 1.2366884828933902
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/mixed",
+          "competitor": "polars+orjson",
+          "ratio": 5.716934975237032,
+          "lower_95": 4.923459606041799,
+          "upper_95": 6.509534929389867
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/mixed",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.2013089736034,
+          "lower_95": 14.465940542506699,
+          "upper_95": 17.88349114598453
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/mixed",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.441134443789615,
+          "lower_95": 8.407249301602482,
+          "upper_95": 10.222938474411297
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/duplicate-key",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.357076359618611,
+          "lower_95": 1.024388695092627,
+          "upper_95": 1.8082123893805309
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/duplicate-key",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.2125363178786266,
+          "lower_95": 0.9312068257679881,
+          "upper_95": 1.7404073839119159
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/duplicate-key",
+          "competitor": "polars+orjson",
+          "ratio": 8.731109587919958,
+          "lower_95": 6.964849258340324,
+          "upper_95": 11.260254904806514
+        },
+        {
+          "case": "s-and-p-500-companies/json/ordered/duplicate-key",
+          "competitor": "duckdb+orjson",
+          "ratio": 30.934694315996232,
+          "lower_95": 25.469158800162067,
+          "upper_95": 39.09452445119088
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/same",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.044171533650755,
+          "lower_95": 0.8813862361154535,
+          "upper_95": 1.205766146383445
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/same",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9679003853122738,
+          "lower_95": 0.8568839356073399,
+          "upper_95": 1.083162682579535
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/same",
+          "competitor": "polars+orjson",
+          "ratio": 5.883235094439724,
+          "lower_95": 5.116672844082036,
+          "upper_95": 7.055667957035658
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/same",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.696536235989154,
+          "lower_95": 14.878354374167355,
+          "upper_95": 18.86868720228644
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/same",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 10.187591326202583,
+          "lower_95": 8.549276683697254,
+          "upper_95": 11.22022500742142
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-1",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.092057660458283,
+          "lower_95": 0.9276652195376637,
+          "upper_95": 1.1882775852619678
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-1",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.177401289609356,
+          "lower_95": 0.8936261547085436,
+          "upper_95": 1.2951693579699883
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-1",
+          "competitor": "polars+orjson",
+          "ratio": 5.651005442292786,
+          "lower_95": 4.987922533566012,
+          "upper_95": 6.69721994736217
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-1",
+          "competitor": "duckdb+orjson",
+          "ratio": 15.867408791204223,
+          "lower_95": 14.97747516463891,
+          "upper_95": 16.795581323386745
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-1",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.332551311116699,
+          "lower_95": 8.946658007691605,
+          "upper_95": 9.918908174556025
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-10",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0672191850388277,
+          "lower_95": 0.9751736233607837,
+          "upper_95": 1.164561041070735
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-10",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.2220387804572153,
+          "lower_95": 1.1481332388154368,
+          "upper_95": 1.520783190806021
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-10",
+          "competitor": "polars+orjson",
+          "ratio": 6.336077421105763,
+          "lower_95": 5.660517869228885,
+          "upper_95": 7.100991143240337
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-10",
+          "competitor": "duckdb+orjson",
+          "ratio": 17.83149971524264,
+          "lower_95": 16.197863097098047,
+          "upper_95": 19.699542274228495
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-10",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.680463177892138,
+          "lower_95": 9.245684348189792,
+          "upper_95": 10.718755517886782
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-50",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9370083142316324,
+          "lower_95": 0.8757926257212991,
+          "upper_95": 1.0690178935279517
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-50",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.8167913934524427,
+          "lower_95": 1.5910716880671019,
+          "upper_95": 2.0205408192247374
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-50",
+          "competitor": "polars+orjson",
+          "ratio": 6.0989721021987595,
+          "lower_95": 5.562724128842636,
+          "upper_95": 7.001207524846869
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-50",
+          "competitor": "duckdb+orjson",
+          "ratio": 15.350976116883775,
+          "lower_95": 13.406764823846034,
+          "upper_95": 17.64010159864229
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-50",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 7.091464534730487,
+          "lower_95": 6.667642239263724,
+          "upper_95": 8.090369726102926
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-100",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0063811732284786,
+          "lower_95": 0.9033261248342431,
+          "upper_95": 1.169455016719598
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-100",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.4201250609131084,
+          "lower_95": 2.039466532519197,
+          "upper_95": 2.794123941455564
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-100",
+          "competitor": "polars+orjson",
+          "ratio": 6.268867310245164,
+          "lower_95": 5.578677683720357,
+          "upper_95": 7.015768394189421
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-100",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.864078699736183,
+          "lower_95": 12.34087720109785,
+          "upper_95": 14.907151157113027
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/edit-100",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 7.215185007813681,
+          "lower_95": 6.742186268844881,
+          "upper_95": 7.898147061050317
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/dense-same-length",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.085442587069204,
+          "lower_95": 0.9602577318983099,
+          "upper_95": 1.23810805000006
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/dense-same-length",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.45911665782614,
+          "lower_95": 2.2399536045053825,
+          "upper_95": 3.2341494765260608
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/dense-same-length",
+          "competitor": "polars+orjson",
+          "ratio": 7.824010469737263,
+          "lower_95": 6.516165328393245,
+          "upper_95": 8.98627004212314
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/dense-same-length",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.161428405508346,
+          "lower_95": 14.253012744693372,
+          "upper_95": 19.50935474375168
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/dense-same-length",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 7.815518775241896,
+          "lower_95": 7.139255678346463,
+          "upper_95": 8.313257722899008
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/missing",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.022582077208575,
+          "lower_95": 0.8553972597207217,
+          "upper_95": 1.1412494775842557
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/missing",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.1120743466611382,
+          "lower_95": 0.9124342444038328,
+          "upper_95": 1.1958931374294082
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/missing",
+          "competitor": "polars+orjson",
+          "ratio": 6.088744115612303,
+          "lower_95": 5.44155839106736,
+          "upper_95": 6.683063749386851
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/missing",
+          "competitor": "duckdb+orjson",
+          "ratio": 18.0792367028049,
+          "lower_95": 16.065039180351516,
+          "upper_95": 19.648561706767907
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/missing",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 10.333248452425753,
+          "lower_95": 9.251396250794883,
+          "upper_95": 11.212426895371228
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/added",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.055869344398945,
+          "lower_95": 0.8396219927100906,
+          "upper_95": 1.2365045126866097
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/added",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0857911350602854,
+          "lower_95": 0.9108887459494884,
+          "upper_95": 1.2532917228762035
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/added",
+          "competitor": "polars+orjson",
+          "ratio": 6.451398157047266,
+          "lower_95": 5.593354134997467,
+          "upper_95": 6.971442431640847
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/added",
+          "competitor": "duckdb+orjson",
+          "ratio": 18.018743822282147,
+          "lower_95": 15.752161289332783,
+          "upper_95": 19.07414949575221
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/added",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.82956786721266,
+          "lower_95": 8.625748914806769,
+          "upper_95": 11.350901591266013
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/mixed",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9827317130125125,
+          "lower_95": 0.896138210300117,
+          "upper_95": 1.0992408108655494
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/mixed",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.8969565471209793,
+          "lower_95": 0.7941753391816052,
+          "upper_95": 1.114143500555378
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/mixed",
+          "competitor": "polars+orjson",
+          "ratio": 5.158954250909728,
+          "lower_95": 4.751321540173224,
+          "upper_95": 6.139047203908534
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/mixed",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.321726439510403,
+          "lower_95": 14.560723950671099,
+          "upper_95": 19.275158107766252
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/mixed",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 8.861404191558504,
+          "lower_95": 7.988025572567608,
+          "upper_95": 10.32612400293774
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/duplicate-key",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.1152012957988326,
+          "lower_95": 0.8177071671712598,
+          "upper_95": 1.9240424865779986
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/duplicate-key",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0854660760042663,
+          "lower_95": 0.8169151851381724,
+          "upper_95": 1.6062222428367676
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/duplicate-key",
+          "competitor": "polars+orjson",
+          "ratio": 6.635149428441191,
+          "lower_95": 5.106925096294565,
+          "upper_95": 9.70020006606543
+        },
+        {
+          "case": "s-and-p-500-companies/json/shuffled/duplicate-key",
+          "competitor": "duckdb+orjson",
+          "ratio": 25.934236439031515,
+          "lower_95": 20.38016113733415,
+          "upper_95": 37.38899026375898
+        },
+        {
+          "case": "finance-vix/json/ordered/same",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9954007394091512,
+          "lower_95": 0.9135795010187059,
+          "upper_95": 1.3034944972250964
+        },
+        {
+          "case": "finance-vix/json/ordered/same",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.2188244072855545,
+          "lower_95": 1.0839198864151287,
+          "upper_95": 1.456437958500765
+        },
+        {
+          "case": "finance-vix/json/ordered/same",
+          "competitor": "polars+orjson",
+          "ratio": 9.334582640843877,
+          "lower_95": 8.8366378341003,
+          "upper_95": 11.092107316080455
+        },
+        {
+          "case": "finance-vix/json/ordered/same",
+          "competitor": "duckdb+orjson",
+          "ratio": 25.108805074110506,
+          "lower_95": 22.71265791175072,
+          "upper_95": 28.835506905545813
+        },
+        {
+          "case": "finance-vix/json/ordered/same",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 19.06068921073161,
+          "lower_95": 16.707694379450235,
+          "upper_95": 20.385623779592652
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-1",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9926585356503261,
+          "lower_95": 0.8645279015253353,
+          "upper_95": 1.2069981620584946
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-1",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0395853072133103,
+          "lower_95": 0.9280785420025077,
+          "upper_95": 1.2856054382105848
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-1",
+          "competitor": "polars+orjson",
+          "ratio": 7.482389795884836,
+          "lower_95": 6.331243647095852,
+          "upper_95": 8.955543125033296
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-1",
+          "competitor": "duckdb+orjson",
+          "ratio": 19.003565306446575,
+          "lower_95": 16.40911254937787,
+          "upper_95": 23.125924257281422
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-1",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 14.53632395546379,
+          "lower_95": 13.1490618842916,
+          "upper_95": 17.44126245271962
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-10",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9856885899741925,
+          "lower_95": 0.8006701695492471,
+          "upper_95": 1.2131510023580094
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-10",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.2076534531854504,
+          "lower_95": 1.033392930988348,
+          "upper_95": 1.4551420653116953
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-10",
+          "competitor": "polars+orjson",
+          "ratio": 6.842873506640476,
+          "lower_95": 5.787274887088796,
+          "upper_95": 8.49770061754843
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-10",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.981299941576694,
+          "lower_95": 14.761428379801675,
+          "upper_95": 20.415276429711113
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-10",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.466866624650956,
+          "lower_95": 10.911816382997939,
+          "upper_95": 14.983687702037171
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-50",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9286390725140851,
+          "lower_95": 0.8169068807168809,
+          "upper_95": 1.2205843748026997
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-50",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.787625254771887,
+          "lower_95": 1.5054886725865209,
+          "upper_95": 1.9781163989390984
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-50",
+          "competitor": "polars+orjson",
+          "ratio": 6.928944411292885,
+          "lower_95": 6.259901525500911,
+          "upper_95": 7.752076282269763
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-50",
+          "competitor": "duckdb+orjson",
+          "ratio": 15.266697148879777,
+          "lower_95": 13.570811134028004,
+          "upper_95": 17.327205282055754
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-50",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.48494462828491,
+          "lower_95": 8.625600210206011,
+          "upper_95": 11.182757226762204
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-100",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9783273376998743,
+          "lower_95": 0.880808386045581,
+          "upper_95": 1.0793657049766145
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-100",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.3383113811932983,
+          "lower_95": 2.0094475731553314,
+          "upper_95": 2.792987287923025
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-100",
+          "competitor": "polars+orjson",
+          "ratio": 7.4352041620684215,
+          "lower_95": 6.810664533803792,
+          "upper_95": 8.158320617924051
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-100",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.50041443920523,
+          "lower_95": 14.221006077141682,
+          "upper_95": 18.297868798458534
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-100",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 8.467022821626323,
+          "lower_95": 7.5598688245446,
+          "upper_95": 9.192782692362554
+        },
+        {
+          "case": "finance-vix/json/ordered/dense-same-length",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.2040891314830067,
+          "lower_95": 0.9738119767948188,
+          "upper_95": 2.0001279259838345
+        },
+        {
+          "case": "finance-vix/json/ordered/dense-same-length",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.5467615187812376,
+          "lower_95": 2.28318051025799,
+          "upper_95": 2.985692486397931
+        },
+        {
+          "case": "finance-vix/json/ordered/dense-same-length",
+          "competitor": "polars+orjson",
+          "ratio": 11.409765506012262,
+          "lower_95": 7.892963738324043,
+          "upper_95": 15.436354705082485
+        },
+        {
+          "case": "finance-vix/json/ordered/dense-same-length",
+          "competitor": "duckdb+orjson",
+          "ratio": 21.204940123236717,
+          "lower_95": 15.97046174847414,
+          "upper_95": 23.91610531062472
+        },
+        {
+          "case": "finance-vix/json/ordered/dense-same-length",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 10.945134936148298,
+          "lower_95": 9.489796198392693,
+          "upper_95": 14.001437441465193
+        },
+        {
+          "case": "finance-vix/json/ordered/missing",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.2545164341116093,
+          "lower_95": 0.9698068333430013,
+          "upper_95": 1.3949918267011068
+        },
+        {
+          "case": "finance-vix/json/ordered/missing",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0650377872383932,
+          "lower_95": 0.8459162788153402,
+          "upper_95": 1.3176574451889842
+        },
+        {
+          "case": "finance-vix/json/ordered/missing",
+          "competitor": "polars+orjson",
+          "ratio": 8.449828601289964,
+          "lower_95": 6.962161276735153,
+          "upper_95": 9.191220631017146
+        },
+        {
+          "case": "finance-vix/json/ordered/missing",
+          "competitor": "duckdb+orjson",
+          "ratio": 20.460527175286778,
+          "lower_95": 16.333521750823945,
+          "upper_95": 24.46792813048991
+        },
+        {
+          "case": "finance-vix/json/ordered/missing",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 16.45581548580955,
+          "lower_95": 13.160935128161881,
+          "upper_95": 18.075287937209097
+        },
+        {
+          "case": "finance-vix/json/ordered/added",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9546917519649689,
+          "lower_95": 0.7606830977561617,
+          "upper_95": 1.229724920821323
+        },
+        {
+          "case": "finance-vix/json/ordered/added",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9863822008573573,
+          "lower_95": 0.816330920409309,
+          "upper_95": 1.2263434562751765
+        },
+        {
+          "case": "finance-vix/json/ordered/added",
+          "competitor": "polars+orjson",
+          "ratio": 6.355218506393343,
+          "lower_95": 5.715893312881002,
+          "upper_95": 7.88629546038911
+        },
+        {
+          "case": "finance-vix/json/ordered/added",
+          "competitor": "duckdb+orjson",
+          "ratio": 15.925232181748695,
+          "lower_95": 14.928139146379628,
+          "upper_95": 21.36107190812216
+        },
+        {
+          "case": "finance-vix/json/ordered/added",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.135772795712294,
+          "lower_95": 11.111031035531518,
+          "upper_95": 15.427806188041025
+        },
+        {
+          "case": "finance-vix/json/ordered/mixed",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0609323122568424,
+          "lower_95": 0.8604174069697295,
+          "upper_95": 1.1359946773120426
+        },
+        {
+          "case": "finance-vix/json/ordered/mixed",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0862795680919701,
+          "lower_95": 0.823696663962905,
+          "upper_95": 1.2541240309671882
+        },
+        {
+          "case": "finance-vix/json/ordered/mixed",
+          "competitor": "polars+orjson",
+          "ratio": 7.150437847157721,
+          "lower_95": 5.799265212997142,
+          "upper_95": 8.428747865291346
+        },
+        {
+          "case": "finance-vix/json/ordered/mixed",
+          "competitor": "duckdb+orjson",
+          "ratio": 18.298620395540684,
+          "lower_95": 15.120788746567886,
+          "upper_95": 19.94126686016732
+        },
+        {
+          "case": "finance-vix/json/ordered/mixed",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 14.329409671621171,
+          "lower_95": 11.553717078894957,
+          "upper_95": 15.934354811171632
+        },
+        {
+          "case": "finance-vix/json/ordered/duplicate-key",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0021123767057334,
+          "lower_95": 0.8664831434968664,
+          "upper_95": 1.335387991921456
+        },
+        {
+          "case": "finance-vix/json/ordered/duplicate-key",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9772062842122613,
+          "lower_95": 0.7138965759544733,
+          "upper_95": 1.4564795297330997
+        },
+        {
+          "case": "finance-vix/json/ordered/duplicate-key",
+          "competitor": "polars+orjson",
+          "ratio": 7.347557537324438,
+          "lower_95": 6.144624135498584,
+          "upper_95": 10.68079617026988
+        },
+        {
+          "case": "finance-vix/json/ordered/duplicate-key",
+          "competitor": "duckdb+orjson",
+          "ratio": 23.296821458624308,
+          "lower_95": 19.897734289806856,
+          "upper_95": 32.19794387536684
+        },
+        {
+          "case": "finance-vix/json/shuffled/same",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0978563925349252,
+          "lower_95": 0.9409519865100731,
+          "upper_95": 1.3531048984012735
+        },
+        {
+          "case": "finance-vix/json/shuffled/same",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0637290032495264,
+          "lower_95": 0.8525819683515587,
+          "upper_95": 1.2204691046123943
+        },
+        {
+          "case": "finance-vix/json/shuffled/same",
+          "competitor": "polars+orjson",
+          "ratio": 6.112167561677188,
+          "lower_95": 5.5908351329763635,
+          "upper_95": 7.400516389982428
+        },
+        {
+          "case": "finance-vix/json/shuffled/same",
+          "competitor": "duckdb+orjson",
+          "ratio": 17.63317658377593,
+          "lower_95": 15.854250965286717,
+          "upper_95": 20.992547926051277
+        },
+        {
+          "case": "finance-vix/json/shuffled/same",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 13.20322547393016,
+          "lower_95": 11.81042419994584,
+          "upper_95": 15.108275803046727
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-1",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9094717524888205,
+          "lower_95": 0.7664141183630002,
+          "upper_95": 1.2040978701713172
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-1",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.1175932130640633,
+          "lower_95": 0.8232195188056534,
+          "upper_95": 1.2102834600296979
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-1",
+          "competitor": "polars+orjson",
+          "ratio": 6.168116380008847,
+          "lower_95": 5.1602195320321655,
+          "upper_95": 6.649466696255305
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-1",
+          "competitor": "duckdb+orjson",
+          "ratio": 15.892143079261215,
+          "lower_95": 13.318885833507434,
+          "upper_95": 17.47210177465216
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-1",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 11.905010927597548,
+          "lower_95": 9.881713447881905,
+          "upper_95": 13.086143729450447
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-10",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0369138006633785,
+          "lower_95": 0.8734457745538694,
+          "upper_95": 1.2248463906110074
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-10",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.3114102351615753,
+          "lower_95": 1.1515889872173057,
+          "upper_95": 1.6017160050738868
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-10",
+          "competitor": "polars+orjson",
+          "ratio": 6.306985614212495,
+          "lower_95": 5.3953148502514345,
+          "upper_95": 7.148940884938883
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-10",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.024338562176517,
+          "lower_95": 14.313310489074807,
+          "upper_95": 18.03328760881216
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-10",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.016529913920248,
+          "lower_95": 10.756820058997052,
+          "upper_95": 14.06727734408273
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-50",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.1233823910025647,
+          "lower_95": 0.9530656726618264,
+          "upper_95": 1.2347618585033076
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-50",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.8063927907578645,
+          "lower_95": 1.630225570665603,
+          "upper_95": 2.0544200848109235
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-50",
+          "competitor": "polars+orjson",
+          "ratio": 6.58197895343639,
+          "lower_95": 5.906820214638609,
+          "upper_95": 8.08847033426247
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-50",
+          "competitor": "duckdb+orjson",
+          "ratio": 14.971247735347404,
+          "lower_95": 13.524952453041848,
+          "upper_95": 15.8581607825612
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-50",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 10.282365414931414,
+          "lower_95": 9.188572652582778,
+          "upper_95": 10.870093453823465
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-100",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.8551710268734818,
+          "lower_95": 0.7875889586577786,
+          "upper_95": 0.970723821254551
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-100",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.0438782361141805,
+          "lower_95": 1.9673386921967138,
+          "upper_95": 2.216378810658069
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-100",
+          "competitor": "polars+orjson",
+          "ratio": 6.968420490336041,
+          "lower_95": 6.416138508952852,
+          "upper_95": 8.408380564635163
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-100",
+          "competitor": "duckdb+orjson",
+          "ratio": 12.564136779602254,
+          "lower_95": 11.867228150315833,
+          "upper_95": 15.086623978843262
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-100",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 7.624198597932615,
+          "lower_95": 7.230217133068566,
+          "upper_95": 8.446702578806782
+        },
+        {
+          "case": "finance-vix/json/shuffled/dense-same-length",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9262353149536573,
+          "lower_95": 0.8240851372813934,
+          "upper_95": 1.0915306703953942
+        },
+        {
+          "case": "finance-vix/json/shuffled/dense-same-length",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.3426176279591475,
+          "lower_95": 2.0445509302467664,
+          "upper_95": 2.545471194568446
+        },
+        {
+          "case": "finance-vix/json/shuffled/dense-same-length",
+          "competitor": "polars+orjson",
+          "ratio": 7.606519865399375,
+          "lower_95": 6.497675173124285,
+          "upper_95": 8.82028466350827
+        },
+        {
+          "case": "finance-vix/json/shuffled/dense-same-length",
+          "competitor": "duckdb+orjson",
+          "ratio": 14.106763091091564,
+          "lower_95": 12.534099216490155,
+          "upper_95": 15.569070964602414
+        },
+        {
+          "case": "finance-vix/json/shuffled/dense-same-length",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 8.606878800401441,
+          "lower_95": 7.595504962359009,
+          "upper_95": 9.350652230918055
+        },
+        {
+          "case": "finance-vix/json/shuffled/missing",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.018976614106868,
+          "lower_95": 0.7834087481146305,
+          "upper_95": 1.1968893197434618
+        },
+        {
+          "case": "finance-vix/json/shuffled/missing",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0350835479512037,
+          "lower_95": 0.7353135496765956,
+          "upper_95": 1.2717236153243083
+        },
+        {
+          "case": "finance-vix/json/shuffled/missing",
+          "competitor": "polars+orjson",
+          "ratio": 6.487162947931429,
+          "lower_95": 5.063080069215038,
+          "upper_95": 7.361151157997078
+        },
+        {
+          "case": "finance-vix/json/shuffled/missing",
+          "competitor": "duckdb+orjson",
+          "ratio": 17.17876530770788,
+          "lower_95": 13.504888543430587,
+          "upper_95": 18.157170256712895
+        },
+        {
+          "case": "finance-vix/json/shuffled/missing",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.750834537861417,
+          "lower_95": 9.863287985673072,
+          "upper_95": 14.05228442000062
+        },
+        {
+          "case": "finance-vix/json/shuffled/added",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0396146121671013,
+          "lower_95": 0.8096567791282233,
+          "upper_95": 1.2286088433195905
+        },
+        {
+          "case": "finance-vix/json/shuffled/added",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.020211026222476,
+          "lower_95": 0.7631744725949478,
+          "upper_95": 1.1241796870407599
+        },
+        {
+          "case": "finance-vix/json/shuffled/added",
+          "competitor": "polars+orjson",
+          "ratio": 6.034483386063353,
+          "lower_95": 4.603026024701788,
+          "upper_95": 6.774195523857528
+        },
+        {
+          "case": "finance-vix/json/shuffled/added",
+          "competitor": "duckdb+orjson",
+          "ratio": 16.83237539831825,
+          "lower_95": 13.711862491152786,
+          "upper_95": 17.76930407745968
+        },
+        {
+          "case": "finance-vix/json/shuffled/added",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.594674078437704,
+          "lower_95": 10.127285710132709,
+          "upper_95": 13.440814305444642
+        },
+        {
+          "case": "finance-vix/json/shuffled/mixed",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0643472467896442,
+          "lower_95": 0.8332011720654897,
+          "upper_95": 1.220500568596154
+        },
+        {
+          "case": "finance-vix/json/shuffled/mixed",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9622292159610394,
+          "lower_95": 0.7632067972845236,
+          "upper_95": 1.0876422668813162
+        },
+        {
+          "case": "finance-vix/json/shuffled/mixed",
+          "competitor": "polars+orjson",
+          "ratio": 6.150952194987481,
+          "lower_95": 4.986102159777721,
+          "upper_95": 7.010272977149064
+        },
+        {
+          "case": "finance-vix/json/shuffled/mixed",
+          "competitor": "duckdb+orjson",
+          "ratio": 17.62924812202798,
+          "lower_95": 14.799238172349703,
+          "upper_95": 20.339221585256073
+        },
+        {
+          "case": "finance-vix/json/shuffled/mixed",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.877726218097449,
+          "lower_95": 10.629364670161268,
+          "upper_95": 14.599519625491467
+        },
+        {
+          "case": "finance-vix/json/shuffled/duplicate-key",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0394603103215652,
+          "lower_95": 0.8130593866726589,
+          "upper_95": 1.306081305574483
+        },
+        {
+          "case": "finance-vix/json/shuffled/duplicate-key",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0139869574994378,
+          "lower_95": 0.7287305256885545,
+          "upper_95": 1.607702574094618
+        },
+        {
+          "case": "finance-vix/json/shuffled/duplicate-key",
+          "competitor": "polars+orjson",
+          "ratio": 7.6139734652574775,
+          "lower_95": 6.373556044154973,
+          "upper_95": 10.126490890167602
+        },
+        {
+          "case": "finance-vix/json/shuffled/duplicate-key",
+          "competitor": "duckdb+orjson",
+          "ratio": 23.61192714189341,
+          "lower_95": 19.657263432607852,
+          "upper_95": 30.464200691462
+        },
+        {
+          "case": "airport-codes/json/ordered/same",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0153693865156828,
+          "lower_95": 0.8608069490855742,
+          "upper_95": 1.1381223020960387
+        },
+        {
+          "case": "airport-codes/json/ordered/same",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.3142786095821957,
+          "lower_95": 1.1703474647510888,
+          "upper_95": 1.6852321228157843
+        },
+        {
+          "case": "airport-codes/json/ordered/same",
+          "competitor": "polars+orjson",
+          "ratio": 8.083420605052037,
+          "lower_95": 7.223339908053459,
+          "upper_95": 8.791533671623634
+        },
+        {
+          "case": "airport-codes/json/ordered/same",
+          "competitor": "duckdb+orjson",
+          "ratio": 17.482591085373258,
+          "lower_95": 15.589956953251798,
+          "upper_95": 18.874545439147703
+        },
+        {
+          "case": "airport-codes/json/ordered/same",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 16.61112519147973,
+          "lower_95": 15.098801469830693,
+          "upper_95": 18.171416707756986
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-1",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9328611015603696,
+          "lower_95": 0.8473378259895181,
+          "upper_95": 1.0315547268432195
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-1",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9634476655891994,
+          "lower_95": 0.8799193046558382,
+          "upper_95": 1.1860228013879106
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-1",
+          "competitor": "polars+orjson",
+          "ratio": 5.735037880216816,
+          "lower_95": 5.118509939758081,
+          "upper_95": 6.534684967783229
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-1",
+          "competitor": "duckdb+orjson",
+          "ratio": 12.476871457318603,
+          "lower_95": 11.744571234770811,
+          "upper_95": 15.780420065163925
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-1",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.14858055622321,
+          "lower_95": 11.249717071150133,
+          "upper_95": 13.521537117738765
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-10",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0254651720607293,
+          "lower_95": 0.9236741938760211,
+          "upper_95": 1.0968996014157184
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-10",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.4782248025620646,
+          "lower_95": 1.2770516238140281,
+          "upper_95": 1.606744937488719
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-10",
+          "competitor": "polars+orjson",
+          "ratio": 6.5543543746272945,
+          "lower_95": 5.849718927440329,
+          "upper_95": 8.233312084320513
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-10",
+          "competitor": "duckdb+orjson",
+          "ratio": 14.949083975946378,
+          "lower_95": 12.71323605515547,
+          "upper_95": 17.31753295349299
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-10",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 11.665865765729828,
+          "lower_95": 10.623232499634206,
+          "upper_95": 13.804011477904208
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-50",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0327577116632851,
+          "lower_95": 0.9622371505360715,
+          "upper_95": 1.1406836869178978
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-50",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.99395441379974,
+          "lower_95": 1.8640981028700208,
+          "upper_95": 2.2233695350164204
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-50",
+          "competitor": "polars+orjson",
+          "ratio": 7.175410775930421,
+          "lower_95": 6.483748065550921,
+          "upper_95": 7.462685346121555
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-50",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.607460447187693,
+          "lower_95": 12.648863906219274,
+          "upper_95": 14.247970413375686
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-50",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.677591551223824,
+          "lower_95": 9.02666147820207,
+          "upper_95": 10.393299232459261
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-100",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9256600671125945,
+          "lower_95": 0.8205970849434738,
+          "upper_95": 1.064399655303266
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-100",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.776788068077729,
+          "lower_95": 1.5429034073381998,
+          "upper_95": 1.9868631962626548
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-100",
+          "competitor": "polars+orjson",
+          "ratio": 7.5757200529036695,
+          "lower_95": 6.7274607431235784,
+          "upper_95": 8.370871349178046
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-100",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.638934129569307,
+          "lower_95": 11.809944860260376,
+          "upper_95": 15.495790283257968
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-100",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.260791857124346,
+          "lower_95": 8.335684782477548,
+          "upper_95": 10.345749480607003
+        },
+        {
+          "case": "airport-codes/json/ordered/dense-same-length",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0052785416165249,
+          "lower_95": 0.8994397515520578,
+          "upper_95": 1.0972213109683515
+        },
+        {
+          "case": "airport-codes/json/ordered/dense-same-length",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 2.010624675855473,
+          "lower_95": 1.8341780935348095,
+          "upper_95": 2.138226485432331
+        },
+        {
+          "case": "airport-codes/json/ordered/dense-same-length",
+          "competitor": "polars+orjson",
+          "ratio": 7.49041669272457,
+          "lower_95": 6.882604548349587,
+          "upper_95": 7.8710118830517946
+        },
+        {
+          "case": "airport-codes/json/ordered/dense-same-length",
+          "competitor": "duckdb+orjson",
+          "ratio": 14.741775336020613,
+          "lower_95": 13.484629662454601,
+          "upper_95": 15.701295420524243
+        },
+        {
+          "case": "airport-codes/json/ordered/dense-same-length",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.747173901919947,
+          "lower_95": 8.564579785469096,
+          "upper_95": 10.287986895875145
+        },
+        {
+          "case": "airport-codes/json/ordered/missing",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.1080541482753072,
+          "lower_95": 0.942945195058286,
+          "upper_95": 1.2319250558812367
+        },
+        {
+          "case": "airport-codes/json/ordered/missing",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9992827094411304,
+          "lower_95": 0.9361081714926077,
+          "upper_95": 1.1078200142275922
+        },
+        {
+          "case": "airport-codes/json/ordered/missing",
+          "competitor": "polars+orjson",
+          "ratio": 6.071119744552007,
+          "lower_95": 5.612010870418951,
+          "upper_95": 7.429968584776403
+        },
+        {
+          "case": "airport-codes/json/ordered/missing",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.40955087253824,
+          "lower_95": 12.329084730596332,
+          "upper_95": 15.184049624471676
+        },
+        {
+          "case": "airport-codes/json/ordered/missing",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.093088007474806,
+          "lower_95": 11.214682579841066,
+          "upper_95": 13.349310061726518
+        },
+        {
+          "case": "airport-codes/json/ordered/added",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9854337838522826,
+          "lower_95": 0.9538280451624002,
+          "upper_95": 1.0895755659693607
+        },
+        {
+          "case": "airport-codes/json/ordered/added",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0454554880212341,
+          "lower_95": 0.9883445796935734,
+          "upper_95": 1.1585514909597783
+        },
+        {
+          "case": "airport-codes/json/ordered/added",
+          "competitor": "polars+orjson",
+          "ratio": 6.1667004594279495,
+          "lower_95": 5.723875633175856,
+          "upper_95": 6.894953021631899
+        },
+        {
+          "case": "airport-codes/json/ordered/added",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.926768014229825,
+          "lower_95": 13.262066190705994,
+          "upper_95": 14.767834924701848
+        },
+        {
+          "case": "airport-codes/json/ordered/added",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.268471584127848,
+          "lower_95": 11.76797764936308,
+          "upper_95": 13.68996561317413
+        },
+        {
+          "case": "airport-codes/json/ordered/mixed",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9856522592891584,
+          "lower_95": 0.9068549755423313,
+          "upper_95": 1.0311322724995406
+        },
+        {
+          "case": "airport-codes/json/ordered/mixed",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0610084436977723,
+          "lower_95": 0.9710807669727262,
+          "upper_95": 1.2837408942182922
+        },
+        {
+          "case": "airport-codes/json/ordered/mixed",
+          "competitor": "polars+orjson",
+          "ratio": 5.907647328344206,
+          "lower_95": 5.584968805259816,
+          "upper_95": 6.564833356565612
+        },
+        {
+          "case": "airport-codes/json/ordered/mixed",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.489422468527044,
+          "lower_95": 12.759893167992068,
+          "upper_95": 15.114839842096073
+        },
+        {
+          "case": "airport-codes/json/ordered/mixed",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 11.923593262496453,
+          "lower_95": 10.4888974477968,
+          "upper_95": 12.888125136237216
+        },
+        {
+          "case": "airport-codes/json/ordered/duplicate-key",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9679349955561503,
+          "lower_95": 0.8207714564317342,
+          "upper_95": 1.0887049784461558
+        },
+        {
+          "case": "airport-codes/json/ordered/duplicate-key",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.2352946798038973,
+          "lower_95": 0.9910161932317726,
+          "upper_95": 2.3280469415689753
+        },
+        {
+          "case": "airport-codes/json/ordered/duplicate-key",
+          "competitor": "polars+orjson",
+          "ratio": 8.487817639694569,
+          "lower_95": 7.480688117550785,
+          "upper_95": 11.040020569231114
+        },
+        {
+          "case": "airport-codes/json/ordered/duplicate-key",
+          "competitor": "duckdb+orjson",
+          "ratio": 21.558551304962776,
+          "lower_95": 19.79416029723749,
+          "upper_95": 24.396280479960854
+        },
+        {
+          "case": "airport-codes/json/shuffled/same",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0952262324394548,
+          "lower_95": 0.9154674415323829,
+          "upper_95": 1.2070456376276442
+        },
+        {
+          "case": "airport-codes/json/shuffled/same",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0345134268033171,
+          "lower_95": 0.8873142803786503,
+          "upper_95": 1.1246780053332697
+        },
+        {
+          "case": "airport-codes/json/shuffled/same",
+          "competitor": "polars+orjson",
+          "ratio": 6.257927564642828,
+          "lower_95": 5.266528269797479,
+          "upper_95": 6.695989309598096
+        },
+        {
+          "case": "airport-codes/json/shuffled/same",
+          "competitor": "duckdb+orjson",
+          "ratio": 14.415674459971038,
+          "lower_95": 12.13491371567124,
+          "upper_95": 16.63502153235041
+        },
+        {
+          "case": "airport-codes/json/shuffled/same",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.467796160311421,
+          "lower_95": 10.87009598199107,
+          "upper_95": 13.35033839998166
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-1",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9695512661407379,
+          "lower_95": 0.8508801733631085,
+          "upper_95": 1.0748106580029957
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-1",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.9668259808544986,
+          "lower_95": 0.8800408362020827,
+          "upper_95": 1.07007828988238
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-1",
+          "competitor": "polars+orjson",
+          "ratio": 5.227511184094262,
+          "lower_95": 4.663202327437904,
+          "upper_95": 6.1238421204819735
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-1",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.140263335034362,
+          "lower_95": 11.845621753048796,
+          "upper_95": 14.095476765553089
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-1",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 11.558156297345008,
+          "lower_95": 10.336326170703597,
+          "upper_95": 12.319777417772935
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-10",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.016805264935869,
+          "lower_95": 0.9109804429723647,
+          "upper_95": 1.1082207806201245
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-10",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.2310680353020955,
+          "lower_95": 1.1384731106672397,
+          "upper_95": 1.3712101647200479
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-10",
+          "competitor": "polars+orjson",
+          "ratio": 5.650495808021407,
+          "lower_95": 5.185512891233228,
+          "upper_95": 6.5240334170209735
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-10",
+          "competitor": "duckdb+orjson",
+          "ratio": 11.38288314833736,
+          "lower_95": 10.787940626828862,
+          "upper_95": 12.257548757014643
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-10",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 10.23830989516111,
+          "lower_95": 9.693116956587696,
+          "upper_95": 11.430403171600629
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-50",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0394363467498404,
+          "lower_95": 0.8425267802192952,
+          "upper_95": 1.124881851810476
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-50",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.872645047777663,
+          "lower_95": 1.5837131415240662,
+          "upper_95": 2.038580902033209
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-50",
+          "competitor": "polars+orjson",
+          "ratio": 6.486766500937807,
+          "lower_95": 5.447016693971591,
+          "upper_95": 7.057933298658116
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-50",
+          "competitor": "duckdb+orjson",
+          "ratio": 11.955712625340112,
+          "lower_95": 10.105565790321526,
+          "upper_95": 13.188086881959702
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-50",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 8.848531761390138,
+          "lower_95": 7.370103569292185,
+          "upper_95": 9.717878232024363
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-100",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 0.9981504249688884,
+          "lower_95": 0.8418829183259738,
+          "upper_95": 1.186467959756927
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-100",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.8199930660999701,
+          "lower_95": 1.6236609572055263,
+          "upper_95": 2.2028681292255348
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-100",
+          "competitor": "polars+orjson",
+          "ratio": 7.444549130640883,
+          "lower_95": 6.6343188855234585,
+          "upper_95": 8.974910741444026
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-100",
+          "competitor": "duckdb+orjson",
+          "ratio": 12.951555793819198,
+          "lower_95": 11.33985728682202,
+          "upper_95": 15.308608007187377
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-100",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 9.621054873044356,
+          "lower_95": 8.211394909756866,
+          "upper_95": 11.010990801183878
+        },
+        {
+          "case": "airport-codes/json/shuffled/dense-same-length",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0179656036194353,
+          "lower_95": 0.9325129331874986,
+          "upper_95": 1.0967808192306183
+        },
+        {
+          "case": "airport-codes/json/shuffled/dense-same-length",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.8068049629450602,
+          "lower_95": 1.6954475929521824,
+          "upper_95": 2.0737080104444847
+        },
+        {
+          "case": "airport-codes/json/shuffled/dense-same-length",
+          "competitor": "polars+orjson",
+          "ratio": 7.517598555297806,
+          "lower_95": 6.855489208467853,
+          "upper_95": 8.061840972608461
+        },
+        {
+          "case": "airport-codes/json/shuffled/dense-same-length",
+          "competitor": "duckdb+orjson",
+          "ratio": 12.771215392990168,
+          "lower_95": 11.97465935780293,
+          "upper_95": 13.48225890005836
+        },
+        {
+          "case": "airport-codes/json/shuffled/dense-same-length",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 8.905177865969765,
+          "lower_95": 8.332246533348966,
+          "upper_95": 9.365085253966011
+        },
+        {
+          "case": "airport-codes/json/shuffled/missing",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.1669536468676656,
+          "lower_95": 0.9499971709128692,
+          "upper_95": 1.269638229062379
+        },
+        {
+          "case": "airport-codes/json/shuffled/missing",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0782034211951617,
+          "lower_95": 0.865782164236553,
+          "upper_95": 1.2023416112459455
+        },
+        {
+          "case": "airport-codes/json/shuffled/missing",
+          "competitor": "polars+orjson",
+          "ratio": 6.166026132875969,
+          "lower_95": 5.054859069892693,
+          "upper_95": 7.022800821447915
+        },
+        {
+          "case": "airport-codes/json/shuffled/missing",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.133118568333632,
+          "lower_95": 10.785548165487125,
+          "upper_95": 14.597409026669125
+        },
+        {
+          "case": "airport-codes/json/shuffled/missing",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 13.480700487452609,
+          "lower_95": 10.283743336642507,
+          "upper_95": 14.603469566037285
+        },
+        {
+          "case": "airport-codes/json/shuffled/added",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0307656107851504,
+          "lower_95": 0.8511239413685444,
+          "upper_95": 1.2218577014214127
+        },
+        {
+          "case": "airport-codes/json/shuffled/added",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.0513277042302849,
+          "lower_95": 0.9113804288206011,
+          "upper_95": 1.109159559997968
+        },
+        {
+          "case": "airport-codes/json/shuffled/added",
+          "competitor": "polars+orjson",
+          "ratio": 5.885474463556311,
+          "lower_95": 5.01966121884476,
+          "upper_95": 6.366053659737892
+        },
+        {
+          "case": "airport-codes/json/shuffled/added",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.035278579878577,
+          "lower_95": 11.31835004469649,
+          "upper_95": 13.89810306974224
+        },
+        {
+          "case": "airport-codes/json/shuffled/added",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.191713355981308,
+          "lower_95": 10.66981724734146,
+          "upper_95": 13.184584088798479
+        },
+        {
+          "case": "airport-codes/json/shuffled/mixed",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0911244830538505,
+          "lower_95": 0.9867956046406522,
+          "upper_95": 1.1834749272087823
+        },
+        {
+          "case": "airport-codes/json/shuffled/mixed",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 1.071667059167912,
+          "lower_95": 0.9529473954569077,
+          "upper_95": 1.1897052923497076
+        },
+        {
+          "case": "airport-codes/json/shuffled/mixed",
+          "competitor": "polars+orjson",
+          "ratio": 5.748291519111876,
+          "lower_95": 5.130150500640111,
+          "upper_95": 6.546837362101771
+        },
+        {
+          "case": "airport-codes/json/shuffled/mixed",
+          "competitor": "duckdb+orjson",
+          "ratio": 13.78928735713138,
+          "lower_95": 12.22246578942653,
+          "upper_95": 15.768195068000113
+        },
+        {
+          "case": "airport-codes/json/shuffled/mixed",
+          "competitor": "orjson-adapter+orjson",
+          "ratio": 12.478741105444909,
+          "lower_95": 11.008176923659393,
+          "upper_95": 13.508214141773909
+        },
+        {
+          "case": "airport-codes/json/shuffled/duplicate-key",
+          "competitor": "rowfox-prior-serialized",
+          "ratio": 1.0911114822945498,
+          "lower_95": 0.8468532154234516,
+          "upper_95": 1.811005046397367
+        },
+        {
+          "case": "airport-codes/json/shuffled/duplicate-key",
+          "competitor": "rowfox-object+orjson",
+          "ratio": 0.995499665934905,
+          "lower_95": 0.9062541261388144,
+          "upper_95": 1.4316921412146626
+        },
+        {
+          "case": "airport-codes/json/shuffled/duplicate-key",
+          "competitor": "polars+orjson",
+          "ratio": 8.840142693519137,
+          "lower_95": 7.574128771123762,
+          "upper_95": 10.427506789166467
+        },
+        {
+          "case": "airport-codes/json/shuffled/duplicate-key",
+          "competitor": "duckdb+orjson",
+          "ratio": 23.57979144793357,
+          "lower_95": 20.74182474362924,
+          "upper_95": 30.526112440775655
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+--- a/rowfox/canonical_escape_tables.hpp
++++ b/rowfox/canonical_escape_tables.hpp
+@@ -530,7 +530,6 @@
+         }
+     };
+ 
+-    bool duplicate_key=false;
+     void parse(View input, View id, const TableViewsT* source=nullptr) {
+         if constexpr (packed) cells.init(input);
+         TextInput in{input};
+@@ -697,15 +696,11 @@
+                 for (size_t i=0;i<records.size();++i) {
+                     while (records[i].rank!=i) {
+                         size_t target=records[i].rank;
+-                        if (records[target].rank==target) {
+-                            if constexpr(canonical){duplicate_key=true;return;}
+-                            throw Unsupported{};
+-                        }
++                        if (records[target].rank==target) throw Unsupported{};
+                         std::swap(records[i],records[target]);
+                     }
+                 }
+             } else check_order(sorted);
+-            if(duplicate_key)return;
+             if (!source) {
+                 file_ranks.resize(records.size());
+                 for (size_t i=0;i<records.size();++i)
+@@ -725,10 +720,7 @@
+         if (!sorted) {
+             std::sort(records.begin(),records.end(),[](Record x,Record y){return x.key<y.key;});
+             for (size_t i=1;i<records.size();++i)
+-                if (records[i-1].key==records[i].key) {
+-                    if constexpr(packed&&canonical){duplicate_key=true;return;}
+-                    throw Unsupported{};
+-                }
++                if (records[i-1].key==records[i].key) throw Unsupported{};
+         }
+     }
+ };
+@@ -825,6 +817,172 @@
+     return result.p;
+ }
+ 
++static PyObject* lazy_json_report(View a,View b,View id) {
++    if(a.size()>UINT32_MAX)throw Unsupported{};
++    strict_utf8(a);const char* source_start=a.data();
++    struct Cell{uint32_t offset,len;};
++    auto pack=[&](View v){return Cell{uint32_t(v.data()-source_start),uint32_t(v.size())};};
++    auto unpack=[&](Cell c){return View(source_start+c.offset,c.len);};
++    struct Row{View key,raw;size_t offset;};
++    auto take=[](View& in,View token){TextInput t{in};if(!t.take(token))throw Unsupported{};in=t.v;};
++    auto string_value=[](View& in){
++        // Strict UTF-8 was checked once for the entire input. Compact
++        // structural prefixes consume every non-string byte. No whitespace
++        // skipping here; noncompact layouts use the exact general reader.
++        if(!in.empty()&&in[0]=='"'){View v=in.substr(0,0);in.remove_prefix(1);return v;}
++        if(in.size()>=2&&in[1]=='"'&&static_cast<unsigned char>(in[0])>=32&&in[0]!='\\'){
++            View v=in.substr(0,1);in.remove_prefix(2);return v;
++        }
++        size_t i=0;
++        while(i<in.size()){
++#if defined(__SSE2__) || defined(_M_X64)
++            while(in.size()-i>=16){
++                auto x=_mm_loadu_si128(reinterpret_cast<const __m128i*>(in.data()+i));
++                auto stop=_mm_or_si128(_mm_cmpeq_epi8(_mm_min_epu8(x,_mm_set1_epi8(31)),x),_mm_cmpeq_epi8(x,_mm_set1_epi8(92)));
++                unsigned mask=unsigned(_mm_movemask_epi8(_mm_or_si128(stop,_mm_cmpeq_epi8(x,_mm_set1_epi8(34)))));
++                if(!mask){i+=16;continue;}
++#if defined(__GNUC__)
++                i+=__builtin_ctz(mask);
++#else
++                while(!(mask&1)){mask>>=1;++i;}
++#endif
++                break;
++            }
++#endif
++            if(i==in.size())break;
++            unsigned char c=in[i++];
++            if(c=='"'){View v=in.substr(0,i-1);in.remove_prefix(i);return v;}
++            if(c<32)throw Unsupported{};
++            if(c=='\\'){
++                if(i==in.size())throw Unsupported{};
++                char e=in[i++];
++                if(e!='"'&&e!='\\'&&e!='b'&&e!='f'&&e!='n'&&e!='r'&&e!='t')throw Unsupported{};
++            }
++        }
++        throw Unsupported{};
++    };
++    auto nonblank=[](View v){if(v.find('\\')!=View::npos)throw Unsupported{};if(ascii_only(v))return !blank(v);Owned s(text_value(v,false));Owned trimmed(PyObject_CallMethod(s.p,"strip",nullptr));return PyUnicode_GET_LENGTH(trimmed.p)!=0;};
++    auto row_end=[](View& in){if(in.empty())throw Unsupported{};if(in.front()==']'){in.remove_prefix(1);if(!in.empty())throw Unsupported{};return true;}if(in.front()!=',')throw Unsupported{};in.remove_prefix(1);return false;};
++    take(a,"[");take(b,"[");
++    std::vector<View> keys,prefixes;std::vector<Cell> source_values;
++    const char* first=a.data();View first_key;
++    for(size_t c=0;;++c){
++        if(c>=1000)throw Unsupported{};
++        const char* start=a.data();
++        take(a,c?",\"":"{\"");
++        View k=string_value(a);take(a,":\"");
++        if(!nonblank(k)||std::find(keys.begin(),keys.end(),k)!=keys.end())throw Unsupported{};
++        keys.push_back(k);prefixes.emplace_back(start,a.data()-start);
++        View v=string_value(a);source_values.push_back(pack(v));
++        if(c==0){if(k!=id||!nonblank(v))throw Unsupported{};first_key=v;}
++        if(!a.empty()&&a.front()=='}'){a.remove_prefix(1);break;}
++    }
++    if(keys.size()<2)throw Unsupported{};
++    size_t cols=keys.size(),cap=std::min<size_t>(50000,1000000/cols);
++    auto parse=[&](View& in,auto emit){
++        const char* start=in.data();
++        for(size_t c=0;c<cols;++c){take(in,prefixes[c]);emit(c,string_value(in));}
++        take(in,"}");return View(start,in.data()-start);
++    };
++    size_t estimate=std::min(cap,1+a.size()/std::max<size_t>(1,a.data()-first));
++    std::vector<Row> left;left.reserve(estimate);
++    source_values.reserve(estimate*cols);
++    left.push_back({first_key,View(first,a.data()-first),0});
++    bool sorted=true;
++    while(!row_end(a)){
++        if(left.size()>=cap)throw Unsupported{};
++        size_t off=source_values.size();View k;View raw=parse(a,[&](size_t c,View v){if(c==0)k=v;source_values.push_back(pack(v));});
++        if(!nonblank(k))throw Unsupported{};
++        if(k<=left.back().key)sorted=false;
++        left.push_back({k,raw,off});
++    }
++    if(!sorted)std::sort(left.begin(),left.end(),[](const Row&x,const Row&y){return x.key<y.key;});
++    bool duplicate=false;
++    for(size_t i=1;i<left.size();++i)if(left[i-1].key==left[i].key)duplicate=true;
++    // If source keys repeat, verify the candidate grammar and schema too.
++    // Do not publish a partial report or turn malformed input into PASS.
++    if(duplicate){
++        strict_utf8(b);size_t nr=0;
++        do {
++            if(nr++>=cap)throw Unsupported{};
++            View k;parse(b,[&](size_t c,View v){if(c==0)k=v;});
++            if(!nonblank(k))throw Unsupported{};
++        }while(!row_end(b));
++        Py_RETURN_FALSE;
++    }
++    std::vector<uint32_t> slots;
++    bool attempted=false;
++    auto build=[&]{
++        size_t n=1;while(n<2*left.size())n*=2;slots.assign(n,UINT32_MAX);
++        for(size_t i=0;i<left.size();++i){size_t pos=std::hash<View>{}(left[i].key)&(n-1),probes=0;
++            while(slots[pos]!=UINT32_MAX&&probes<32){pos=(pos+1)&(n-1);++probes;}
++            if(slots[pos]!=UINT32_MAX){slots.clear();return;}slots[pos]=uint32_t(i);}
++    };
++    auto lookup=[&](View k,size_t ordinal){
++        if(ordinal<left.size()&&left[ordinal].key==k)return uint32_t(ordinal);
++        if(!attempted){attempted=true;build();}
++        if(!slots.empty()){
++            size_t pos=std::hash<View>{}(k)&(slots.size()-1);
++            for(size_t n=0;n<=32;++n){uint32_t i=slots[pos];if(i==UINT32_MAX)return UINT32_MAX;if(left[i].key==k)return i;pos=(pos+1)&(slots.size()-1);}
++        }
++        auto it=std::lower_bound(left.begin(),left.end(),k,[](const Row&r,View v){return r.key<v;});
++        return it!=left.end()&&it->key==k?uint32_t(it-left.begin()):UINT32_MAX;
++    };
++    std::vector<View> matches(left.size()),added_keys;
++    std::vector<uint16_t> diff_counts(left.size());
++    size_t nb=0;
++    do{
++        if(nb>=cap)throw Unsupported{};
++        View raw=b,temp=b;take(temp,prefixes[0]);View k=string_value(temp);
++        if(k.find('\\')!=View::npos)throw Unsupported{};
++        auto rank=lookup(k,nb++);
++        if(rank!=UINT32_MAX){
++            if(!matches[rank].empty())duplicate=true;
++            View old=left[rank].raw;
++            if(raw.substr(0,old.size())==old){matches[rank]=raw.substr(0,old.size());b.remove_prefix(old.size());}
++            else{
++                uint16_t count=0;
++                const Cell* fields=source_values.data()+left[rank].offset;
++                for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);View v=string_value(temp);count+=unpack(fields[c])!=v;}
++                diff_counts[rank]=count;
++                take(temp,"}");matches[rank]=View(raw.data(),temp.data()-raw.data());strict_utf8(matches[rank]);b=temp;
++            }
++        }else{
++            if(!nonblank(k))throw Unsupported{};
++            for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);string_value(temp);}
++            take(temp,"}");strict_utf8(View(raw.data(),temp.data()-raw.data()));b=temp;added_keys.push_back(k);
++        }
++    }while(!row_end(b));
++    std::sort(added_keys.begin(),added_keys.end());
++    for(size_t i=1;i<added_keys.size();++i)if(added_keys[i-1]==added_keys[i])duplicate=true;
++    if(duplicate)Py_RETURN_FALSE;
++    Owned header(PyList_New(0)),missing(PyList_New(0)),added(PyList_New(0));
++    auto append=[](PyObject* list,View v){Owned val(text_value(v,false));if(PyList_Append(list,val.p)<0)throw std::bad_alloc();};
++    for(View k:keys)append(header.p,k);
++    for(size_t i=0;i<std::min<size_t>(5000,added_keys.size());++i)append(added.p,added_keys[i]);
++    size_t mc=0,changed=0,total=0;
++    for(size_t i=0;i<left.size();++i)if(matches[i].empty()){if(++mc<=5000)append(missing.p,left[i].key);}
++    size_t membership=mc+added_keys.size(),budget=membership>=5000?0:5000-membership;
++    TableViewsT<false,true> lvalues,rvalues;lvalues.keys=keys;rvalues.keys=keys;
++    std::vector<ChangeRef> refs;std::vector<View> lv(cols),rv(cols);
++    for(size_t i=0;i<left.size();++i){
++        View y=matches[i];if(y.empty()||!diff_counts[i])continue;
++        ++changed;total+=diff_counts[i];
++        // Counts were computed in the validation pass. Reparse only rows that
++        // contribute to the deterministic, globally capped public findings.
++        if(refs.size()>=budget)continue;
++        for(size_t c=0;c<cols;++c)lv[c]=unpack(source_values[left[i].offset+c]);
++        parse(y,[&](size_t c,View f){rv[c]=f;});
++        bool retained=false;size_t off=0;
++        for(size_t c=1;c<cols&&refs.size()<budget;++c){
++            if(lv[c]==rv[c])continue;
++            if(!retained){off=lvalues.cells.size();lvalues.records.push_back({left[i].key,off});lvalues.cells.insert(lvalues.cells.end(),lv.begin(),lv.end());rvalues.cells.insert(rvalues.cells.end(),rv.begin(),rv.end());retained=true;}
++            refs.push_back({lvalues.records.size()-1,c,off});
++        }
++    }
++    Owned changes(materialize_changes(refs,budget,lvalues,rvalues,header.p));
++    return Py_BuildValue("(OnnOOOnnnn)",header.p,Py_ssize_t(left.size()),Py_ssize_t(nb),missing.p,added.p,changes.p,Py_ssize_t(changed),Py_ssize_t(total),Py_ssize_t(mc),Py_ssize_t(added_keys.size()));
++}
+ template<bool report=false,bool canonical=false>
+ static PyObject* table_changes(PyObject* args,bool xml) {
+     const char *a,*b,*id;
+@@ -834,19 +992,9 @@
+         TableViewsT<report,canonical> left,right;
+         if constexpr (report) {
+             if (xml) throw Unsupported{};
++            if constexpr(canonical){if(na>=8192&&nb>=8192){try{return lazy_json_report(View(a,na),View(b,nb),View(id,nid));}catch(const Unsupported&){}}}
+             left.parse(View(a,na),View(id,nid));
+-            right.parse(View(b,nb),View(id,nid),left.duplicate_key?nullptr:&left);
+-            if constexpr(canonical){
+-                if(left.duplicate_key||right.duplicate_key){
+-                    if(left.keys!=right.keys)throw Unsupported{};
+-                    for(View field:left.keys){
+-                        Owned value(text_value(field,false));
+-                        Owned trimmed(PyObject_CallMethod(value.p,"strip",nullptr));
+-                        if(!PyUnicode_GET_LENGTH(trimmed.p))throw Unsupported{};
+-                    }
+-                    Py_RETURN_FALSE;
+-                }
+-            }
++            right.parse(View(b,nb),View(id,nid),&left);
+         } else if (xml) {
+             left.parse_xml(View(a,na),View(id,nid));
+             right.parse_xml(View(b,nb),View(id,nid),&left);

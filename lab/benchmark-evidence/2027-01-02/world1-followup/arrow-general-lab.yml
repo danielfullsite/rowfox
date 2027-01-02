@@ -1,0 +1,41 @@
+name: Experimental generalized Arrow verification
+on:
+  pull_request:
+    paths:
+      - 'lab/arrow-general/**'
+      - '.github/workflows/arrow-general-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arrow-general-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  generalized:
+    name: Generalized Arrow (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      POLARS_MAX_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned lab dependencies
+        run: python -m pip install numpy==2.3.5 pyarrow==25.0.1 pandas==2.2.3 polars==1.31.0 duckdb==1.3.2
+      - name: Reference parity and rejection controls
+        run: python lab/arrow-general/test_direct_arrow_v2.py
+      - name: Integration decisions with Polars, DuckDB and pandas
+        run: python lab/arrow-general/integration_example.py
+      - name: Prepare scratch
+        run: python -c "from pathlib import Path; Path('arrow-general-scratch').mkdir()"
+      - name: 100M rows per side composite key, decimal and nullable values
+        run: python lab/arrow-general/oracle_composite.py --rows 100000000 --scratch arrow-general-scratch --output arrow-general-proof.json

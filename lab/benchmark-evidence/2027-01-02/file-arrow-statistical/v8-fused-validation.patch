@@ -1,0 +1,76 @@
+--- combined-serialized-hint-candidate/rowfox/text_tables.hpp	2027-01-02 01:26:55.780249270 -0600
++++ combined-serialized-fusedvalid-candidate/rowfox/text_tables.hpp	2027-01-02 01:37:37.326762677 -0600
+@@ -807,10 +807,9 @@
+ // for changed matched rows. Other JSON forms use the existing reader.
+ template<bool serialized=false>
+ static PyObject* lazy_json_report(View a,View b,View id) {
+-    if(!plain_json_bytes(a)||!plain_json_bytes(b))throw Unsupported{};
+     struct Row{View key,raw;};
+     auto take=[](View& in,View token){TextInput checked{in};if(!checked.take(token))throw Unsupported{};in=checked.v;};
+-    auto string_value=[](View& in){
++    auto plain_value=[](View& in){
+         size_t n=View::npos;
+ #if defined(__SSE2__) || defined(_M_X64)
+         if(in.size()>=16){
+@@ -832,6 +831,40 @@
+         if(n==View::npos)throw Unsupported{};
+         View v=in.substr(0,n);in.remove_prefix(n+1);return v;
+     };
++    // Validate each newly parsed string. Candidate objects copied by exact
++    // whole-row byte equality inherit the already validated source grammar.
++    // Every non-shared byte still passes the schema tokens / row delimiters.
++    auto string_value=[](View& in){
++        size_t i=0;bool high=false;
++#if defined(__SSE2__) || defined(_M_X64)
++        while(in.size()-i>=16){
++            auto block=_mm_loadu_si128(reinterpret_cast<const __m128i*>(in.data()+i));
++            unsigned stop=unsigned(_mm_movemask_epi8(_mm_or_si128(
++                _mm_or_si128(_mm_cmpeq_epi8(_mm_min_epu8(block,_mm_set1_epi8(31)),block),
++                             _mm_cmpeq_epi8(block,_mm_set1_epi8(92))),
++                _mm_cmpeq_epi8(block,_mm_set1_epi8(34)))));
++            high|=_mm_movemask_epi8(block)!=0;
++            if(stop){
++#if defined(__GNUC__)
++                i+=__builtin_ctz(stop);
++#else
++                while(!(stop&1)){stop>>=1;++i;}
++#endif
++                break;
++            }
++            i+=16;
++        }
++#endif
++        while(i<in.size() && in[i]!='"'){
++            unsigned char c=in[i++];
++            if(c<32||c==92)throw Unsupported{};
++            high|=c>=128;
++        }
++        if(i==in.size())throw Unsupported{};
++        View result=in.substr(0,i);
++        if(high)strict_utf8(result);
++        in.remove_prefix(i+1);return result;
++    };
+     auto nonblank=[](View v){if(ascii_only(v))return !blank(v);Owned s(text_value(v,false));Owned trimmed(PyObject_CallMethod(s.p,"strip",nullptr));return PyUnicode_GET_LENGTH(trimmed.p)!=0;};
+     auto row_end=[](View& in){if(in.empty())throw Unsupported{};if(in.front()==']'){in.remove_prefix(1);if(!in.empty())throw Unsupported{};return true;}if(in.front()!=',')throw Unsupported{};in.remove_prefix(1);return false;};
+     take(a,"[");take(b,"[");
+@@ -850,9 +883,9 @@
+     }
+     if(keys.size()<2)throw Unsupported{};
+     size_t cols=keys.size(),cap=std::min<size_t>(50000,1000000/cols);
+-    auto parse=[&](View& in,auto emit){
++    auto parse=[&](View& in,auto emit,bool validated=false){
+         const char* start=in.data();
+-        for(size_t c=0;c<cols;++c){take(in,prefixes[c]);emit(c,string_value(in));}
++        for(size_t c=0;c<cols;++c){take(in,prefixes[c]);emit(c,validated?plain_value(in):string_value(in));}
+         take(in,"}");return View(start,in.data()-start);
+     };
+     std::vector<Row> left;left.reserve(std::min(cap,1+a.size()/std::max<size_t>(1,a.data()-first)));
+@@ -938,7 +971,7 @@
+     std::vector<ChangeRef> refs;std::vector<View> lv(cols),rv(cols);
+     for(size_t i=0;i<left.size();++i){
+         View x=left[i].raw,y=matches[i];if(y.empty()||x==y)continue;
+-        parse(x,[&](size_t c,View f){lv[c]=f;});parse(y,[&](size_t c,View f){rv[c]=f;});
++        parse(x,[&](size_t c,View f){lv[c]=f;},true);parse(y,[&](size_t c,View f){rv[c]=f;},true);
+         bool diff=false,retained=false;size_t off=0;
+         for(size_t c=1;c<cols;++c){
+             if(lv[c]==rv[c])continue;

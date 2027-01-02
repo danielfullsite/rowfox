@@ -1,0 +1,1 @@
+{"oracle": "PASS", "peak_rss_bytes": 99192832, "controlled_rejections": {"truncated": "Invalid or incomplete Arrow file", "duplicate_key": "Duplicate row key", "type_mismatch": "Keys require int64 or UTF-8 string", "partition_budget": "Partition row budget exceeded"}}

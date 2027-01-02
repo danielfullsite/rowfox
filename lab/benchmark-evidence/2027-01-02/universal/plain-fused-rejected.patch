@@ -1,0 +1,103 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -777,13 +777,18 @@
+ // for changed matched rows. Other JSON forms use the existing reader.
+ static PyObject* lazy_json_report(View a,View b,View id) {
+     if(a.find('\\')!=View::npos||b.find('\\')!=View::npos||!plain_json_bytes(a)||!plain_json_bytes(b))throw Unsupported{};
+-    struct Row{View key,raw;};
+-    auto take=[](View& in,View token){if(in.substr(0,token.size())!=token)throw Unsupported{};in.remove_prefix(token.size());};
++    if(a.size()>UINT32_MAX)throw Unsupported{};
++    const char* source_start=a.data();
++    struct Cell{uint32_t offset,len;};
++    auto pack=[&](View v){return Cell{uint32_t(v.data()-source_start),uint32_t(v.size())};};
++    auto unpack=[&](Cell c){return View(source_start+c.offset,c.len);};
++    struct Row{View key,raw;size_t offset;};
++    auto take=[](View& in,View token){TextInput t{in};if(!t.take(token))throw Unsupported{};in=t.v;};
+     auto string_value=[](View& in){size_t n=in.find('"');if(n==View::npos)throw Unsupported{};View v=in.substr(0,n);in.remove_prefix(n+1);return v;};
+     auto nonblank=[](View v){if(ascii_only(v))return !blank(v);Owned s(text_value(v,false));Owned trimmed(PyObject_CallMethod(s.p,"strip",nullptr));return PyUnicode_GET_LENGTH(trimmed.p)!=0;};
+     auto row_end=[](View& in){if(in.empty())throw Unsupported{};if(in.front()==']'){in.remove_prefix(1);if(!in.empty())throw Unsupported{};return true;}if(in.front()!=',')throw Unsupported{};in.remove_prefix(1);return false;};
+     take(a,"[");take(b,"[");
+-    std::vector<View> keys,prefixes;
++    std::vector<View> keys,prefixes;std::vector<Cell> source_values;
+     const char* first=a.data();View first_key;
+     for(size_t c=0;;++c){
+         if(c>=1000)throw Unsupported{};
+@@ -792,7 +797,7 @@
+         View k=string_value(a);take(a,":\"");
+         if(!nonblank(k)||std::find(keys.begin(),keys.end(),k)!=keys.end())throw Unsupported{};
+         keys.push_back(k);prefixes.emplace_back(start,a.data()-start);
+-        View v=string_value(a);
++        View v=string_value(a);source_values.push_back(pack(v));
+         if(c==0){if(k!=id||!nonblank(v))throw Unsupported{};first_key=v;}
+         if(!a.empty()&&a.front()=='}'){a.remove_prefix(1);break;}
+     }
+@@ -803,15 +808,16 @@
+         for(size_t c=0;c<cols;++c){take(in,prefixes[c]);emit(c,string_value(in));}
+         take(in,"}");return View(start,in.data()-start);
+     };
+-    std::vector<Row> left;left.reserve(std::min(cap,1+a.size()/std::max<size_t>(1,a.data()-first)));
+-    left.push_back({first_key,View(first,a.data()-first)});
++    size_t estimate=std::min(cap,1+a.size()/std::max<size_t>(1,a.data()-first));
++    std::vector<Row> left;left.reserve(estimate);source_values.reserve(estimate*cols);
++    left.push_back({first_key,View(first,a.data()-first),0});
+     bool sorted=true;
+     while(!row_end(a)){
+         if(left.size()>=cap)throw Unsupported{};
+-        View k;View raw=parse(a,[&](size_t c,View v){if(c==0)k=v;});
++        size_t off=source_values.size();View k;View raw=parse(a,[&](size_t c,View v){if(c==0)k=v;source_values.push_back(pack(v));});
+         if(!nonblank(k))throw Unsupported{};
+         if(k<=left.back().key)sorted=false;
+-        left.push_back({k,raw});
++        left.push_back({k,raw,off});
+     }
+     if(!sorted)std::sort(left.begin(),left.end(),[](const Row&x,const Row&y){return x.key<y.key;});
+     bool duplicate=false;
+@@ -845,7 +851,7 @@
+         auto it=std::lower_bound(left.begin(),left.end(),k,[](const Row&r,View v){return r.key<v;});
+         return it!=left.end()&&it->key==k?uint32_t(it-left.begin()):UINT32_MAX;
+     };
+-    std::vector<View> matches(left.size()),added_keys;
++    std::vector<View> matches(left.size()),added_keys;std::vector<uint16_t> diff_counts(left.size());
+     size_t nb=0;
+     do{
+         if(nb>=cap)throw Unsupported{};
+@@ -856,8 +862,9 @@
+             View old=left[rank].raw;
+             if(raw.substr(0,old.size())==old){matches[rank]=raw.substr(0,old.size());b.remove_prefix(old.size());}
+             else{
+-                for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);string_value(temp);}
+-                take(temp,"}");matches[rank]=View(raw.data(),temp.data()-raw.data());b=temp;
++                uint16_t count=0;const Cell* fields=source_values.data()+left[rank].offset;
++                for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);View v=string_value(temp);count+=unpack(fields[c])!=v;}
++                diff_counts[rank]=count;take(temp,"}");matches[rank]=View(raw.data(),temp.data()-raw.data());b=temp;
+             }
+         }else{
+             if(!nonblank(k))throw Unsupported{};
+@@ -878,17 +885,17 @@
+     TableViewsT<false> lvalues,rvalues;lvalues.keys=keys;rvalues.keys=keys;
+     std::vector<ChangeRef> refs;std::vector<View> lv(cols),rv(cols);
+     for(size_t i=0;i<left.size();++i){
+-        View x=left[i].raw,y=matches[i];if(y.empty()||x==y)continue;
+-        parse(x,[&](size_t c,View f){lv[c]=f;});parse(y,[&](size_t c,View f){rv[c]=f;});
+-        bool diff=false,retained=false;size_t off=0;
+-        for(size_t c=1;c<cols;++c){
++        View y=matches[i];if(y.empty()||!diff_counts[i])continue;
++        ++changed;total+=diff_counts[i];
++        if(refs.size()>=budget)continue;
++        for(size_t c=0;c<cols;++c)lv[c]=unpack(source_values[left[i].offset+c]);
++        parse(y,[&](size_t c,View f){rv[c]=f;});
++        bool retained=false;size_t off=0;
++        for(size_t c=1;c<cols&&refs.size()<budget;++c){
+             if(lv[c]==rv[c])continue;
+-            diff=true;++total;
+-            if(refs.size()<budget){
+-                if(!retained){off=lvalues.cells.size();lvalues.records.push_back({left[i].key,off});lvalues.cells.insert(lvalues.cells.end(),lv.begin(),lv.end());rvalues.cells.insert(rvalues.cells.end(),rv.begin(),rv.end());retained=true;}
+-                refs.push_back({lvalues.records.size()-1,c,off});
+-            }
+-        }changed+=diff;
++            if(!retained){off=lvalues.cells.size();lvalues.records.push_back({left[i].key,off});lvalues.cells.insert(lvalues.cells.end(),lv.begin(),lv.end());rvalues.cells.insert(rvalues.cells.end(),rv.begin(),rv.end());retained=true;}
++            refs.push_back({lvalues.records.size()-1,c,off});
++        }
+     }
+     Owned changes(materialize_changes(refs,budget,lvalues,rvalues,header.p));
+     return Py_BuildValue("(OnnOOOnnnn)",header.p,Py_ssize_t(left.size()),Py_ssize_t(nb),missing.p,added.p,changes.p,Py_ssize_t(changed),Py_ssize_t(total),Py_ssize_t(mc),Py_ssize_t(added_keys.size()));

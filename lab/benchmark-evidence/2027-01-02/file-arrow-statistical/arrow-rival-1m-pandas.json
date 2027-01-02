@@ -1,0 +1,37 @@
+{
+  "oracle": "PASS",
+  "rows_per_file": 1000000,
+  "rows_total": 2000000,
+  "changed_rows": 20088,
+  "missing_rows": 1004,
+  "added_rows": 1004,
+  "findings_total": 22200,
+  "totals": [
+    {
+      "field": "amount",
+      "source": "4500000.00",
+      "candidate": "4520592.00",
+      "equal": false
+    }
+  ],
+  "report_sha256": "2303b3289cdbf56cc973ddbc02684e6200d44cfa9efc204400604b9d409141d0",
+  "source_sha256": "7a73bcd1e80810b0ff12720fd06b5b41c5c934e815b7753277dba570ab5a6cf5",
+  "candidate_sha256": "5067aaf2341740f739820231ba18f46b944b5b54a53d4816db27181c1bb64e31",
+  "end_to_end_seconds": 5.357220639998559,
+  "peak_rss_bytes": 318406656,
+  "file_sha256": [
+    "032631f5fe2d16814067c2567594446771b062c4500752557ff3f4763b6bc121",
+    "20e15c07271630580ed0344947df2816eb78d85c960d3e2ade1402c4da4a8b1c"
+  ],
+  "temporary_ipc_bytes": 61431504,
+  "input_bytes": 8392228,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "method": "pandas",
+  "arrow_version": "25.0.1",
+  "numpy_version": "2.3.5",
+  "buckets": 8,
+  "partition_seconds": 1.674662712001009,
+  "verification_seconds": 3.6604000270017423,
+  "spill_bytes": 61431504,
+  "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes"
+}

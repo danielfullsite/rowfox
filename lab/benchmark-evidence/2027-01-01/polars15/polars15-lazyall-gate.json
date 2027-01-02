@@ -1,0 +1,310 @@
+{
+  "status": "FAIL",
+  "scope": "Separate fixed 24-case Polars full-report direct comparison, 15 trials each, two serial processes. Not replacement for previous multi-comparator gate; no external reproduction.",
+  "runs": [
+    {
+      "path": "polars15-lazyall-1.json",
+      "sha256": "da7785a7d834b4c386e5dae51c545c4278b9430fd6fc100610051cfdf6a458c5",
+      "median_3x": 24,
+      "screened_3x": 23,
+      "cases": [
+        {
+          "case": "finance-vix/csv/ordered/same",
+          "ratio": 4.986084791746905,
+          "bootstrap_lower_95": 4.298901243140008,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/ordered/edit-100",
+          "ratio": 10.162513623842743,
+          "bootstrap_lower_95": 7.565190286386456,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/ordered/mixed",
+          "ratio": 3.7749571271579336,
+          "bootstrap_lower_95": 3.3293362234100887,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/shuffled/same",
+          "ratio": 4.532801933500941,
+          "bootstrap_lower_95": 3.446835237468119,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/shuffled/edit-100",
+          "ratio": 8.128367414119353,
+          "bootstrap_lower_95": 5.00140128903381,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/shuffled/mixed",
+          "ratio": 3.5574560726895803,
+          "bootstrap_lower_95": 3.315791753150179,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/ordered/same",
+          "ratio": 4.486254834682838,
+          "bootstrap_lower_95": 4.085660749348233,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-100",
+          "ratio": 9.005488719165541,
+          "bootstrap_lower_95": 7.808328824726145,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/ordered/mixed",
+          "ratio": 4.755663681099435,
+          "bootstrap_lower_95": 3.6271920304769885,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/shuffled/same",
+          "ratio": 3.997968438998581,
+          "bootstrap_lower_95": 3.507226568315993,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-100",
+          "ratio": 6.8340281583279605,
+          "bootstrap_lower_95": 6.602315980552415,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/shuffled/mixed",
+          "ratio": 4.029886466381991,
+          "bootstrap_lower_95": 3.5499621367818843,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/ordered/same",
+          "ratio": 3.93170640107969,
+          "bootstrap_lower_95": 3.8058909845070024,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/ordered/edit-100",
+          "ratio": 10.579986938561468,
+          "bootstrap_lower_95": 8.597883346471964,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/ordered/mixed",
+          "ratio": 3.5311545446899317,
+          "bootstrap_lower_95": 3.2714666800716605,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/shuffled/same",
+          "ratio": 3.9751706532416566,
+          "bootstrap_lower_95": 3.850801951076242,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/shuffled/edit-100",
+          "ratio": 11.140099510758573,
+          "bootstrap_lower_95": 9.766495798530793,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/shuffled/mixed",
+          "ratio": 4.289853138128522,
+          "bootstrap_lower_95": 3.9357154503313567,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/ordered/same",
+          "ratio": 4.735402190923495,
+          "bootstrap_lower_95": 4.02166294164887,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-100",
+          "ratio": 10.823167090963326,
+          "bootstrap_lower_95": 9.802673037895001,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/ordered/mixed",
+          "ratio": 3.835243765627011,
+          "bootstrap_lower_95": 3.404041172593468,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/shuffled/same",
+          "ratio": 3.8055805427613216,
+          "bootstrap_lower_95": 3.4250205245960066,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-100",
+          "ratio": 9.699213008728988,
+          "bootstrap_lower_95": 8.644543219232293,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/shuffled/mixed",
+          "ratio": 3.177564250446404,
+          "bootstrap_lower_95": 2.9770752675708465,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "path": "polars15-lazyall-2.json",
+      "sha256": "7980d2db685348a9e32489bea51c628c141d3d355981c8037d159f33cf468bcf",
+      "median_3x": 24,
+      "screened_3x": 24,
+      "cases": [
+        {
+          "case": "finance-vix/csv/ordered/same",
+          "ratio": 4.632720678757198,
+          "bootstrap_lower_95": 4.171130977358362,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/ordered/edit-100",
+          "ratio": 8.382877586225005,
+          "bootstrap_lower_95": 7.976064210696277,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/ordered/mixed",
+          "ratio": 4.214168046529347,
+          "bootstrap_lower_95": 3.4515333008978515,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/shuffled/same",
+          "ratio": 4.053040803611178,
+          "bootstrap_lower_95": 3.7566866284292595,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/shuffled/edit-100",
+          "ratio": 7.534437117949036,
+          "bootstrap_lower_95": 6.752125947336364,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/csv/shuffled/mixed",
+          "ratio": 3.9765957087329045,
+          "bootstrap_lower_95": 3.605346134219273,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/ordered/same",
+          "ratio": 4.381145432795416,
+          "bootstrap_lower_95": 3.876385743731269,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/ordered/edit-100",
+          "ratio": 6.940330120895527,
+          "bootstrap_lower_95": 6.431418905402572,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/ordered/mixed",
+          "ratio": 4.1649477835990805,
+          "bootstrap_lower_95": 3.85597156685742,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/shuffled/same",
+          "ratio": 4.070688576171649,
+          "bootstrap_lower_95": 3.7116012004708785,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/shuffled/edit-100",
+          "ratio": 7.81122244279154,
+          "bootstrap_lower_95": 6.654595348219007,
+          "pass": true
+        },
+        {
+          "case": "finance-vix/json/shuffled/mixed",
+          "ratio": 4.003427254939125,
+          "bootstrap_lower_95": 3.660007591785002,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/ordered/same",
+          "ratio": 4.286027607590647,
+          "bootstrap_lower_95": 3.911303056054699,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/ordered/edit-100",
+          "ratio": 10.016362365742028,
+          "bootstrap_lower_95": 8.449440551827744,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/ordered/mixed",
+          "ratio": 3.919860228955667,
+          "bootstrap_lower_95": 3.6024701895745137,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/shuffled/same",
+          "ratio": 4.017987239112259,
+          "bootstrap_lower_95": 3.773500227424148,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/shuffled/edit-100",
+          "ratio": 11.39085939314765,
+          "bootstrap_lower_95": 10.028532216267523,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/csv/shuffled/mixed",
+          "ratio": 4.113884265673545,
+          "bootstrap_lower_95": 3.956370628096152,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/ordered/same",
+          "ratio": 4.362140554760977,
+          "bootstrap_lower_95": 4.10759895939801,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/ordered/edit-100",
+          "ratio": 11.318248259013725,
+          "bootstrap_lower_95": 9.806429522487399,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/ordered/mixed",
+          "ratio": 4.05121134393083,
+          "bootstrap_lower_95": 3.765759720585573,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/shuffled/same",
+          "ratio": 3.6480470815883352,
+          "bootstrap_lower_95": 3.434424300055109,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/shuffled/edit-100",
+          "ratio": 10.090147381318744,
+          "bootstrap_lower_95": 9.22281602556025,
+          "pass": true
+        },
+        {
+          "case": "airport-codes/json/shuffled/mixed",
+          "ratio": 3.11254239315778,
+          "bootstrap_lower_95": 3.0230351578103254,
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

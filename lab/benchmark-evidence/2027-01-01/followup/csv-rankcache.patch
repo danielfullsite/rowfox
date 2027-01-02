@@ -1,0 +1,47 @@
+--- a/rowfox/csv_report.hpp
++++ b/rowfox/csv_report.hpp
+@@ -103,6 +103,7 @@
+             }
+         }
+         bool reused=false;
++        uint32_t row_rank=UINT32_MAX;
+         do {
+             if(col>=1000||(!header&&col>=t.keys.size()))throw Unsupported{};
+             View v=field();
+@@ -116,7 +117,7 @@
+                 if(col==0&&key_col==0&&source&&source->records.size()>=4096&&
+                    (rank_index.attempted||t.records.size()>=source->records.size()||
+                     v!=source->cells[t.records.size()*t.keys.size()])){
+-                    auto rank=lookup(v);
++                    auto rank=lookup(v);row_rank=rank;
+                     if(rank!=UINT32_MAX){
+                         const size_t start=source->records[rank].offset;
+                         auto span=source->spans[start/t.keys.size()];
+@@ -127,7 +128,7 @@
+                             input=rest.substr(span.size());
+                             View k=source->cells[start+key_col];
+                             if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
+-                            t.records.push_back({k,start,true});
++                            t.records.push_back({k,start,true,rank});
+                             reused=true;break;
+                         }
+                     }
+@@ -155,7 +156,7 @@
+             View k=t.cells[offset+key_col];
+             if(!nonblank(k))throw Unsupported{};
+             if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
+-            t.records.push_back({k,offset});
++            t.records.push_back({k,offset,false,row_rank});
+             if(!source)t.spans.emplace_back(row_start,input.data()-row_start);
+         }
+     }
+@@ -167,7 +168,8 @@
+         std::vector<uint32_t> matched(source->records.size(),UINT32_MAX);
+         std::vector<R> unknown;
+         for(size_t i=0;i<t.records.size();++i){
+-            auto rank=lookup(t.records[i].key);
++            auto rank=t.records[i].rank;
++            if(rank==UINT32_MAX)rank=lookup(t.records[i].key);
+             if(rank==UINT32_MAX)unknown.push_back(t.records[i]);
+             else{
+                 if(matched[rank]!=UINT32_MAX)return false;

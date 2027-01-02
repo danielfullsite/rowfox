@@ -1,0 +1,439 @@
+{
+  "trials": 9,
+  "affinity": [
+    3
+  ],
+  "polars": "1.31.0",
+  "fingerprints": {
+    "combined-duplicate-isolated-candidate": {
+      "skill_install.py": "6eb189b3473502fefbafc2d032bfb0fee4e4d7c65ec961464caeeeb3fbece929",
+      "csv_scan.cpp": "d7e197dd9e97277085061af19829dfa09c31d19e16ca5337daf5e481605d580c",
+      "core.py": "cae38db2d5a0b7844d291b796df20d5b8ba72f1d7efe6a47e3fc81814f2e4f13",
+      "csv_report.hpp": "c0cc40a671461a4abaa4237196716dcdc583dfe1dceedc3f4ec49bdb67a87683",
+      "escape_build.cpp": "4d9b3755329474836f6e6d540a15c84fb55e1b8595eb47f9e9325ef6a0a1695b",
+      "mcp_server.py": "1f5d20a430339289d3439b42cce5c7b19196d23379d09b5a8d21eba207c2754b",
+      "_escapescan.cpython-312-x86_64-linux-gnu.so": "534f28b76dd08f7f8c95090382be33aaed5ec6d2723038949b81e4d68cbeb7e9",
+      "_scan.cpp": "f964bce5183b65adf1dc094b089a5b4cc8a21d641485b48399f95c1d1e660f15",
+      "inspect_table.py": "768adda7c7da53f278e8d59cad5c002ba257b147964c0235ca9a2f4878e9751e",
+      "__init__.py": "0d649907f37f950c322e2afba313b6d5bfe6b5d08cd1b46c68500f4d594f5a77",
+      "_scan.cpython-312-x86_64-linux-gnu.so": "6c40ef07d22f54909ee7cae81453ee6425d037d186139a43dcce7b22b2f7d077",
+      "gate.py": "505cd35aca928e906b2aba7d792bc48ea4af179645802934bc3d13af015ffbe0",
+      "cli.py": "62c6a241faf1723dba05d7138f39d9b59fbcac371ab45d9337e50c75c4b17edc",
+      "canonical_escape_tables.hpp": "a113464897a4a81c5a1f666ef142ddef17957884a143116c4ea082dadb30fc16",
+      "text_tables.hpp": "276da18e1dfa3820dfc1e636dad08af54ae52694e2659542916572e45fbf7246",
+      "xlsx_integrity.py": "3852d24dbe9d63820ee92f8cc11a4ca4a1d849b7b5701a5ef8bc085e00c70c79",
+      "markdown_tables.py": "03ed7b29f20db60d0ede1433b8528ca80047b022dfeb948f93122fdb2587d711",
+      "__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+      "_csvscan.cpython-312-x86_64-linux-gnu.so": "afae33640b150582adcc51555f211c3b85963abe6c2a3e75d80b206ce339eddb",
+      "deliverables.py": "36ee01112054cfcbd440ff23b122fd3bd974cf855b194bc1074a23c87337048b"
+    },
+    "combined-duplicate-candidate": {
+      "skill_install.py": "6eb189b3473502fefbafc2d032bfb0fee4e4d7c65ec961464caeeeb3fbece929",
+      "csv_scan.cpp": "d7e197dd9e97277085061af19829dfa09c31d19e16ca5337daf5e481605d580c",
+      "core.py": "cae38db2d5a0b7844d291b796df20d5b8ba72f1d7efe6a47e3fc81814f2e4f13",
+      "csv_report.hpp": "c0cc40a671461a4abaa4237196716dcdc583dfe1dceedc3f4ec49bdb67a87683",
+      "escape_build.cpp": "4d9b3755329474836f6e6d540a15c84fb55e1b8595eb47f9e9325ef6a0a1695b",
+      "mcp_server.py": "1f5d20a430339289d3439b42cce5c7b19196d23379d09b5a8d21eba207c2754b",
+      "_escapescan.cpython-312-x86_64-linux-gnu.so": "5db08191af20b209b2c10b9ce8f5407b77c829620c8e706e366c95f2c55836cf",
+      "_scan.cpp": "f964bce5183b65adf1dc094b089a5b4cc8a21d641485b48399f95c1d1e660f15",
+      "inspect_table.py": "768adda7c7da53f278e8d59cad5c002ba257b147964c0235ca9a2f4878e9751e",
+      "__init__.py": "0d649907f37f950c322e2afba313b6d5bfe6b5d08cd1b46c68500f4d594f5a77",
+      "_scan.cpython-312-x86_64-linux-gnu.so": "6c40ef07d22f54909ee7cae81453ee6425d037d186139a43dcce7b22b2f7d077",
+      "gate.py": "505cd35aca928e906b2aba7d792bc48ea4af179645802934bc3d13af015ffbe0",
+      "cli.py": "62c6a241faf1723dba05d7138f39d9b59fbcac371ab45d9337e50c75c4b17edc",
+      "canonical_escape_tables.hpp": "9074ec8d3e0384a007ede828439dacab9a16b51cf8e865a1e54d636aa58bdd10",
+      "text_tables.hpp": "276da18e1dfa3820dfc1e636dad08af54ae52694e2659542916572e45fbf7246",
+      "xlsx_integrity.py": "3852d24dbe9d63820ee92f8cc11a4ca4a1d849b7b5701a5ef8bc085e00c70c79",
+      "markdown_tables.py": "03ed7b29f20db60d0ede1433b8528ca80047b022dfeb948f93122fdb2587d711",
+      "__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+      "_csvscan.cpython-312-x86_64-linux-gnu.so": "afae33640b150582adcc51555f211c3b85963abe6c2a3e75d80b206ce339eddb",
+      "deliverables.py": "36ee01112054cfcbd440ff23b122fd3bd974cf855b194bc1074a23c87337048b"
+    }
+  },
+  "cases": [
+    {
+      "id": "airport-codes/json/ordered/same",
+      "input_bytes": [
+        5621215,
+        5621215
+      ],
+      "report_sha256": "b0ecceb937b605f794bc853dde99e185d55c6ac4be3238a4f6bd1fb402754f32",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          16.860057,
+          21.945139,
+          25.084266,
+          28.454845,
+          25.772764,
+          23.100284,
+          20.303624,
+          27.413459,
+          21.829096
+        ],
+        "combined-duplicate-candidate": [
+          17.541427,
+          22.220029,
+          22.882384,
+          19.765305,
+          21.340092,
+          32.958469,
+          26.0388,
+          21.55752,
+          30.745581
+        ],
+        "polars": [
+          139.378434,
+          171.743349,
+          121.125437,
+          120.72725,
+          104.713797,
+          109.762148,
+          122.313816,
+          105.444011,
+          105.943626
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 23.100284,
+        "combined-duplicate-candidate": 22.220029,
+        "polars": 120.72725
+      }
+    },
+    {
+      "id": "airport-codes/json/ordered/edit-100",
+      "input_bytes": [
+        5621215,
+        7541215
+      ],
+      "report_sha256": "90dc578d1cdab98d8efc34fb64156268c2531ba697c19133c224b1a6d4b37832",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          30.051836,
+          33.007298,
+          32.201269,
+          27.445176,
+          30.406385,
+          28.016656,
+          31.124354,
+          27.24526,
+          26.884003
+        ],
+        "combined-duplicate-candidate": [
+          43.889339,
+          41.615777,
+          42.999463,
+          39.549798,
+          43.062769,
+          32.36839,
+          36.428468,
+          32.269773,
+          35.886231
+        ],
+        "polars": [
+          374.541624,
+          353.011811,
+          325.020012,
+          336.094399,
+          284.81885,
+          290.174557,
+          258.441911,
+          287.236033,
+          273.82716
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 30.051836,
+        "combined-duplicate-candidate": 39.549798,
+        "polars": 290.174557
+      }
+    },
+    {
+      "id": "airport-codes/json/ordered/mixed",
+      "input_bytes": [
+        5621215,
+        5621339
+      ],
+      "report_sha256": "8105b56464b1426a1c7f2635bd14c6d1a4f223abc53d3db864d806f42b09e4e3",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          23.256989,
+          22.077362,
+          18.890126,
+          25.356351,
+          20.121649,
+          23.425576,
+          28.201819,
+          26.931589,
+          22.495476
+        ],
+        "combined-duplicate-candidate": [
+          20.653795,
+          20.077124,
+          19.028309,
+          19.208732,
+          20.274217,
+          26.793502,
+          35.582219,
+          28.253944,
+          21.36232
+        ],
+        "polars": [
+          86.63242,
+          80.200891,
+          82.76625,
+          81.232998,
+          92.33727,
+          94.078436,
+          88.52447,
+          90.449864,
+          83.803551
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 23.256989,
+        "combined-duplicate-candidate": 20.653795,
+        "polars": 86.63242
+      }
+    },
+    {
+      "id": "airport-codes/json/ordered/duplicate-key",
+      "input_bytes": [
+        5621215,
+        5621498
+      ],
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          14.958313,
+          12.383232,
+          12.911615,
+          9.929519,
+          13.040026,
+          13.764228,
+          15.775569,
+          14.936248,
+          13.819909
+        ],
+        "combined-duplicate-candidate": [
+          12.900801,
+          9.931732,
+          12.15732,
+          9.152422,
+          11.212732,
+          11.335823,
+          15.786709,
+          12.347287,
+          11.30516
+        ],
+        "polars": [
+          65.596144,
+          69.5745,
+          68.877317,
+          70.475632,
+          72.391502,
+          79.029004,
+          84.777973,
+          69.710867,
+          65.246407
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 13.764228,
+        "combined-duplicate-candidate": 11.335823,
+        "polars": 69.710867
+      }
+    },
+    {
+      "id": "airport-codes/json/shuffled/same",
+      "input_bytes": [
+        5621215,
+        5621215
+      ],
+      "report_sha256": "4530bf32e7cf00bc5ad0f836c71f04cdf90cc8f355261b5b4fc33be8ebdb682c",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          29.49644,
+          25.839449,
+          31.862069,
+          26.323656,
+          24.925357,
+          22.716757,
+          26.926077,
+          22.477431,
+          27.198756
+        ],
+        "combined-duplicate-candidate": [
+          20.147672,
+          29.808505,
+          19.667279,
+          20.529344,
+          21.485474,
+          20.031671,
+          20.516706,
+          20.669908,
+          25.528016
+        ],
+        "polars": [
+          103.57099,
+          183.965856,
+          101.333297,
+          85.463928,
+          87.09453,
+          120.243084,
+          83.802711,
+          87.958852,
+          96.439168
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 26.323656,
+        "combined-duplicate-candidate": 20.529344,
+        "polars": 96.439168
+      }
+    },
+    {
+      "id": "airport-codes/json/shuffled/edit-100",
+      "input_bytes": [
+        5621215,
+        7541215
+      ],
+      "report_sha256": "4e250e3a5b5e2b5b3427b8e7b3d730cb4661b89873f3820e85f50c7c89a97280",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          35.13787,
+          34.504288,
+          35.642957,
+          36.269008,
+          31.152902,
+          39.034587,
+          36.134481,
+          37.825399,
+          29.096459
+        ],
+        "combined-duplicate-candidate": [
+          42.822392,
+          33.171248,
+          33.540076,
+          41.696951,
+          52.65013,
+          36.232988,
+          41.530468,
+          35.627581,
+          41.736063
+        ],
+        "polars": [
+          317.559591,
+          335.913115,
+          324.252706,
+          336.638938,
+          330.932888,
+          299.802361,
+          320.503104,
+          341.762794,
+          347.668883
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 35.642957,
+        "combined-duplicate-candidate": 41.530468,
+        "polars": 330.932888
+      }
+    },
+    {
+      "id": "airport-codes/json/shuffled/mixed",
+      "input_bytes": [
+        5621215,
+        5621339
+      ],
+      "report_sha256": "c5f12965425570d70e272a4021170a99eadbd1c58aa57393d05c9ddec7013264",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          29.933732,
+          31.57135,
+          24.975638,
+          26.889737,
+          31.328549,
+          24.778227,
+          27.062415,
+          29.51234,
+          27.041465
+        ],
+        "combined-duplicate-candidate": [
+          21.083179,
+          20.134845,
+          21.654155,
+          18.965771,
+          22.896947,
+          21.1051,
+          25.934981,
+          20.04014,
+          21.424891
+        ],
+        "polars": [
+          86.357264,
+          88.293298,
+          85.952422,
+          87.644827,
+          83.210606,
+          92.784094,
+          91.276445,
+          89.996467,
+          82.914971
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 27.062415,
+        "combined-duplicate-candidate": 21.1051,
+        "polars": 87.644827
+      }
+    },
+    {
+      "id": "airport-codes/json/shuffled/duplicate-key",
+      "input_bytes": [
+        5621215,
+        5621498
+      ],
+      "report_sha256": "bb04c557fda14c5d6c7a11e630b1d50017859b9b9b76dc1174a69c5f64a76e9e",
+      "samples_ms": {
+        "combined-duplicate-isolated-candidate": [
+          15.885741,
+          17.317639,
+          26.282635,
+          14.620815,
+          24.094554,
+          19.215605,
+          20.13059,
+          18.817156,
+          18.694921
+        ],
+        "combined-duplicate-candidate": [
+          13.104554,
+          11.411054,
+          8.811383,
+          22.7887,
+          10.234632,
+          14.657267,
+          13.804232,
+          19.631872,
+          9.615285
+        ],
+        "polars": [
+          69.752101,
+          67.175618,
+          69.439676,
+          73.996497,
+          75.183933,
+          65.656475,
+          68.816649,
+          85.967089,
+          69.207413
+        ]
+      },
+      "medians_ms": {
+        "combined-duplicate-isolated-candidate": 18.817156,
+        "combined-duplicate-candidate": 13.104554,
+        "polars": 69.439676
+      }
+    }
+  ]
+}

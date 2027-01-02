@@ -1,0 +1,41 @@
+{
+  "oracle": "PASS",
+  "synthetic": true,
+  "distribution": "negative int64 keys; two signed reconciled totals; permuted rows",
+  "rows_per_side": 100000000,
+  "rows_total": 200000000,
+  "changed_rows": 1122462,
+  "missing_rows": 100909,
+  "added_rows": 100909,
+  "findings_total": 2446742,
+  "totals": [
+    {
+      "field": "p",
+      "source": "-4",
+      "candidate": "3367383",
+      "equal": false
+    },
+    {
+      "field": "q",
+      "source": "-10",
+      "candidate": "-4489846",
+      "equal": false
+    }
+  ],
+  "source_sha256": "608a51cbd2e2de9b4d755d1e6c7234b5129cd3ff973f3f4156f73935922d348f",
+  "candidate_sha256": "26f28925d4ed76245f4a8349f00860afb0ff883ea1bd74d4be8591611d7c9395",
+  "report_sha256": "e18df8bd54127c6df433182810f71396da394a34c43c8159d31ba66d5a4f7993",
+  "partition_seconds": 45.205201158998534,
+  "verification_seconds": 55.13502997699834,
+  "spill_bytes": 4832582688,
+  "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes",
+  "end_to_end_seconds": 101.07859336500405,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "arrow_version": "25.0.1",
+  "numpy_version": "2.3.5",
+  "buckets": 128,
+  "affinity": [
+    5
+  ],
+  "peak_self_rss_platform_units": 404648
+}

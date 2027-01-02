@@ -1,0 +1,17 @@
+same PASS
+shuffled PASS
+mixed PASS
+dense PASS
+quote-all PASS
+multiline PASS
+bare-cr PASS
+lf PASS
+duplicate PASS
+blank PASS
+short PASS
+wide PASS
+malformed PASS
+invalidutf8 PASS
+trailing PASS
+bom PASS
+reordered PASS

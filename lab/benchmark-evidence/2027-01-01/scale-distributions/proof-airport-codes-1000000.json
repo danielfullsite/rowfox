@@ -1,0 +1,28 @@
+{
+  "oracle": "PASS",
+  "fixture": "airport-codes",
+  "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+  "original_rows": 86669,
+  "expanded_rows_per_side": 1000000,
+  "synthetic_expansion": true,
+  "changed_rows": 10299,
+  "missing_rows": 1004,
+  "added_rows": 1004,
+  "findings_total": 12309,
+  "numeric_totals": [],
+  "tolerance": "0",
+  "seconds": 9.17659568599629,
+  "input_bytes": [
+    117264135,
+    117339287
+  ],
+  "hashes": [
+    "ea57d61b73bf72afeb93ad7c9eb6f9f8fb464ed0fa0836fb2c5e29701aee40b9",
+    "c0eb502793e64205722b1289c6823c34c32d332035983c02fac086d9f2f67190"
+  ],
+  "report_sha256": "cf444a41b4dd58a034554276649cef4fa04d2e3e45998ac9d3488f54da367956",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_affinity": [
+    6
+  ]
+}

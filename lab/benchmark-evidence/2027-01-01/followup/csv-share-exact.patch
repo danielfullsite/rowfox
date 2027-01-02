@@ -1,0 +1,109 @@
+--- a/rowfox/csv_report.hpp
++++ b/rowfox/csv_report.hpp
+@@ -10,6 +10,19 @@
+     if(input.empty())throw Unsupported{};
+     size_t key_col=1000;
+     bool sorted=true;
++    TableViewsT<false>::RankIndex rank_index(source);
++    auto lookup=[&](View key){
++        if(!rank_index.attempted)rank_index.build();
++        if(rank_index.slots.empty())return rank_index.binary(key);
++        size_t pos=std::hash<View>{}(key)&(rank_index.slots.size()-1);
++        for(size_t probes=0;probes<=32;++probes){
++            auto rank=rank_index.slots[pos];
++            if(rank==UINT32_MAX)return UINT32_MAX;
++            if(source->records[rank].key==key)return rank;
++            pos=(pos+1)&(rank_index.slots.size()-1);
++        }
++        return rank_index.binary(key);
++    };
+     auto nonblank=[](View s) {
+         if(ascii_only(s))return !blank(s);
+         Owned val(text_value(s,false));
+@@ -82,14 +95,14 @@
+                 // Exact original row bytes, including the record boundary.
+                 // The source's cells remain in original file order.
+                 const size_t first=t.records.size()*t.keys.size();
+-                t.cells.insert(t.cells.end(),source->cells.begin()+first,source->cells.begin()+first+t.keys.size());
+                 input.remove_prefix(span.size());
+-                View k=t.cells[offset+key_col];
++                View k=source->cells[first+key_col];
+                 if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
+-                t.records.push_back({k,offset});
++                t.records.push_back({k,first,true});
+                 continue;
+             }
+         }
++        bool reused=false;
+         do {
+             if(col>=1000||(!header&&col>=t.keys.size()))throw Unsupported{};
+             View v=field();
+@@ -97,11 +110,35 @@
+                 if(!nonblank(v)||std::find(t.keys.begin(),t.keys.end(),v)!=t.keys.end())throw Unsupported{};
+                 if(v==id)key_col=col;
+                 t.keys.push_back(v);
+-            }else t.cells.push_back(v);
++            }else{
++                // On reordered large files with a leading key, reuse a *complete*
++                // already validated source record only when every raw byte matches.
++                if(col==0&&key_col==0&&source&&source->records.size()>=4096&&
++                   (rank_index.attempted||t.records.size()>=source->records.size()||
++                    v!=source->cells[t.records.size()*t.keys.size()])){
++                    auto rank=lookup(v);
++                    if(rank!=UINT32_MAX){
++                        const size_t start=source->records[rank].offset;
++                        auto span=source->spans[start/t.keys.size()];
++                        View rest(row_start,input.data()+input.size()-row_start);
++                        if(span.size()<=rest.size()&&(span.size()==rest.size()||span.back()=='\n'||span.back()=='\r')&&
++                           rest.substr(0,span.size())==span&&
++                           !(span.back()=='\r'&&span.size()<rest.size()&&rest[span.size()]=='\n')){
++                            input=rest.substr(span.size());
++                            View k=source->cells[start+key_col];
++                            if(!t.records.empty()&&k<=t.records.back().key)sorted=false;
++                            t.records.push_back({k,start,true});
++                            reused=true;break;
++                        }
++                    }
++                }
++                t.cells.push_back(v);
++            }
+             ++col;
+             if(input.empty()||input.front()!=delim)break;
+             input.remove_prefix(1);
+         }while(true);
++        if(reused)continue;
+         if(!input.empty()){
+             char end=input.front();input.remove_prefix(1);
+             if(end=='\r'&&!input.empty()&&input.front()=='\n')input.remove_prefix(1);
+@@ -127,22 +164,10 @@
+         // Build only after detecting a genuinely unordered large input.
+         // Every hash-table hit compares the complete key; no digest equality.
+         using R=TableViewsT<false>::Record;
+-        TableViewsT<false>::RankIndex index(source);index.build();
+-        auto find=[&](View key){
+-            if(index.slots.empty())return index.binary(key);
+-            size_t pos=std::hash<View>{}(key)&(index.slots.size()-1);
+-            for(size_t probes=0;probes<=32;++probes){
+-                auto rank=index.slots[pos];
+-                if(rank==UINT32_MAX)return UINT32_MAX;
+-                if(source->records[rank].key==key)return rank;
+-                pos=(pos+1)&(index.slots.size()-1);
+-            }
+-            return index.binary(key);
+-        };
+         std::vector<uint32_t> matched(source->records.size(),UINT32_MAX);
+         std::vector<R> unknown;
+         for(size_t i=0;i<t.records.size();++i){
+-            auto rank=find(t.records[i].key);
++            auto rank=lookup(t.records[i].key);
+             if(rank==UINT32_MAX)unknown.push_back(t.records[i]);
+             else{
+                 if(matched[rank]!=UINT32_MAX)return false;
+@@ -195,6 +220,7 @@
+                 if(++ac<=5000)append(added.p,right.records[j].key);++j;continue;
+             }
+             const auto& x=left.records[i++];const auto& y=right.records[j++];
++            if(y.shared)continue; // byte-identical, fully validated source record
+             bool different=false;
+             for(size_t c=0;c<left.keys.size();++c){
+                 if(left.cells[x.offset+c]==right.cells[y.offset+c])continue;

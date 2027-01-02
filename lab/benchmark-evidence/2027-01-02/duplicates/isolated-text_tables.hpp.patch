@@ -1,0 +1,51 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -814,7 +814,19 @@
+         left.push_back({k,raw});
+     }
+     if(!sorted)std::sort(left.begin(),left.end(),[](const Row&x,const Row&y){return x.key<y.key;});
+-    for(size_t i=1;i<left.size();++i)if(left[i-1].key==left[i].key)throw Unsupported{};
++    bool duplicate=false;
++    for(size_t i=1;i<left.size();++i)if(left[i-1].key==left[i].key)duplicate=true;
++    // If source keys repeat, verify the candidate grammar and schema too.
++    // Do not publish a partial report or turn malformed input into PASS.
++    if(duplicate){
++        size_t nr=0;
++        do {
++            if(nr++>=cap)throw Unsupported{};
++            View k;parse(b,[&](size_t c,View v){if(c==0)k=v;});
++            if(!nonblank(k))throw Unsupported{};
++        }while(!row_end(b));
++        Py_RETURN_FALSE;
++    }
+     std::vector<uint32_t> slots;
+     bool attempted=false;
+     auto build=[&]{
+@@ -840,7 +852,7 @@
+         View raw=b,temp=b;take(temp,prefixes[0]);View k=string_value(temp);
+         auto rank=lookup(k,nb++);
+         if(rank!=UINT32_MAX){
+-            if(!matches[rank].empty())throw Unsupported{};
++            if(!matches[rank].empty())duplicate=true;
+             View old=left[rank].raw;
+             if(raw.substr(0,old.size())==old){matches[rank]=raw.substr(0,old.size());b.remove_prefix(old.size());}
+             else{
+@@ -854,7 +866,8 @@
+         }
+     }while(!row_end(b));
+     std::sort(added_keys.begin(),added_keys.end());
+-    for(size_t i=1;i<added_keys.size();++i)if(added_keys[i-1]==added_keys[i])throw Unsupported{};
++    for(size_t i=1;i<added_keys.size();++i)if(added_keys[i-1]==added_keys[i])duplicate=true;
++    if(duplicate)Py_RETURN_FALSE;
+     Owned header(PyList_New(0)),missing(PyList_New(0)),added(PyList_New(0));
+     auto append=[](PyObject* list,View v){Owned val(text_value(v,false));if(PyList_Append(list,val.p)<0)throw std::bad_alloc();};
+     for(View k:keys)append(header.p,k);
+@@ -889,7 +902,7 @@
+         TableViewsT<report> left,right;
+         if constexpr (report) {
+             if (xml) throw Unsupported{};
+-            if(na>=65536&&nb>=65536){try{return lazy_json_report(View(a,na),View(b,nb),View(id,nid));}catch(const Unsupported&){}}
++            if(na>=8192&&nb>=8192){try{return lazy_json_report(View(a,na),View(b,nb),View(id,nid));}catch(const Unsupported&){}}
+             left.parse(View(a,na),View(id,nid));
+             right.parse(View(b,nb),View(id,nid),&left);
+         } else if (xml) {

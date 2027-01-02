@@ -1,0 +1,166 @@
+{
+  "rowfox-public-main+orjson": {
+    "wins": 59,
+    "med": 2.0024712956130646,
+    "min": 0.9920939400159836,
+    "regressions": [
+      {
+        "id": "finance-vix/json/shuffled/same",
+        "ratio": 0.9920939400159836
+      }
+    ]
+  },
+  "polars+orjson": {
+    "wins": 60,
+    "med": 6.423427254532516,
+    "min": 5.335994423601288,
+    "regressions": []
+  },
+  "rowfox-prior-serialized": {
+    "wins": 25,
+    "med": 0.9942873041945305,
+    "min": 0.7409054958466993,
+    "regressions": [
+      {
+        "id": "s-and-p-500-companies/json/ordered/edit-1",
+        "ratio": 0.9388091425243849
+      },
+      {
+        "id": "s-and-p-500-companies/json/ordered/edit-100",
+        "ratio": 0.8903265306894941
+      },
+      {
+        "id": "s-and-p-500-companies/json/ordered/dense-same-length",
+        "ratio": 0.9959417810213415
+      },
+      {
+        "id": "s-and-p-500-companies/json/ordered/added",
+        "ratio": 0.9274293744561448
+      },
+      {
+        "id": "s-and-p-500-companies/json/ordered/mixed",
+        "ratio": 0.9861218892296828
+      },
+      {
+        "id": "s-and-p-500-companies/json/ordered/duplicate-key",
+        "ratio": 0.9751747967479675
+      },
+      {
+        "id": "s-and-p-500-companies/json/shuffled/same",
+        "ratio": 0.9985812985628473
+      },
+      {
+        "id": "s-and-p-500-companies/json/shuffled/edit-10",
+        "ratio": 0.9474446984165175
+      },
+      {
+        "id": "s-and-p-500-companies/json/shuffled/edit-100",
+        "ratio": 0.8854797404962441
+      },
+      {
+        "id": "s-and-p-500-companies/json/shuffled/dense-same-length",
+        "ratio": 0.9047091193784911
+      },
+      {
+        "id": "s-and-p-500-companies/json/shuffled/missing",
+        "ratio": 0.8476696731012529
+      },
+      {
+        "id": "s-and-p-500-companies/json/shuffled/added",
+        "ratio": 0.9731114186961949
+      },
+      {
+        "id": "finance-vix/json/ordered/same",
+        "ratio": 0.8762437810945275
+      },
+      {
+        "id": "finance-vix/json/ordered/edit-1",
+        "ratio": 0.9555917158272836
+      },
+      {
+        "id": "finance-vix/json/ordered/edit-50",
+        "ratio": 0.980794760461186
+      },
+      {
+        "id": "finance-vix/json/ordered/edit-100",
+        "ratio": 0.9888488686001388
+      },
+      {
+        "id": "finance-vix/json/ordered/missing",
+        "ratio": 0.9874890392447371
+      },
+      {
+        "id": "finance-vix/json/shuffled/same",
+        "ratio": 0.7800054607018796
+      },
+      {
+        "id": "finance-vix/json/shuffled/edit-1",
+        "ratio": 0.8580788222486985
+      },
+      {
+        "id": "finance-vix/json/shuffled/edit-10",
+        "ratio": 0.8838645672763158
+      },
+      {
+        "id": "finance-vix/json/shuffled/edit-50",
+        "ratio": 0.9969743835834275
+      },
+      {
+        "id": "finance-vix/json/shuffled/edit-100",
+        "ratio": 0.9543216244883077
+      },
+      {
+        "id": "finance-vix/json/shuffled/dense-same-length",
+        "ratio": 0.9056360142531513
+      },
+      {
+        "id": "finance-vix/json/shuffled/missing",
+        "ratio": 0.7409054958466993
+      },
+      {
+        "id": "finance-vix/json/shuffled/added",
+        "ratio": 0.9759136775590077
+      },
+      {
+        "id": "finance-vix/json/shuffled/duplicate-key",
+        "ratio": 0.9888413659965384
+      },
+      {
+        "id": "airport-codes/json/ordered/edit-1",
+        "ratio": 0.9495499630979216
+      },
+      {
+        "id": "airport-codes/json/ordered/edit-50",
+        "ratio": 0.999756699793367
+      },
+      {
+        "id": "airport-codes/json/ordered/dense-same-length",
+        "ratio": 0.991478936228132
+      },
+      {
+        "id": "airport-codes/json/ordered/added",
+        "ratio": 0.9723292228963936
+      },
+      {
+        "id": "airport-codes/json/ordered/mixed",
+        "ratio": 0.9689634126383602
+      },
+      {
+        "id": "airport-codes/json/ordered/duplicate-key",
+        "ratio": 0.7986325644947988
+      },
+      {
+        "id": "airport-codes/json/shuffled/same",
+        "ratio": 0.9926328273677195
+      },
+      {
+        "id": "airport-codes/json/shuffled/edit-50",
+        "ratio": 0.996181256511032
+      },
+      {
+        "id": "airport-codes/json/shuffled/dense-same-length",
+        "ratio": 0.9425419502444353
+      }
+    ]
+  }
+}

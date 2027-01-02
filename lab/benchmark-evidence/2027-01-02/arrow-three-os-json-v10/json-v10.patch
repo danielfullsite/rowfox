@@ -1,0 +1,36 @@
+--- combined-serialized-fusedvalid-candidate/rowfox/text_tables.hpp	2027-01-02 01:37:37.326762677 -0600
++++ combined-serialized-sourcebulk-candidate/rowfox/text_tables.hpp	2027-01-02 01:51:52.482114788 -0600
+@@ -867,6 +867,11 @@
+     };
+     auto nonblank=[](View v){if(ascii_only(v))return !blank(v);Owned s(text_value(v,false));Owned trimmed(PyObject_CallMethod(s.p,"strip",nullptr));return PyUnicode_GET_LENGTH(trimmed.p)!=0;};
+     auto row_end=[](View& in){if(in.empty())throw Unsupported{};if(in.front()==']'){in.remove_prefix(1);if(!in.empty())throw Unsupported{};return true;}if(in.front()!=',')throw Unsupported{};in.remove_prefix(1);return false;};
++    // Validate source bytes in one sequential SIMD pass, while the
++    // candidate still validates only newly observed strings. If the bulk
++    // pass cannot prove safety, use the original strict string parser.
++    const bool source_plain=plain_json_bytes(a);
++    auto source_value=[&](View& in){return source_plain?plain_value(in):string_value(in);};
+     take(a,"[");take(b,"[");
+     std::vector<View> keys,prefixes;
+     const char* first=a.data();View first_key;
+@@ -874,10 +879,10 @@
+         if(c>=1000)throw Unsupported{};
+         const char* start=a.data();
+         take(a,c?",\"":"{\"");
+-        View k=string_value(a);take(a,":\"");
++        View k=source_value(a);take(a,":\"");
+         if(!nonblank(k)||std::find(keys.begin(),keys.end(),k)!=keys.end())throw Unsupported{};
+         keys.push_back(k);prefixes.emplace_back(start,a.data()-start);
+-        View v=string_value(a);
++        View v=source_value(a);
+         if(c==0){if(k!=id||!nonblank(v))throw Unsupported{};first_key=v;}
+         if(!a.empty()&&a.front()=='}'){a.remove_prefix(1);break;}
+     }
+@@ -893,7 +898,7 @@
+     bool sorted=true;
+     while(!row_end(a)){
+         if(left.size()>=cap)throw Unsupported{};
+-        View k;View raw=parse(a,[&](size_t c,View v){if(c==0)k=v;});
++        View k;View raw=parse(a,[&](size_t c,View v){if(c==0)k=v;},source_plain);
+         if(!nonblank(k))throw Unsupported{};
+         if(k<=left.back().key)sorted=false;
+         left.push_back({k,raw});

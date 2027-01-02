@@ -1,0 +1,8 @@
+test_reject_null_float_kind_duplicate_and_limit (__main__.StreamBridgeTests.test_reject_null_float_kind_duplicate_and_limit) ... ok
+test_simple (__main__.StreamBridgeTests.test_simple) ... ok
+test_trusted_parquet_batches (__main__.StreamBridgeTests.test_trusted_parquet_batches) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.564s
+
+OK

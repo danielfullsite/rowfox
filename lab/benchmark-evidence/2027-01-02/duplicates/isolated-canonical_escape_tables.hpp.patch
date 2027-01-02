@@ -1,0 +1,59 @@
+--- a/rowfox/canonical_escape_tables.hpp
++++ b/rowfox/canonical_escape_tables.hpp
+@@ -530,6 +530,7 @@
+         }
+     };
+ 
++    bool duplicate_key=false;
+     void parse(View input, View id, const TableViewsT* source=nullptr) {
+         if constexpr (packed) cells.init(input);
+         TextInput in{input};
+@@ -696,11 +697,15 @@
+                 for (size_t i=0;i<records.size();++i) {
+                     while (records[i].rank!=i) {
+                         size_t target=records[i].rank;
+-                        if (records[target].rank==target) throw Unsupported{};
++                        if (records[target].rank==target) {
++                            if constexpr(canonical){duplicate_key=true;return;}
++                            throw Unsupported{};
++                        }
+                         std::swap(records[i],records[target]);
+                     }
+                 }
+             } else check_order(sorted);
++            if(duplicate_key)return;
+             if (!source) {
+                 file_ranks.resize(records.size());
+                 for (size_t i=0;i<records.size();++i)
+@@ -720,7 +725,10 @@
+         if (!sorted) {
+             std::sort(records.begin(),records.end(),[](Record x,Record y){return x.key<y.key;});
+             for (size_t i=1;i<records.size();++i)
+-                if (records[i-1].key==records[i].key) throw Unsupported{};
++                if (records[i-1].key==records[i].key) {
++                    if constexpr(packed&&canonical){duplicate_key=true;return;}
++                    throw Unsupported{};
++                }
+         }
+     }
+ };
+@@ -827,7 +835,18 @@
+         if constexpr (report) {
+             if (xml) throw Unsupported{};
+             left.parse(View(a,na),View(id,nid));
+-            right.parse(View(b,nb),View(id,nid),&left);
++            right.parse(View(b,nb),View(id,nid),left.duplicate_key?nullptr:&left);
++            if constexpr(canonical){
++                if(left.duplicate_key||right.duplicate_key){
++                    if(left.keys!=right.keys)throw Unsupported{};
++                    for(View field:left.keys){
++                        Owned value(text_value(field,false));
++                        Owned trimmed(PyObject_CallMethod(value.p,"strip",nullptr));
++                        if(!PyUnicode_GET_LENGTH(trimmed.p))throw Unsupported{};
++                    }
++                    Py_RETURN_FALSE;
++                }
++            }
+         } else if (xml) {
+             left.parse_xml(View(a,na),View(id,nid));
+             right.parse_xml(View(b,nb),View(id,nid),&left);

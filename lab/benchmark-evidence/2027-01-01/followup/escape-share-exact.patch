@@ -1,0 +1,44 @@
+--- a/rowfox/canonical_escape_tables.hpp
++++ b/rowfox/canonical_escape_tables.hpp
+@@ -564,6 +564,7 @@
+             const size_t offset=cells.size();
+             size_t match_offset=View::npos;
+             uint32_t rank=UINT32_MAX;
++            bool reused=false;
+             for (size_t col=0;;++col) {
+                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
+                 if (records.empty()) {
+@@ -612,6 +613,22 @@
+                         }
+                     }
+                 }
++                if constexpr(packed) {
++                    if(source&&source->records.size()>=4096&&match_offset!=View::npos&&col==key_col){
++                        auto span=source->spans[match_offset/keys.size()];
++                        View rest(start_row,in.v.data()+in.v.size()-start_row);
++                        if(rest.substr(0,span.size())==span){
++                            // Full raw row equality, including field names and the closing brace.
++                            // Share the existing validated record, not a digest or partial prefix.
++                            cells.data.resize(offset);
++                            in.v=rest.substr(span.size());
++                            View key=source->cells[match_offset+key_col];
++                            if(!records.empty()&&key<=records.back().key)sorted=false;
++                            records.push_back({key,match_offset,true,rank});
++                            reused=true;break;
++                        }
++                    }
++                }
+                 // The reference covers all bytes up to and including the
+                 // closing brace. Never reuse a partial field or a digest.
+                 if (match_offset!=View::npos && col-key_col<2 && col+1<keys.size()) {
+@@ -635,6 +652,10 @@
+                 if (in.take("}")) break;
+                 in.expect(",");
+             }
++            if(reused){
++                in.space();if(in.take("]"))break;
++                in.expect(",");in.space();continue;
++            }
+             if (cells.size()-offset!=keys.size() || keys.size()<2 || key_col>=keys.size())
+                 throw Unsupported{};
+             if (!source) spans.emplace_back(start_row,in.v.data()-start_row);

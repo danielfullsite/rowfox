@@ -1,0 +1,41 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -753,19 +753,29 @@
+             }
+         };
+         std::vector<ValueSlot> before_cache(left.keys.size()),after_cache(left.keys.size());
++        // Exact, bounded shared cache for common short values. The
++        // appended report owns cached objects; byte equality is required.
++        std::vector<ValueSlot> short_cache(1024);
++        auto value=[&](View v,ValueSlot& fallback){
++            if(v.size()>8)return fallback.get(v);
++            uint64_t bits=0;if(!v.empty())memcpy(&bits,v.data(),v.size());
++            bits^=uint64_t(v.size())*0x9e3779b97f4a7c15ULL;
++            bits^=bits>>33;bits*=0xff51afd7ed558ccdULL;bits^=bits>>33;
++            return short_cache[bits&1023].get(v);
++        };
+         for (size_t i=0;i<limit;++i) {
+             auto r=refs[i];
+             const auto& x=left.records[r.row];
+-            if (r.row!=last) { row_key=nullptr; last=r.row; }
+-            Owned key(row_key ? (Py_INCREF(row_key),row_key) : text_value(x.key,false));
+-            Owned before(before_cache[r.col].get(left.cells[x.offset+r.col])),
+-                  after(after_cache[r.col].get(right.cells[r.candidate+r.col]));
++            if(r.row!=last){
++                Owned key(text_value(x.key,false));
++                put(shape.p,krow.p,key.p);row_key=key.p;last=r.row;
++            }
++            Owned before(value(left.cells[x.offset+r.col],before_cache[r.col])),
++                  after(value(right.cells[r.candidate+r.col],after_cache[r.col]));
+             Owned item(PyDict_Copy(shape.p));
+-            put(item.p,krow.p,key.p); put(item.p,kfield.p,PyList_GET_ITEM(header,r.col));
+-            put(item.p,kexpected.p,before.p); put(item.p,kactual.p,after.p);
+-            Py_INCREF(item.p);
+-            PyList_SET_ITEM(result.p,i,item.p);
+-            row_key=key.p; // retained by the appended dictionary
++            put(item.p,kfield.p,PyList_GET_ITEM(header,r.col));
++            put(item.p,kexpected.p,before.p);put(item.p,kactual.p,after.p);
++            PyList_SET_ITEM(result.p,i,item.p);item.p=nullptr;
+         }
+     }
+     Py_INCREF(result.p);

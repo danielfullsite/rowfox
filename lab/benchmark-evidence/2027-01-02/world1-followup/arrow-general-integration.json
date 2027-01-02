@@ -1,0 +1,53 @@
+{
+  "scope": "internal integration test; not an external user",
+  "results": [
+    {
+      "engine": "polars",
+      "equivalent_result": "PASS",
+      "edited_result": "FAIL",
+      "finding": {
+        "code": "CHANGED_CELL",
+        "row": [
+          "north",
+          "1"
+        ],
+        "field": "amount",
+        "expected": "20.00",
+        "actual": "20.01"
+      },
+      "decision": "allow equivalent, block changed"
+    },
+    {
+      "engine": "duckdb",
+      "equivalent_result": "PASS",
+      "edited_result": "FAIL",
+      "finding": {
+        "code": "CHANGED_CELL",
+        "row": [
+          "north",
+          "1"
+        ],
+        "field": "amount",
+        "expected": "20.00",
+        "actual": "20.01"
+      },
+      "decision": "allow equivalent, block changed"
+    },
+    {
+      "engine": "pandas",
+      "equivalent_result": "PASS",
+      "edited_result": "FAIL",
+      "finding": {
+        "code": "CHANGED_CELL",
+        "row": [
+          "north",
+          "1"
+        ],
+        "field": "amount",
+        "expected": "20.00",
+        "actual": "20.01"
+      },
+      "decision": "allow equivalent, block changed"
+    }
+  ]
+}

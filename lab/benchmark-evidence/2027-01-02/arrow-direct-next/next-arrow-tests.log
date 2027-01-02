@@ -1,0 +1,8 @@
+test_controls (__main__.ArrowTests.test_controls) ... ok
+test_extreme_int64 (__main__.ArrowTests.test_extreme_int64) ... ok
+test_reject (__main__.ArrowTests.test_reject) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.691s
+
+OK

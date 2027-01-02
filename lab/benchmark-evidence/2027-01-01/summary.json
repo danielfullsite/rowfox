@@ -1,0 +1,93 @@
+[
+  {
+    "run": "holdout-selected-v4.json",
+    "cases": 24,
+    "at_least_3x": 18,
+    "minimum": 2.2621563490903593,
+    "exact_reports": 108,
+    "below_3x": [
+      {
+        "case": "finance-vix/csv/shuffled/same",
+        "ratio": 2.720882649608119
+      },
+      {
+        "case": "finance-vix/csv/shuffled/mixed",
+        "ratio": 2.2621563490903593
+      },
+      {
+        "case": "finance-vix/json/shuffled/mixed",
+        "ratio": 2.6639774541316488
+      },
+      {
+        "case": "airport-codes/csv/shuffled/same",
+        "ratio": 2.4650725240871223
+      },
+      {
+        "case": "airport-codes/csv/shuffled/mixed",
+        "ratio": 2.3818690832201956
+      },
+      {
+        "case": "airport-codes/json/shuffled/mixed",
+        "ratio": 2.895579291353442
+      }
+    ]
+  },
+  {
+    "run": "holdout-postrank-v4.json",
+    "cases": 24,
+    "at_least_3x": 20,
+    "minimum": 2.647678025658197,
+    "exact_reports": 108,
+    "below_3x": [
+      {
+        "case": "finance-vix/csv/shuffled/same",
+        "ratio": 2.926361705723713
+      },
+      {
+        "case": "finance-vix/json/ordered/mixed",
+        "ratio": 2.9809019034928146
+      },
+      {
+        "case": "finance-vix/json/shuffled/mixed",
+        "ratio": 2.647678025658197
+      },
+      {
+        "case": "airport-codes/json/shuffled/mixed",
+        "ratio": 2.779880981023433
+      }
+    ]
+  },
+  {
+    "run": "holdout-jsonrank-v4.json",
+    "cases": 24,
+    "at_least_3x": 18,
+    "minimum": 2.7163046276469527,
+    "exact_reports": 108,
+    "below_3x": [
+      {
+        "case": "finance-vix/csv/shuffled/same",
+        "ratio": 2.7947484343192763
+      },
+      {
+        "case": "finance-vix/csv/shuffled/mixed",
+        "ratio": 2.86942581298907
+      },
+      {
+        "case": "airport-codes/csv/shuffled/same",
+        "ratio": 2.805223764863252
+      },
+      {
+        "case": "airport-codes/csv/shuffled/mixed",
+        "ratio": 2.7163046276469527
+      },
+      {
+        "case": "airport-codes/json/shuffled/same",
+        "ratio": 2.961321105845352
+      },
+      {
+        "case": "airport-codes/json/shuffled/mixed",
+        "ratio": 2.7925641454986128
+      }
+    ]
+  }
+]
