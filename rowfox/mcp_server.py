@@ -65,7 +65,10 @@ def create_server(root: Path):
             raise InvalidInput("Invalid contract structure.")
         for row in spec["checks"]:
             if not isinstance(row,dict):raise InvalidInput("Invalid check.")
-            for prop in ("source","candidate","report","spec"):
+            path_fields=("source","candidate","report","spec")
+            if row.get("kind")=="group_link":
+                path_fields+=("detail","summary")
+            for prop in path_fields:
                 if prop in row:
                     value=row[prop]
                     if not isinstance(value,str) or Path(value).is_absolute() or ".." in Path(value).parts:

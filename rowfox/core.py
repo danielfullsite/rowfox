@@ -671,8 +671,38 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
         except (OSError,ValueError,RuntimeError) as exc:
             raise InvalidInput("Contract path missing or escapes its folder.") from exc
         return p
+    # Only contracts opting into group_link get the shared-byte guard.
+    # Record digests, not parsed tables: this keeps memory bounded by the
+    # usual per-check limits. The final reread is not a filesystem lock.
+    link_fields={"id","kind","detail","summary","by","amount","total"}
+    link_optional={"count","tolerance","detail_sheet","summary_sheet"}
+    linked_names={}
+    for item in checks:
+        if isinstance(item,dict) and item.get("kind")=="group_link":
+            if not link_fields<=set(item) or set(item)-link_fields-link_optional:
+                raise InvalidInput("Unknown or missing group link check fields.")
+            for name in (item["detail"],item["summary"]):
+                target=resolve(name)
+                linked_names[name]=target
+    linked_paths=set(linked_names.values())
+    observed={}
+    def linked_resolve(name):
+        p=resolve(name)
+        if isinstance(name,str) and name in linked_names and linked_names[name]!=p:
+            raise InvalidInput("A linked artifact path changed during verification.")
+        return p
+    def observe(p,sha):
+        if p in linked_paths:
+            if p in observed and observed[p]!=sha:
+                raise InvalidInput("Linked artifact bytes differ between contract checks.")
+            observed[p]=sha
+    def contract_table(name,sheet=None):
+        p=linked_resolve(name)
+        t=read_table(p,sheet)
+        observe(p,t.sha256)
+        return t
     def pinned_table(row):
-        t=read_table(resolve(row["source"]),row.get("source_sheet"))
+        t=contract_table(row["source"],row.get("source_sheet"))
         pin=row["source_sha256"]
         if not isinstance(pin,str) or t.sha256!=pin.lower():
             raise InvalidInput("Source hash differs from the reviewed contract.")
@@ -692,15 +722,37 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
             from .xlsx_integrity import inspect_xlsx
             if not {"id","kind","candidate"}<=set(row) or set(row)-{"id","kind","candidate","require_no_formulas"}:
                 raise InvalidInput("Unknown or missing XLSX integrity check fields.")
-            result=inspect_xlsx(resolve(row["candidate"]),redact,row.get("require_no_formulas",False))
+            candidate=linked_resolve(row["candidate"])
+            result=inspect_xlsx(candidate,redact,row.get("require_no_formulas",False))
+            observe(candidate,result["candidate_sha256"])
             results.append({"id":f"check-{len(results)+1}" if redact else cid,"result":result})
             continue
         if kind in ("json","artifact"):
             prop="assertions" if kind=="json" else "rules"
             if set(row)!={"id","kind","candidate",prop}:
                 raise InvalidInput("Unknown or missing deliverable check fields.")
-            candidate=resolve(row["candidate"])
+            candidate=linked_resolve(row["candidate"])
             result=assert_json(candidate,row[prop],redact) if kind=="json" else assert_artifact(candidate,row[prop],redact)
+            observe(candidate,result["candidate_sha256"])
+            results.append({"id":f"check-{len(results)+1}" if redact else cid,"result":result})
+            continue
+        if kind=="group_link":
+            by=row["by"]
+            if not isinstance(by,list) or not all(isinstance(x,str) for x in by):
+                raise InvalidInput("Group columns must be a list of names.")
+            detail_sheet=row.get("detail_sheet")
+            summary_sheet=row.get("summary_sheet")
+            if any(v is not None and (not isinstance(v,str) or not v) for v in (detail_sheet,summary_sheet)):
+                raise InvalidInput("Group link worksheet names must be nonempty strings.")
+            if linked_resolve(row["detail"])==linked_resolve(row["summary"]) and (
+                    not detail_sheet or not summary_sheet or detail_sheet.casefold()==summary_sheet.casefold()):
+                raise InvalidInput("Group link requires distinct files or distinct explicitly named worksheets.")
+            detail=contract_table(row["detail"],detail_sheet)
+            summary=contract_table(row["summary"],summary_sheet)
+            result=group_compare(detail,summary,by,row["amount"],row["total"],
+                                 row.get("count"),str(row.get("tolerance","0")),redact)
+            result["relationship"]="delivered_detail_to_delivered_summary"
+            result["scope"]="Declared grouped sums and optional counts recomputed from delivered detail; both artifact digests observed. Not source truth, row identity, or semantic review."
             results.append({"id":f"check-{len(results)+1}" if redact else cid,"result":result})
             continue
         base={"id","kind","source","source_sha256"}
@@ -710,12 +762,14 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
             required=base|{"candidate"}
             if not required<=set(row) or set(row)-required-{"key","ordered","numeric","table_index","blank_as_empty","source_sheet"}:
                 raise InvalidInput("Unknown or missing Markdown check fields.")
-            result=verify_markdown(pinned_table(row),resolve(row["candidate"]),key=row.get("key"),ordered=row.get("ordered",False),numeric=row.get("numeric",[]),table_index=row.get("table_index"),blank_as_empty=row.get("blank_as_empty",False),redact=redact)
+            candidate=linked_resolve(row["candidate"])
+            result=verify_markdown(pinned_table(row),candidate,key=row.get("key"),ordered=row.get("ordered",False),numeric=row.get("numeric",[]),table_index=row.get("table_index"),blank_as_empty=row.get("blank_as_empty",False),redact=redact)
+            observe(candidate,result["candidate_sha256"])
         elif kind=="edit":
             required=base|{"candidate","key","changes"}
             if not required<=set(row) or set(row)-required-{"numeric","source_sheet","candidate_sheet"}:
                 raise InvalidInput("Unknown or missing edit check fields.")
-            result=verify_edits(pinned_table(row),read_table(resolve(row["candidate"]),row.get("candidate_sheet")),row["key"],row.get("numeric",[]),row["changes"],redact)
+            result=verify_edits(pinned_table(row),contract_table(row["candidate"],row.get("candidate_sheet")),row["key"],row.get("numeric",[]),row["changes"],redact)
         elif kind=="compare":
             required=base|{"candidate","key"}
             if not required<=set(row) or set(row)-required-{"numeric","tolerance","source_sheet","candidate_sheet"}:
@@ -724,7 +778,7 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
             if not isinstance(nums,list) or not all(isinstance(n,str) for n in nums) or not isinstance(row["key"],(str,list)):
                 raise InvalidInput("Compare key and numeric fields must be column names.")
             t=pinned_table(row)
-            result=compare(t,read_table(resolve(row["candidate"]),row.get("candidate_sheet")),row["key"],nums,str(row.get("tolerance","0")),redact)
+            result=compare(t,contract_table(row["candidate"],row.get("candidate_sheet")),row["key"],nums,str(row.get("tolerance","0")),redact)
         elif kind=="group":
             required=base|{"candidate","by","amount","total"}
             if not required<=set(row) or set(row)-required-{"count","tolerance","source_sheet","candidate_sheet"}:
@@ -732,18 +786,26 @@ def run_contract(path: Path, expected_sha: str | None = None, redact=False):
             by=row["by"]
             if not isinstance(by,list) or not all(isinstance(x,str) for x in by):
                 raise InvalidInput("Group columns must be a list of names.")
-            result=group_compare(pinned_table(row),read_table(resolve(row["candidate"]),row.get("candidate_sheet")),
+            result=group_compare(pinned_table(row),contract_table(row["candidate"],row.get("candidate_sheet")),
                   by,row["amount"],row["total"],row.get("count"),str(row.get("tolerance","0")),redact)
         elif kind=="claims":
             required=base|{"report","spec","spec_sha256"}
             if not required<=set(row) or set(row)-required-{"source_sheet"}:
                 raise InvalidInput("Unknown or missing claims check fields.")
-            t=pinned_table(row);claim_data=read_bytes(resolve(row["spec"]))
+            t=pinned_table(row);spec_path=linked_resolve(row["spec"]);claim_data=read_bytes(spec_path)
             if not isinstance(row["spec_sha256"],str) or hashlib.sha256(claim_data).hexdigest()!=row["spec_sha256"].lower():
                 raise InvalidInput("Claim spec hash differs from the reviewed contract.")
-            result=verify_claims(t,read_bytes(resolve(row["report"])),claim_data,redact)
+            report_path=linked_resolve(row["report"])
+            result=verify_claims(t,read_bytes(report_path),claim_data,redact)
+            observe(spec_path,result["spec_sha256"])
+            observe(report_path,result["report_sha256"])
         else: raise InvalidInput("Unsupported check kind.")
         results.append({"id":f"check-{len(results)+1}" if redact else cid,"result":result})
+    for name,target in linked_names.items():
+        if linked_resolve(name)!=target or target not in observed:
+            raise InvalidInput("Linked artifact was not completely observed.")
+        if hashlib.sha256(read_bytes(target)).hexdigest()!=observed[target]:
+            raise InvalidInput("Linked artifact bytes changed during verification.")
     return {"schema":"reportrift.contract.v1","status":"PASS" if all(x["result"]["status"]=="PASS" for x in results) else "FAIL",
         "contract_sha256":digest,"contract_pin_verified":expected_sha is not None,
         "checks":results,"scope":"Only reviewed manifest checks and pinned source bytes. A contract hash is meaningful only when independently trusted; this is not an attestation, semantic review or sandbox."}
