@@ -15,29 +15,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: reviewed
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: proposed
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: danielfullsite/rowfox@1c169a2ab9c32f1e83c4abb1d464ecf2107b9c69
+      - uses: danielfullsite/rowfox@9f77b6982fb6c3403a877a0b29c056169890a2c5
         with:
-          source: approved.csv
-          candidate: export.csv
+          source: reviewed/approved.csv
+          candidate: proposed/export.csv
           key: id
 ```
 
 To check an Excel export against JSON, replace the last step with this one. Omit the sheet name for a single-sheet file. For an Excel baseline use `source-sheet`.
 
 ```yaml
-      - uses: danielfullsite/rowfox@1c169a2ab9c32f1e83c4abb1d464ecf2107b9c69
+      - uses: danielfullsite/rowfox@9f77b6982fb6c3403a877a0b29c056169890a2c5
         with:
-          source: approved.json
-          candidate: export.xlsx
+          source: reviewed/approved.json
+          candidate: proposed/export.xlsx
           candidate-sheet: Orders
           key: id
 ```
 
-The [action](../action.yml) runs in a temporary environment on Linux. CSV and TSV pairs use the published 0.7.8 wheel. JSON and Excel use the portable code at the pinned Action commit, with openpyxl and et-xmlfile installed only for Excel. They use the [table limits](../rowfox/core.py) of 16 MiB per file and 50,000 data rows. XLSX formulas and errors block comparison. JSON input must be a nonempty array of flat objects with consistent columns. Cell values are redacted. Rowfox does not upload the files. It emits counts, compares cell text literally, ignores row order and requires one nonblank unique key. A difference or invalid input fails the step. If `10` and `10.00` should match, use the [numeric CLI](gate.md) instead.
+The [action](../action.yml) runs in a temporary environment on Linux. CSV and TSV pairs use the published 0.7.8 wheel. JSON and Excel use the portable code at the pinned Action commit, with openpyxl and et-xmlfile installed only for Excel. They use the [table limits](../rowfox/core.py) of 16 MiB per file and 50,000 data rows. XLSX formulas and errors block comparison. JSON input must be a nonempty array of flat objects with consistent columns. Cell values are redacted. Rowfox does not upload the files. It emits counts, ignores row order and requires a nonblank unique key (or combination of keys). Values are literal unless their columns are explicitly selected for exact decimal comparison. A difference or invalid input fails the step.
 
 Use a trusted, independently reviewed baseline. If a contributor can replace both files, a passing comparison alone cannot authorize deployment. The project owner chooses whether to make this check mandatory.
 
@@ -45,9 +51,8 @@ Use a trusted, independently reviewed baseline. If a contributor can replace bot
 
 ## Composite keys and exact decimal columns
 
-Pin a reviewed Action commit that contains these inputs, not the earlier
-commit in the examples above. Add these inputs to the existing
-step's `with:` block:
+Use the reviewed Action commit in the examples above. Configure these fields in
+the workflow builder, or add these inputs to the existing step's `with:` block:
 
 ```yaml
 key: store

@@ -23,8 +23,9 @@ section{min-width:0;border:1px solid var(--line);background:var(--paper);border-
 h2{font-size:19px;margin:0;letter-spacing:-.02em}
 [hidden]{display:none!important}
 label{display:block;font-weight:600;font-size:14px;margin:16px 0 0}
-input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:var(--paper)}
-input{width:100%;margin-top:5px;font:16px monospace}
+input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:var(--paper)}
+input,textarea{width:100%;margin-top:5px;font:16px monospace}
+textarea{resize:vertical;min-height:64px}
 button{font-size:14px;font-weight:650;cursor:pointer}
 button:first-child{background:#ff7035;color:#20130a;border-color:transparent}
 button:disabled{opacity:.45;cursor:default}
@@ -49,7 +50,11 @@ li{margin:.6em 0}
 <label hidden id="sourceBox">Reviewed worksheet (optional)<input id="sourceSheet" autocomplete="off"></label>
 <label>Export in the proposed change<input id="candidate" value="data/export.csv" spellcheck="false" autocomplete="off"></label>
 <label hidden id="candidateBox">Export worksheet (optional)<input id="candidateSheet" autocomplete="off"></label>
-<label>Unique ID column<input id="key" value="id" spellcheck="false" autocomplete="off"></label>
+<label>Primary key column<input id="key" value="id" spellcheck="false" autocomplete="off"></label>
+<label>Additional key columns (optional)<textarea id="additionalKeys" rows="2" spellcheck="false" autocomplete="off" placeholder="invoice&#10;line"></textarea></label>
+<small>One exact column name per line. Together the key columns must uniquely identify a row (up to eight columns).</small>
+<label>Exact decimal columns (optional)<textarea id="numeric" rows="2" spellcheck="false" autocomplete="off" placeholder="amount&#10;tax"></textarea></label>
+<small>Only these columns treat 10 and 10.00 as equal. IDs and all other fields stay literal.</small>
 <small>CSV, TSV, flat JSON or XLSX. Use the same path twice to compare versions of one file. Select a sheet for multi-sheet workbooks.</small>
 <p id="problem" role="alert"></p>
 </section>
@@ -66,18 +71,25 @@ li{margin:.6em 0}
 <li>Save the workflow in <code>.github/workflows/rowfox.yml</code> and open a pull request. GitHub Actions runs it on a hosted Linux runner, subject to your repository settings and quota.</li>
 <li>Try reordering rows, then change a value in a test copy. The first should pass and the second should fail. Restore the correct export before merging.</li>
 </ol>
-<small>Rowfox checks literal values by ID, so 10 and 10.00 differ. Missing or duplicate IDs fail the check. Review the workflow and baseline before trusting a result. Delete the YAML file to remove the check.</small>
+<small>Rowfox checks literal values unless exact decimal comparison is selected for a column. Blank or duplicate row keys fail the check. Review the workflow and baseline before trusting a result. Delete the YAML file to remove the check.</small>
 </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const fields = ['source','candidate','key','sourceSheet','candidateSheet'];
+const fields = ['source','candidate','key','additionalKeys','numeric','sourceSheet','candidateSheet'];
 const quote = s => "'" + s.replaceAll("'", "''") + "'";
+// Newline-delimited fields become literal YAML block scalars. Explicit
+// indentation preserves leading spaces in exact header names.
+const lines = value => value === '' ? [] : value.replaceAll('\r\n','\n').replace(/\n$/,'').split('\n');
+const block = (name,columns) => columns.length ?
+  ['          '+name+': |2-',...columns.map(c=>'            '+c)] : [];
 function build() {
   const values = Object.fromEntries(fields.map(k => [k,$(k).value]));
   const {source,candidate,key} = values;
   const sheets = [];
-  const active = [source,candidate,key];
+  const additional = lines(values.additionalKeys);
+  const numeric = lines(values.numeric);
+  const active = [source,candidate,key,...additional,...numeric];
   let problem = '';
   for (const name of ['source','candidate']) {
     const path = values[name];
@@ -90,7 +102,12 @@ function build() {
     if (excel) active.push(sheet);
     if (excel && sheet) sheets.push('          '+name+'-sheet: '+quote(sheet));
   }
-  if (!key.trim()) problem = 'Enter a unique ID column.';
+  if (!key.trim()) problem = 'Enter a primary key column.';
+  if (additional.length > 7) problem = 'Use at most eight key columns in total.';
+  if ([...additional,...numeric].some(c=>!c.trim()))
+    problem = 'Remove blank lines from column lists.';
+  if (new Set([key,...additional,...numeric]).size !== 1+additional.length+numeric.length)
+    problem = 'Key and decimal columns must be distinct; remove duplicate names.';
   if (active.some(v=>v.includes('${{') || /[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(v)))
     problem = 'Use plain text without control characters or GitHub expressions.';
   $('problem').textContent = problem;
@@ -118,11 +135,13 @@ function build() {
     '      - uses: actions/setup-python@v5',
     '        with:',
     "          python-version: '3.12'",
-    '      - uses: danielfullsite/rowfox@1c169a2ab9c32f1e83c4abb1d464ecf2107b9c69',
+    '      - uses: danielfullsite/rowfox@9f77b6982fb6c3403a877a0b29c056169890a2c5',
     '        with:',
     '          source: '+quote('reviewed/'+source),
     '          candidate: '+quote('proposed/'+candidate),
     '          key: '+quote(key),
+    ...block('additional-keys',additional),
+    ...block('numeric',numeric),
     ...sheets,''
   ].join('\n');
 }
