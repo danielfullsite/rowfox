@@ -1,0 +1,32 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -810,7 +810,28 @@
+     if(!plain_json_bytes(a)||!plain_json_bytes(b))throw Unsupported{};
+     struct Row{View key,raw;};
+     auto take=[](View& in,View token){TextInput checked{in};if(!checked.take(token))throw Unsupported{};in=checked.v;};
+-    auto string_value=[](View& in){size_t n=in.find('"');if(n==View::npos)throw Unsupported{};View v=in.substr(0,n);in.remove_prefix(n+1);return v;};
++    auto string_value=[](View& in){
++        size_t n=View::npos;
++#if defined(__SSE2__) || defined(_M_X64)
++        if(in.size()>=16){
++            auto block=_mm_loadu_si128(reinterpret_cast<const __m128i*>(in.data()));
++            unsigned mask=unsigned(_mm_movemask_epi8(_mm_cmpeq_epi8(block,_mm_set1_epi8('"'))));
++            if(mask){
++#if defined(__GNUC__)
++                n=__builtin_ctz(mask);
++#else
++                n=0;while(!(mask&1)){mask>>=1;++n;}
++#endif
++            }else{
++                size_t rest=in.find('"',16);
++                n=rest;
++            }
++        }else
++#endif
++        n=in.find('"');
++        if(n==View::npos)throw Unsupported{};
++        View v=in.substr(0,n);in.remove_prefix(n+1);return v;
++    };
+     auto nonblank=[](View v){if(ascii_only(v))return !blank(v);Owned s(text_value(v,false));Owned trimmed(PyObject_CallMethod(s.p,"strip",nullptr));return PyUnicode_GET_LENGTH(trimmed.p)!=0;};
+     auto row_end=[](View& in){if(in.empty())throw Unsupported{};if(in.front()==']'){in.remove_prefix(1);if(!in.empty())throw Unsupported{};return true;}if(in.front()!=',')throw Unsupported{};in.remove_prefix(1);return false;};
+     take(a,"[");take(b,"[");

@@ -1,0 +1,21 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -887,9 +887,16 @@
+             while(slots[pos]!=UINT32_MAX&&probes<32){pos=(pos+1)&(n-1);++probes;}
+             if(slots[pos]!=UINT32_MAX){slots.clear();return;}slots[pos]=uint32_t(i);}
+     };
++    size_t hint=0;
+     auto lookup=[&](View k,size_t ordinal){
+-        if(ordinal<left.size()&&left[ordinal].key==k)return uint32_t(ordinal);
+-        if(!attempted){attempted=true;build();}
++        if(ordinal<left.size()&&left[ordinal].key==k){hint=ordinal+1;return uint32_t(ordinal);}
++        // Adjacent sorted ranks remain exact after an insertion/deletion.
++        // Disable the hint once we need the general shuffled-key index.
++        if(!attempted){
++            if(hint<left.size()&&left[hint].key==k)return uint32_t(hint++);
++            if(hint+1<left.size()&&left[hint+1].key==k){hint+=2;return uint32_t(hint-1);}
++            attempted=true;build();
++        }
+         if(!slots.empty()){
+             size_t pos=std::hash<View>{}(k)&(slots.size()-1);
+             for(size_t n=0;n<=32;++n){uint32_t i=slots[pos];if(i==UINT32_MAX)return UINT32_MAX;if(left[i].key==k)return i;pos=(pos+1)&(slots.size()-1);}
