@@ -14,8 +14,8 @@ on:
       native_release_version:
         description: Existing PyPI release for native wheels only
         type: choice
-        options: ['0.7.7', '0.7.6', '0.7.5']
-        default: '0.7.7'
+        options: ['0.7.8', '0.7.7', '0.7.6', '0.7.5']
+        default: '0.7.8'
       native_windows_only:
         description: Retry only the Windows native platform
         type: boolean
@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rowfox-registry-publish-${{ inputs.publish_native_wheels && inputs.native_release_version || '0.7.7' }}
+  group: rowfox-registry-publish-${{ inputs.publish_native_wheels && inputs.native_release_version || '0.7.8' }}
   cancel-in-progress: false
 
 jobs:
@@ -185,7 +185,7 @@ jobs:
           import hashlib, json, os, pathlib, re, tarfile, urllib.parse, urllib.request
           expected = os.environ["EXPECTED_SDIST_SHA256"]
           version = os.environ["ROWFOX_NATIVE_VERSION"]
-          assert version in {"0.7.5","0.7.6","0.7.7"} and re.fullmatch(r"[0-9a-f]{64}",expected)
+          assert version in {"0.7.5","0.7.6","0.7.7","0.7.8"} and re.fullmatch(r"[0-9a-f]{64}",expected)
           metadata = json.load(urllib.request.urlopen(f"https://pypi.org/pypi/rowfox/{version}/json", timeout=30))
           assert metadata["info"]["version"] == version
           assert metadata["info"]["project_urls"]["Repository"] == "https://github.com/danielfullsite/rowfox"
@@ -208,7 +208,8 @@ jobs:
           CIBW_BUILD: ${{ matrix.abi && format('{0}-win_amd64', matrix.abi) || format('cp310-{0} cp311-{0} cp312-{0} cp313-{0} cp314-{0}', matrix.pattern) }}
           CIBW_ARCHS: ${{ matrix.arch }}
           CIBW_ENVIRONMENT: PYTHONUTF8=1
-          CIBW_TEST_SOURCES: tests/test_gate_quoted.py tests/test_gate_random.py tests/test_gate_native_composite.py tests/test_gate_indexed_text.py ${{ inputs.native_release_version == '0.7.7' && 'tests/test_json_pair.py tests/test_text_tables.py' || '' }}
+          CIBW_TEST_SOURCES: tests/test_gate_quoted.py tests/test_gate_random.py tests/test_gate_native_composite.py tests/test_gate_indexed_text.py ${{ (inputs.native_release_version == '0.7.7' || inputs.native_release_version == '0.7.8') && 'tests/test_json_pair.py tests/test_text_tables.py' || '' }}
+          CIBW_TEST_REQUIRES: openpyxl==3.1.5
           CIBW_TEST_COMMAND: >-
             python -c "from rowfox.gate import _scan; assert _scan is not None and hasattr(_scan, 'run_multi')" &&
             python -m unittest discover -s tests -p "test_gate_*.py" -v &&

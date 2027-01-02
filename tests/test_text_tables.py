@@ -119,7 +119,16 @@ class TextTables(unittest.TestCase):
 
     @unittest.skipUnless(openpyxl and core._text_table, "optional native Excel")
     def test_xml_entities_decoded_once(self):
-        vals = ["a & b", "a < b", "a > b", "&lt;", "&amp;", "Zoë 🦊", "County [3]", "x]]y"]
+        vals = [
+            "a & b",
+            "a < b",
+            "a > b",
+            "&lt;",
+            "&amp;",
+            "Zoë 🦊",
+            "County [3]",
+            "x]]y",
+        ]
         self.workbook([["key", "name"]] + [[str(i), v] for i, v in enumerate(vals)])
         self.parity()
         actual = core.read_table(self.path)
@@ -130,3 +139,62 @@ class TextTables(unittest.TestCase):
             core._inline_rows(raw.replace(b"a &amp; b", b"a &unknown; b"))
         )
         self.assertIsNone(core._inline_rows(raw.replace(b"a &amp; b", b"a &#38; b")))
+
+    @unittest.skipUnless(openpyxl and core._text_table, "native Excel")
+    def test_workbook_pair_parity(self):
+        rng = random.Random(78)
+        target = self.path.with_name("source.xlsx")
+        header = ["name", "id", "value"]
+        rows = [["A & B", str(i), "value"] for i in range(15)]
+        self.workbook([header, *rows])
+        target.write_bytes(self.path.read_bytes())
+
+        def check():
+            def compare():
+                try:
+                    return core.compare_files(target, self.path, "id", [])
+                except core.InvalidInput as exc:
+                    return str(exc)
+
+            actual = compare()
+            with patch.object(core, "_text_table", None):
+                self.assertEqual(actual, compare())
+
+        self.assertIsNotNone(
+            core._xlsx_delta(target.read_bytes(), target.read_bytes(), b"id")
+        )
+        check()
+        for i in range(30):
+            other = [r.copy() for r in rows]
+            if i % 2:
+                rng.shuffle(other)
+            other[i % len(rows)][2] = ["á", "Q<3", "A & B", "x]]", "🐈"][i % 5]
+            if i % 3 == 0:
+                other.pop()
+            if i % 4 == 0:
+                other.append(["new", "new", "y"])
+            self.workbook([header, *other])
+            check()
+
+        for value in ["=1+2", "#REF!", None, 0, 1.2]:
+            self.workbook([header, ["x", "0", value]])
+            check()
+        self.workbook([header, *rows], True)
+        check()
+        with zipfile.ZipFile(target) as z:
+            entries = {n: z.read(n) for n in z.namelist()}
+        for old, new in (
+            (b'r="B2"', b'r="A2"'),
+            (b'r="B2"', b'r="B4"'),
+            (b'<row r="2">', b'<row r="1">'),
+            (b"A &amp; B", b"A &unknown; B"),
+            (b"<t>1</t>", b"<t>0</t>"),
+            (b"<t>1</t>", "<t>\u2003</t>".encode()),
+        ):
+            with zipfile.ZipFile(self.path, "w") as z:
+                for name, payload in entries.items():
+                    if name == "xl/worksheets/sheet1.xml":
+                        self.assertIn(old, payload)
+                        payload = payload.replace(old, new, 1)
+                    z.writestr(name, payload)
+            check()

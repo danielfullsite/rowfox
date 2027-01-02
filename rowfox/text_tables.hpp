@@ -24,6 +24,25 @@ struct TextInput {
         non_ascii=false;
         if (!xml) { space(); expect("\""); }
         size_t i=0;
+#if defined(__SSE2__) || defined(_M_X64)
+        // Skip validated blocks of plain ASCII, without reading past the input.
+        if (!xml) {
+            while (v.size()-i>=16) {
+                const auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(v.data()+i));
+                auto stop=_mm_or_si128(_mm_cmplt_epi8(chunk,_mm_set1_epi8(32)),
+                                       _mm_cmpeq_epi8(chunk,_mm_set1_epi8(92)));
+                stop=_mm_or_si128(stop,_mm_cmpeq_epi8(chunk,_mm_set1_epi8(34)));
+                unsigned mask=unsigned(_mm_movemask_epi8(stop));
+                if (!mask) { i+=16; continue; }
+#if defined(__GNUC__)
+                i+=__builtin_ctz(mask);
+#else
+                while (!(mask&1)) { mask>>=1; ++i; }
+#endif
+                break;
+            }
+        }
+#endif
         while (i<v.size() && v[i]!=(xml?'<':'"')) {
             unsigned char c=v[i++];
             non_ascii |= c>=128;
@@ -193,20 +212,103 @@ static PyObject* json_pair(PyObject*, PyObject* args) {
 
 // Exact, single-key comparisons can keep string views into both immutable
 // inputs. Decode only the header, non-ASCII strings and reported differences.
-struct JsonViews {
+struct TableViews {
     struct Record { View key; size_t offset; };
     Fields keys, prefixes, cells;
     std::vector<Record> records;
 
-    void parse(View input, View id) {
+    // Own decoded entity values for the entire comparison, including sorting.
+    std::deque<std::string> decoded;
+    Fields spans;
+
+    void parse_xml(View input, View id, const TableViews* source=nullptr) {
+        TextInput in{input};
+        size_t key_col=1000;
+        bool sorted=true;
+        for (size_t n=0;!in.v.empty();++n) {
+            if (n>50000 || cells.size()+keys.size()>1000000) throw Unsupported{};
+            const char* start=in.v.data();
+            const size_t offset=cells.size();
+            // A full validated row includes every cell address and its row
+            // number. Only reuse rows with an identical decoded schema.
+            if (source && n && n<=source->spans.size() &&
+                    in.take(source->spans[n-1])) {
+                auto first=source->cells.begin()+offset;
+                cells.insert(cells.end(),first,first+keys.size());
+            } else {
+                auto number=std::to_string(n+1);
+                in.expect("<row r=\""); in.expect(number); in.expect("\">");
+                size_t col=0;
+                do {
+                    if (col>=1000) throw Unsupported{};
+                    in.expect("<c r=\"");
+                    char letters[3]; size_t pos=3;
+                    for (size_t k=col+1;k;k=(k-1)/26)
+                        letters[--pos]=char('A'+(k-1)%26);
+                    in.expect(View(letters+pos,3-pos)); in.expect(number);
+                    in.expect("\" t=\"inlineStr\"><is><t>");
+                    View cell=in.text(true);
+                    if (in.non_ascii || cell.find('&')!=View::npos) {
+                        Owned value(text_value(cell,true));
+                        if (n && col==key_col) {
+                            Owned trimmed(PyObject_CallMethod(value.p,"strip",nullptr));
+                            if (!PyUnicode_GET_LENGTH(trimmed.p)) throw Unsupported{};
+                        }
+                        auto* raw=PyUnicode_AsUTF8(value.p);
+                        if (!raw) throw std::bad_alloc();
+                        decoded.emplace_back(raw);
+                        cell=decoded.back();
+                    }
+                    if (!n) {
+                        if (cell==id) key_col=col;
+                        keys.push_back(cell);
+                    } else cells.push_back(cell);
+                    ++col;
+                } while (!in.take("</row>"));
+                if (col!=keys.size() || col<2 || key_col>=col) throw Unsupported{};
+                if (!n) {
+                    if (source && keys!=source->keys) throw Unsupported{};
+                    size_t estimate=std::min<size_t>(50000,input.size()/(col*45));
+                    cells.reserve(std::min<size_t>(estimate*col,1000000));
+                    records.reserve(estimate);
+                    continue;
+                }
+                if (!source) spans.emplace_back(start,in.v.data()-start);
+            }
+            View key=cells[offset+key_col];
+            if (key.empty() || (key.front()==' ' && blank(key))) throw Unsupported{};
+            if (!records.empty() && key<=records.back().key) sorted=false;
+            records.push_back({key,offset});
+        }
+        if (records.empty()) throw Unsupported{};
+        check_order(sorted);
+    }
+
+    void parse(View input, View id, const TableViews* source=nullptr) {
         TextInput in{input};
         in.space(); in.expect("["); in.space();
         size_t key_col=1000;
         bool sorted=true;
         for (;;) {
             if (records.size()>=50000) throw Unsupported{};
+            const char* start_row=in.v.data();
+            const size_t n=records.size();
+            if (source && n && n<source->spans.size() && in.take(source->spans[n])) {
+                const size_t offset=cells.size();
+                if (offset+keys.size()>1000000) throw Unsupported{};
+                auto first=source->cells.begin()+offset;
+                cells.insert(cells.end(),first,first+keys.size());
+                View key=cells[offset+key_col];
+                if (key<=records.back().key) sorted=false;
+                records.push_back({key,offset});
+                in.space();
+                if (in.take("]")) break;
+                in.expect(","); in.space();
+                continue;
+            }
             in.expect("{"); in.space();
             const size_t offset=cells.size();
+            const Record* match=nullptr;
             for (size_t col=0;;++col) {
                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
                 if (records.empty()) {
@@ -232,12 +334,39 @@ struct JsonViews {
                     }
                 }
                 cells.push_back(cell);
+                if (source && !records.empty() && col==key_col) {
+                    // Try the same position first, then the sorted key index.
+                    const size_t n=records.size();
+                    if (n<source->records.size() && source->records[n].key==cell)
+                        match=&source->records[n];
+                    else if (keys.size()>=4) {
+                        auto it=std::lower_bound(source->records.begin(),source->records.end(),cell,
+                            [](const Record& r,View k){return r.key<k;});
+                        if (it!=source->records.end() && it->key==cell) match=&*it;
+                    }
+                }
+                // The reference covers all bytes up to and including the
+                // closing brace. Never reuse a partial field or a digest.
+                if (match && col-key_col<2 && col+1<keys.size()) {
+                    View prev=source->cells[match->offset+col];
+                    View span=source->spans[match->offset/keys.size()];
+                    const char* tail=prev.data()+prev.size()+1;
+                    View suffix(tail,size_t(span.data()+span.size()-tail));
+                    if (in.take(suffix)) {
+                        if (cells.size()+keys.size()-col-1>1000000) throw Unsupported{};
+                        auto first=source->cells.begin()+match->offset;
+                        cells.insert(cells.end(),first+col+1,first+keys.size());
+                        break;
+                    }
+                }
                 if (in.take("}")) break;
                 in.expect(",");
             }
             if (cells.size()-offset!=keys.size() || keys.size()<2 || key_col>=keys.size())
                 throw Unsupported{};
+            if (!source) spans.emplace_back(start_row,in.v.data()-start_row);
             if (records.empty()) {
+                if (source && keys!=source->keys) throw Unsupported{};
                 size_t first_size=input.size()-in.v.size();
                 size_t estimate=std::min<size_t>(50000,1+input.size()/first_size);
                 records.reserve(estimate);
@@ -253,6 +382,10 @@ struct JsonViews {
         }
         in.space();
         if (!in.v.empty()) throw Unsupported{};
+        check_order(sorted);
+    }
+
+    void check_order(bool sorted) {
         if (!sorted) {
             std::sort(records.begin(),records.end(),[](Record x,Record y){return x.key<y.key;});
             for (size_t i=1;i<records.size();++i)
@@ -261,14 +394,19 @@ struct JsonViews {
     }
 };
 
-static PyObject* json_changes(PyObject*,PyObject* args) {
+static PyObject* table_changes(PyObject* args,bool xml) {
     const char *a,*b,*id;
     Py_ssize_t na,nb,nid;
     if (!PyArg_ParseTuple(args,"y#y#y#",&a,&na,&b,&nb,&id,&nid)) return nullptr;
     try {
-        JsonViews left,right;
-        left.parse(View(a,na),View(id,nid));
-        right.parse(View(b,nb),View(id,nid));
+        TableViews left,right;
+        if (xml) {
+            left.parse_xml(View(a,na),View(id,nid));
+            right.parse_xml(View(b,nb),View(id,nid),&left);
+        } else {
+            left.parse(View(a,na),View(id,nid));
+            right.parse(View(b,nb),View(id,nid),&left);
+        }
         if (left.keys!=right.keys) throw Unsupported{};
         Owned header(PyList_New(0)), missing(PyList_New(0)), added(PyList_New(0)), changes(PyList_New(0));
         auto append=[](PyObject* list,View v) {
@@ -304,5 +442,9 @@ static PyObject* json_changes(PyObject*,PyObject* args) {
                              added.p,changes.p,Py_ssize_t(changed),Py_ssize_t(total));
     } catch (Unsupported&) { Py_RETURN_NONE; }
       catch (const std::bad_alloc&) { return PyErr_NoMemory(); }
-      catch (...) { return PyErr_Format(PyExc_RuntimeError,"JSON comparison failed"); }
+      catch (...) { return PyErr_Format(PyExc_RuntimeError,"Table comparison failed"); }
 }
+
+
+static PyObject* json_changes(PyObject*,PyObject* args) { return table_changes(args,false); }
+static PyObject* inline_changes(PyObject*,PyObject* args) { return table_changes(args,true); }

@@ -142,3 +142,19 @@ class PairedJson(unittest.TestCase):
         b = b'[{"id":"2","v":"z"},{"id":"1","v":"x"}]'
         with patch("rowfox._scan.json_pair", side_effect=AssertionError):
             self.check(a, b, key="id", numeric=[])
+
+    def test_simd_boundaries_and_shared_suffix(self):
+        for length in range(0, 67):
+            rows = [
+                {"id": str(i), "label": "a" * length, "v": "東京", "other": "42"}
+                for i in range(4)
+            ]
+            left = json.dumps(rows, ensure_ascii=False).encode()
+            rows[2]["label"] += "x"
+            rows.reverse()
+            right = json.dumps(rows, ensure_ascii=False).encode()
+            self.check(left, right, key="id", numeric=[])
+            for bad in (b"\x01", b"\xff", b"\\u0000"):
+                self.check(
+                    left, right.replace(b'x"', bad + b'"', 1), key="id", numeric=[]
+                )

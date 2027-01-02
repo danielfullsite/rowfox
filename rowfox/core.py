@@ -8,6 +8,7 @@ import os
 import json
 import re
 import zipfile
+from functools import lru_cache
 from dataclasses import dataclass
 from decimal import Decimal, localcontext, InvalidOperation
 from pathlib import Path
@@ -114,18 +115,22 @@ except ImportError:
     _text_table = None
 
 
-def _inline_rows(payload):
+def _inline_parts(payload):
     """Recognize a single, dense inline-string grid. Parse its XML envelope too."""
-    if _text_table is None or not payload.startswith(b'<worksheet ') or b'<!' in payload or b'<?' in payload:
+    if _text_table is None or not payload.startswith(b'<worksheet '):
         return None
     start = payload.find(b'<sheetData>')
-    end = payload.find(b'</sheetData>')
+    end = payload.rfind(b'</sheetData>')
     if start < 0 or end <= start:
         return None
     start += len(b'<sheetData>')
     if start + len(payload) - end > 65536:
         return None
     envelope = payload[:start] + payload[end:]
+    # The native grammar consumes every byte of the grid and rejects markup
+    # inside values. Only the bounded envelope goes through an XML parser.
+    if b'<!' in envelope or b'<?' in envelope:
+        return None
     root = ET.fromstring(envelope)
     ns = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
     grids = list(root.iter(ns + 'sheetData'))
@@ -133,6 +138,14 @@ def _inline_rows(payload):
         return None
     if any(e.tag.rsplit('}', 1)[-1] in ('row', 'c', 'f') for e in root.iter()):
         return None
+    return start, end, envelope
+
+
+def _inline_rows(payload):
+    parts = _inline_parts(payload)
+    if parts is None:
+        return None
+    start, end, envelope = parts
     grid = _text_table(payload[start:end], True)
     if grid is not None:
         return grid, envelope
@@ -207,17 +220,127 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
     return _read_data(path, read_bytes(path), sheet)
 
 
+def _dense_sheet(data):
+    """Extract a single inline worksheet and its bounded, uncompressed metadata."""
+    name = "xl/worksheets/sheet1.xml"
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        entries = archive.infolist()
+        if (len(entries) > 32 or sum(i.file_size for i in entries) > MAX_ZIP_BYTES
+                or any(i.flag_bits & 1 for i in entries)
+                or len({i.filename for i in entries}) != len(entries)
+                or sum(i.file_size for i in entries if i.filename != name) > 65536
+                or [i.filename for i in entries if i.filename.startswith("xl/worksheets/")] != [name]):
+            return None
+        payload = archive.read(name)
+        parts = _inline_parts(payload)
+        if parts is None:
+            return None
+        start, end, envelope = parts
+        metadata = {i.filename: archive.read(i) for i in entries if i.filename != name}
+        metadata[name] = envelope
+        return payload[start:end], metadata
+
+
+@lru_cache(maxsize=1)
+def _default_metadata():
+    """Generate one reference layout in RAM. Never cache input files or user metadata."""
+    from openpyxl import Workbook
+    from openpyxl.writer.excel import ExcelWriter
+
+    class MetadataWriter(ExcelWriter):
+        def write_worksheet(self, ws):
+            # Register the empty sheet without creating any temporary files.
+            self.manifest.append(ws)
+
+    book = Workbook()
+    book.active.title = "RowfoxReference"
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        MetadataWriter(book, archive).write_data()
+    with zipfile.ZipFile(stream) as archive:
+        return {name: archive.read(name) for name in archive.namelist()}
+
+
+def _default_layout(meta):
+    """Fast path only for one ordinary sheet with default workbook metadata."""
+    from openpyxl.packaging.core import DocumentProperties
+
+    template = _default_metadata()
+    sheet = "xl/worksheets/sheet1.xml"
+    if meta.keys() != template.keys() | {sheet}:
+        return False
+    for name, expected in template.items():
+        value = meta[name]
+        if name == "xl/workbook.xml":
+            value = re.sub(rb'<sheet name="[A-Za-z0-9_ .-]{1,31}" ',
+                           b'<sheet name="RowfoxReference" ', value, count=1)
+        elif name == "docProps/core.xml":
+            if b"<!" in value or b"\x00" in value or not value.startswith(b"<cp:coreProperties "):
+                return False
+            DocumentProperties.from_tree(ET.fromstring(value))
+            continue
+        if value != expected:
+            return False
+    # The grid grammar already verified each cell. Dimension metadata and
+    # nonstandard sheet features must go through the ordinary workbook reader.
+    envelope = meta[sheet]
+    return (envelope.startswith(b'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">')
+            and envelope.count(b"xmlns") == 1 and b"dimension" not in envelope
+            and b"sheetData></sheetData>" in envelope)
+
+
+def _xlsx_delta(a, b, key):
+    from . import _scan
+    if not hasattr(_scan, "inline_changes"):
+        return None
+    try:
+        left, right = _dense_sheet(a), _dense_sheet(b)
+        if not left or not right:
+            return None
+        delta = _scan.inline_changes(left[0], right[0], key)
+        if delta is None:
+            return None
+        # Validate workbook relationships and dimensions with openpyxl.
+        # Only share validation for byte-identical metadata in this pair.
+        name = "xl/worksheets/sheet1.xml"
+        books = [(a, left[1])]
+        if left[1] != right[1]:
+            books.append((b, right[1]))
+        for data, meta in books:
+            if _default_layout(meta):
+                continue
+            wb = _open_tables(data, {name: (None, meta[name])})
+            try:
+                if len(wb.sheetnames) != 1:
+                    return None
+                ws = wb[wb.sheetnames[0]]
+                if (getattr(ws, "_worksheet_path", None) != name or
+                        (ws.max_row and ws.max_row > MAX_ROWS+1) or
+                        (ws.max_column and ws.max_column > MAX_COLS)):
+                    return None
+            finally:
+                wb.close()
+        return delta
+    except (ValueError, KeyError, OSError, RuntimeError, ImportError, TypeError,
+            AttributeError, IndexError, ET.ParseError, zipfile.BadZipFile):
+        # The regular path converts workbook errors into InvalidInput.
+        return None
+
+
 def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
                   source_sheet=None, candidate_sheet=None):
     """Read both snapshots exactly once. Shared rows stay private to this comparison."""
     source, candidate = Path(source), Path(candidate)
-    if (source.suffix.lower() == candidate.suffix.lower() == ".json"
+    if (source.suffix.lower() == candidate.suffix.lower()
+            and source.suffix.lower() in (".json", ".xlsx")
             and source_sheet is None and candidate_sheet is None and _text_table):
         from . import _scan
         a, b = read_bytes(source), read_bytes(candidate)
+        excel = source.suffix.lower() == ".xlsx"
         if (hasattr(_scan, "json_changes") and not redact and type(key) is str
                 and key.strip() and not numeric and tolerance == "0"):
-            delta = _scan.json_changes(a, b, key.encode("utf8", "surrogatepass"))
+            encoded = key.encode("utf8", "surrogatepass")
+            delta = _xlsx_delta(a, b, encoded) if excel else _scan.json_changes(a, b, encoded)
             if delta is not None:
                 header, na, nb, missing, added, cells, changed, count = delta
                 names(header)
@@ -231,7 +354,7 @@ def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
                 return _report(hashlib.sha256(a).hexdigest(), hashlib.sha256(b).hexdigest(),
                                na, nb, missing, added, changed, findings,
                                count + len(missing) + len(added), [], "0", [key], False)
-        pair = _scan.json_pair(a,b) if hasattr(_scan, "json_pair") else None
+        pair = _scan.json_pair(a,b) if not excel and hasattr(_scan, "json_pair") else None
         if pair is not None:
             left, right = (Table(names(cols), rows, hashlib.sha256(raw).hexdigest(), "json")
                            for (cols,rows),raw in zip(pair,(a,b)))
@@ -297,12 +420,13 @@ def _read_data(path, data, sheet):
                 for entry in info:
                     if entry.filename.startswith("xl/worksheets/") and entry.filename.endswith(".xml"):
                         payload=z.read(entry)
-                        if b"<!DOCTYPE" in payload.upper() or b"<!ENTITY" in payload.upper():
-                            raise InvalidInput("XLSX DTDs/entities unsupported.")
                         grid = _inline_rows(payload) if not fast else None
                         if grid is not None:
                             fast[entry.filename] = grid
                             continue
+                        upper = payload.upper()
+                        if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
+                            raise InvalidInput("XLSX DTDs/entities unsupported.")
                         parser = ET.XMLParser(target=_SheetBounds())
                         parser.feed(payload)
                         parser.close()
@@ -372,7 +496,6 @@ def index_rows(table: Table, key: str | list[str]):
 
 def compare(source: Table, candidate: Table, key: str | list[str], numeric: list[str], tolerance: str="0", redact=False):
     """Exact keyed comparison with bounded diagnostics and streaming decimal totals."""
-    from functools import lru_cache
     keys=key_columns(key); keyset=set(keys)
     if keyset.intersection(numeric): raise InvalidInput("Key must be nonnumeric and compared exactly.")
     if len(set(numeric)) != len(numeric): raise InvalidInput("Duplicate numeric column option.")

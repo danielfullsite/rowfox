@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.8
+- Compare dense inline-text workbooks by key without building dictionaries for every cell. Check complete row and cell coordinates and preserve the regular openpyxl reader for other layouts.
+- Compare flat JSON text directly, including reorders and large changes. Reuse only byte-identical validated sections and keep the complete diagnostic counts.
+- Exercise native Excel parity and JSON truncation, malformed inputs, and reordered keys in CI.
+
 ## 0.7.7
 - Compare JSON files with a native paired reader. Reuse matching objects only after full byte equality and schema checks. Retain separate file hashes and independent key validation.
 - Read dense inline-text Excel sheets faster. Reject duplicate archive entries and ambiguous cell coordinates. Other layouts use the portable reader.
