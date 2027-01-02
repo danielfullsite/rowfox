@@ -6,3 +6,4 @@ include skills/rowfox/SKILL.md
 include lab/competitive.py lab/real_world.py lab/delivery.py lab/launch_score.py lab/pilot_score.py
 include lab/data/README.md lab/data/seattle-weather.csv
 include rowfox/_scale.cpp
+include rowfox/scale_decimal.hpp

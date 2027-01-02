@@ -63,8 +63,12 @@ jobs:
         env:
           ROWFOX_SCALE_EXPERIMENTAL: '1'
       - run: python -c "from rowfox import _scale; assert _scale"
-      - run: python -m unittest discover -s tests -p test_scale.py -v
+      - run: python -m unittest discover -s tests -p 'test_scale*.py' -v
       - run: |
           g++ -O3 -std=c++17 lab/scale_api/fixture.cpp -o "$RUNNER_TEMP/rowfox-scale-fixture"
           ulimit -n 64
           PYTHONPATH=. python lab/scale_api/verify.py --rows 1000000 --fixture "$RUNNER_TEMP/rowfox-scale-fixture" --scratch "$RUNNER_TEMP"
+      - run: |
+          g++ -O3 -std=c++17 lab/scale_numeric/fixture.cpp -o "$RUNNER_TEMP/rowfox-numeric-fixture"
+          ulimit -n 64
+          PYTHONPATH=. python lab/scale_numeric/verify.py --rows 1000000 --fixture "$RUNNER_TEMP/rowfox-numeric-fixture" --scratch "$RUNNER_TEMP" --output "$RUNNER_TEMP/rowfox-numeric-proof.json"

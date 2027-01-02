@@ -174,6 +174,7 @@ Table read_partition(const fs::path&p,const Schema&s,const Limits& limits){
     return t;
 }
 std::string quote(View v){std::string s="\"";const char* hex="0123456789abcdef";for(unsigned char c:v){if(c=='"'||c=='\\'){s+='\\';s+=char(c);}else if(c<32){s+="\\u00";s+=hex[c>>4];s+=hex[c&15];}else s+=char(c);}return s+'"';}
+#include "scale_decimal.hpp"
 struct Finding{int kind;Fields key;size_t column=0;std::string before,after;};
 bool operator<(const Finding&a,const Finding&b){if(a.kind!=b.kind)return a.kind<b.kind;if(a.key!=b.key)return a.key<b.key;return a.column<b.column;}
 size_t finding_bytes(const Finding& f){
@@ -191,41 +192,93 @@ void retain(std::priority_queue<Finding>& h,Finding f,size_t& retained_bytes){
 void row_json(std::ostream&o,const Fields& k){if(k.size()==1)o<<quote(k[0]);else{ o<<'[';for(size_t i=0;i<k.size();++i){if(i)o<<',';o<<quote(k[i]);}o<<']';}}
 static int scale_main(int argc,char**argv){try{
     interrupted=0;
-    if(argc<5)throw std::runtime_error("usage: source candidate scratch key1 [key2 ...]");
+    if(argc<8)throw std::runtime_error("usage: source candidate scratch key-count numeric-count tolerance keys... numeric-fields...");
     std::signal(SIGINT,on_signal);std::signal(SIGTERM,on_signal);require_descriptors();Limits limits;
     limits.spill=8ULL*1024*1024*1024;limits.partition=bucket_bytes_cap;
-    Fields keys;for(int i=4;i<argc;++i){if(blank_utf8(argv[i])||std::find(keys.begin(),keys.end(),argv[i])!=keys.end()||keys.size()>=8)throw std::runtime_error("invalid keys");keys.emplace_back(argv[i]);}
+    const auto nk=parse_bytes(argv[4]),nn=parse_bytes(argv[5]);
+    if(nk<1||nk>8||nn>1000||uintmax_t(argc)!=7+nk+nn)throw std::runtime_error("invalid argument counts");
+    const auto tolerance=FixedDecimal::parse(argv[6]);
+    if(tolerance.negative)throw std::runtime_error("negative tolerance");
+    Fields keys,numeric;
+    for(size_t i=0;i<nk;++i){View key(argv[7+i]);if(blank_utf8(key)||std::find(keys.begin(),keys.end(),key)!=keys.end())throw std::runtime_error("invalid keys");keys.emplace_back(key);}
+    for(size_t i=0;i<nn;++i){View field(argv[7+nk+i]);if(blank_utf8(field)||std::find(keys.begin(),keys.end(),field)!=keys.end()||std::find(numeric.begin(),numeric.end(),field)!=numeric.end())throw std::runtime_error("invalid numeric columns");numeric.emplace_back(field);}
     auto start=Clock::now();fs::path a=argv[1],b=argv[2];Snapshot sa(a),sb(b);
     auto bytes=checked_sum(checked_sum(sa.size,sb.size),2);if(bytes>limits.spill)throw std::runtime_error("spill admission budget exceeded");require_space(argv[3],bytes,limits.reserve);
     auto ah=hash_file(a),bh=hash_file(b);Temp temp(argv[3]);uintmax_t written=0;
     auto x=split(a,temp.path,'a',limits,written,keys),y=split(b,temp.path,'b',limits,written,keys);
-    if(x.schema.names!=y.schema.names)throw std::runtime_error("prototype requires identical ordered headers");
-    uint64_t mc=0,ac=0,matched=0,changed=0,cc=0;std::priority_queue<Finding> findings;size_t retained_bytes=0;
+    std::vector<size_t> nl,nr;
+    std::vector<int> num_at_left(x.schema.names.size(),-1);
+    auto column=[](const Schema& s,const std::string& name){
+        auto p=std::find(s.names.begin(),s.names.end(),name);
+        return p==s.names.end()?s.names.size():size_t(p-s.names.begin());
+    };
+    for(size_t i=0;i<numeric.size();++i){
+        size_t l=column(x.schema,numeric[i]),r=column(y.schema,numeric[i]);
+        if(l==x.schema.names.size()||r==y.schema.names.size())throw std::runtime_error("numeric column missing");
+        nl.push_back(l);nr.push_back(r);num_at_left[l]=int(i);
+    }
+    std::vector<std::pair<size_t,size_t>> common;
+    std::vector<FixedDecimal> sum_a(nn),sum_b(nn);
+    uint64_t mc=0,ac=0,matched=0,changed=0,cc=0,sc=0;std::priority_queue<Finding> findings;size_t retained_bytes=0;
+    for(size_t l=0;l<x.schema.names.size();++l){
+        const auto& name=x.schema.names[l];size_t r=column(y.schema,name);
+        if(r==y.schema.names.size()){++sc;retain(findings,{0,{},l},retained_bytes);}
+        else if(std::find(x.schema.keys.begin(),x.schema.keys.end(),l)==x.schema.keys.end())common.push_back({l,r});
+    }
+    for(size_t r=0;r<y.schema.names.size();++r)if(column(x.schema,y.schema.names[r])==x.schema.names.size()){
+        ++sc;retain(findings,{1,{},r},retained_bytes);
+    }
+    if(common.empty())throw std::runtime_error("no shared value columns");
     for(size_t i=0;i<buckets;++i){
         check_cancel();auto left=read_partition(bucket_path(temp.path,'a',i),x.schema,limits),right=read_partition(bucket_path(temp.path,'b',i),y.schema,limits);
         for(auto& [key,row]:left){
             auto it=right.find(key);
-            if(it==right.end()){++mc;retain(findings,{0,key_parts(row,x.schema)},retained_bytes);continue;}
+            if(it==right.end()){
+                for(size_t j=0;j<nn;++j)sum_a[j].add(FixedDecimal::parse(row[nl[j]]));
+                ++mc;retain(findings,{2,key_parts(row,x.schema)},retained_bytes);continue;
+            }
             ++matched;bool difference=false;
-            for(size_t c=0;c<row.size();++c)if(row[c]!=it->second[c]){
-                difference=true;++cc;retain(findings,{2,key_parts(row,x.schema),c,row[c],it->second[c]},retained_bytes);
+            for(auto [l,r]:common){
+                const auto& va=row[l];const auto& vb=it->second[r];bool bad=va!=vb;
+                int pos=num_at_left[l];
+                if(pos>=0){
+                    auto da=FixedDecimal::parse(va);auto db=bad?FixedDecimal::parse(vb):da;
+                    sum_a[pos].add(da);sum_b[pos].add(db);bad=da.differs(db,tolerance);
+                }
+                if(bad){difference=true;++cc;retain(findings,{4,key_parts(row,x.schema),l,va,vb},retained_bytes);}
             }
             changed+=difference;
         }
-        for(auto& [key,row]:right)if(left.find(key)==left.end()){++ac;retain(findings,{1,key_parts(row,y.schema)},retained_bytes);}
+        for(auto& [key,row]:right)if(left.find(key)==left.end()){
+            for(size_t j=0;j<nn;++j)sum_b[j].add(FixedDecimal::parse(row[nr[j]]));
+            ++ac;retain(findings,{3,key_parts(row,y.schema)},retained_bytes);
+        }
     }
     if(!sa.still(a)||!sb.still(b)||ah!=hash_file(a)||bh!=hash_file(b))throw std::runtime_error("input changed");
     uintmax_t spill=0;for(auto&f:fs::directory_iterator(temp.path))spill+=f.file_size();if(spill!=written)throw std::runtime_error("spill discrepancy");temp.cleanup();check_cancel();
     std::vector<Finding> sorted;while(!findings.empty()){sorted.push_back(findings.top());findings.pop();}std::reverse(sorted.begin(),sorted.end());
-    auto total=mc+ac+cc;auto seconds=std::chrono::duration<double>(Clock::now()-start).count();struct rusage usage{};getrusage(RUSAGE_SELF,&usage);
+    auto total=mc+ac+cc+sc;auto seconds=std::chrono::duration<double>(Clock::now()-start).count();struct rusage usage{};getrusage(RUSAGE_SELF,&usage);
     std::cout<<"{\"status\":\""<<(total?"FAIL":"PASS")<<"\",\"source_rows\":"<<x.count<<",\"candidate_rows\":"<<y.count<<",\"matched_rows\":"<<matched<<",\"missing_rows\":"<<mc<<",\"added_rows\":"<<ac<<",\"changed_rows\":"<<changed<<",\"findings_total\":"<<total<<",\"source_sha256\":\""<<ah<<"\",\"candidate_sha256\":\""<<bh<<"\",\"spill_bytes\":"<<spill<<",\"max_partition_rows\":"<<std::max(x.max_bucket,y.max_bucket)<<",\"time_seconds\":"<<seconds<<",\"peak_rss_mib\":"<<usage.ru_maxrss/1024.0<<",\"findings\":[";
-    for(size_t i=0;i<sorted.size();++i){const auto& f=sorted[i];if(i)std::cout<<',';std::cout<<"{\"code\":\""<<(f.kind==0?"MISSING_ROW":f.kind==1?"ADDED_ROW":"CHANGED_CELL")<<"\",\"row\":";row_json(std::cout,f.key);if(f.kind==2)std::cout<<",\"field\":"<<quote(x.schema.names[f.column])<<",\"expected\":"<<quote(f.before)<<",\"actual\":"<<quote(f.after);std::cout<<'}';}
+    for(size_t i=0;i<sorted.size();++i){
+        const auto& f=sorted[i];if(i)std::cout<<',';
+        std::cout<<"{\"code\":\"" << (f.kind==0?"MISSING_COLUMN":f.kind==1?"ADDED_COLUMN":f.kind==2?"MISSING_ROW":f.kind==3?"ADDED_ROW":"CHANGED_CELL")<<"\"";
+        if(f.kind<2)std::cout<<",\"field\":"<<quote((f.kind==0?x.schema.names:y.schema.names)[f.column]);
+        else{std::cout<<",\"row\":";row_json(std::cout,f.key);
+            if(f.kind==4)std::cout<<",\"field\":"<<quote(x.schema.names[f.column])<<",\"expected\":"<<quote(f.before)<<",\"actual\":"<<quote(f.after);}
+        std::cout<<'}';
+    }
+    std::cout<<"],\"numeric_totals\":[";
+    for(size_t j=0;j<nn;++j){
+        if(j)std::cout<<',';
+        std::cout<<"{\"field\":"<<quote(numeric[j])<<",\"source_scaled\":"<<quote(sum_a[j].scaled_integer())<<",\"candidate_scaled\":"<<quote(sum_b[j].scaled_integer())
+            <<",\"source_frac\":"<<sum_a[j].frac<<",\"candidate_frac\":"<<sum_b[j].frac<<",\"equal\":"<<(sum_a[j].equal(sum_b[j])?"true":"false")<<'}';
+    }
     std::cout<<"]}\n";return total?1:0;
 }catch(const std::exception&e){std::cout<<"{\"status\":\"INVALID\"}\n";std::cerr<<e.what()<<'\n';return 2;}}
 
 // Private worker entry. The caller is an isolated, resource-limited child.
 static PyObject* run_worker(PyObject*,PyObject* arg){
-    if(!PyList_CheckExact(arg)||PyList_Size(arg)<4||PyList_Size(arg)>11){
+    if(!PyList_CheckExact(arg)||PyList_Size(arg)<7||PyList_Size(arg)>1014){
         PyErr_SetString(PyExc_ValueError,"invalid worker arguments");return nullptr;
     }
     try{
