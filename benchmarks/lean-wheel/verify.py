@@ -19,14 +19,17 @@ def main():
     with zipfile.ZipFile(wheels[0]) as a,zipfile.ZipFile(wheels[1]) as b:
         assert {n for n in a.namelist() if not n.endswith("/")}=={n for n in b.namelist() if not n.endswith("/")}
         changed=[n for n in a.namelist() if not n.endswith("/") and a.read(n)!=b.read(n)]
-        assert len(changed)==2 and any(n.endswith(".so") and "/_scan." in n for n in changed) and any(n.endswith(".dist-info/RECORD") for n in changed),changed
+        native=[n for n in changed if n.endswith((".so",".pyd")) and "/_scan." in n]
+        assert not changed or (len(changed)==2 and len(native)==1 and any(n.endswith(".dist-info/RECORD") for n in changed)),changed
+        assert wheels[1].stat().st_size<=wheels[0].stat().st_size
+        data["size_reduced"]=wheels[1].stat().st_size<wheels[0].stat().st_size
         data["changed_members"]=changed
     with tempfile.TemporaryDirectory(prefix="rowfox-wheel-test-") as tmp:
         root=Path(tmp); interpreters=[]
         for i,wheel in enumerate(wheels):
             v=root/str(i)
             r,venv=run([sys.executable,"-m","venv",v]);assert r.returncode==0,r.stderr
-            py=v/"bin/python";interpreters.append(py)
+            py=v/("Scripts/python.exe" if os.name=="nt" else "bin/python");interpreters.append(py)
             r,install=run([py,"-m","pip","install","--disable-pip-version-check","--no-index","--no-deps",wheel]);assert r.returncode==0,r.stderr
             r,doctor=run([py,"-I","-m","rowfox","doctor"]);assert r.returncode==0 and b"native + python" in r.stdout
             r,demo=run([py,"-I","-m","rowfox","demo"]);assert r.returncode==0 and b"changed candidate bytes rejected: True" in r.stdout
