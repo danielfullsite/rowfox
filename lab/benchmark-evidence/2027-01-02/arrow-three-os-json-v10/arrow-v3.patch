@@ -1,0 +1,69 @@
+--- world-benchmark-work/arrow_file/direct_arrow_v2.py	2027-01-02 01:40:40.930753192 -0600
++++ world-benchmark-work/arrow_file_opt/direct_arrow_v2.py	2027-01-02 01:49:13.892847669 -0600
+@@ -37,18 +37,16 @@
+ def arrays(table,keys):
+     return [table.column(table.schema.get_field_index(k)) if isinstance(table,pa.RecordBatch) else arr(table,k) for k in keys]
+ 
++PYTHON_WHITESPACE='\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000'
++
+ def key_arrays(table,keys):
+     vals=arrays(table,keys)
+     if any(a.null_count for a in vals):raise InvalidInput("Null key")
+-    # Arrow's trim set is not guaranteed identical to Python str.strip.
+-    # For exact existing public semantics, check all unique string values
+-    # that are empty after Arrow trim or have a non-ASCII/control character.
+-    # Python validation is definitive; no normalization of a key is applied.
++    # Python's Unicode whitespace set is explicit; Arrow trims exactly
++    # those code points rather than using its own whitespace definition.
+     for a in vals:
+         if pa.types.is_string(a.type):
+-            # Do not use platform-dependent trim/regex as proof of validity.
+-            # One bounded batch at a time.
+-            if any(not s.strip() for s in a.to_pylist()):raise InvalidInput("Blank key")
++            if pc.any(pc.equal(pc.utf8_trim(a,characters=PYTHON_WHITESPACE),"")).as_py():raise InvalidInput("Blank key")
+     text=[pc.cast(a,pa.string()) if a.type==pa.int64() else a for a in vals]
+     if len(text)==1:return vals[0],text
+     # Injective: each component is byte-length ':' UTF-8 bytes, concatenated.
+@@ -108,7 +106,20 @@
+     if isinstance(v,Decimal):return format(v,"f")
+     return str(v)
+ 
+-def top_positions(mask,keys):
++def top_positions(mask,keys,top=None,category=None):
++    if top is not None and len(top.heap)==CAP:
++        cutoff=top.heap[0].sort
++        if cutoff[0]<category:return []
++        if cutoff[0]==category:
++            # Componentwise lexicographic order. Keep equality for the
++            # field-index tiebreaker, so identical keys cannot be lost.
++            eligible=pc.equal(keys[0],cutoff[1][0])
++            earlier=pc.less(keys[0],cutoff[1][0])
++            for x,v in zip(keys[1:],cutoff[1][1:]):
++                earlier=pc.or_(earlier,pc.and_(eligible,pc.less(x,v)))
++                eligible=pc.and_(eligible,pc.equal(x,v))
++            mask=pc.and_(mask,pc.or_(earlier,eligible))
++
+     idx=pc.indices_nonzero(mask)
+     if not len(idx):return []
+     ks=[pc.take(x,idx) for x in keys]
+@@ -183,9 +194,9 @@
+             bi=pc.index_in(ak,value_set=bk);ai=pc.index_in(bk,value_set=ak)
+             am,bm=pc.is_null(bi),pc.is_null(ai)
+             mc,ac=count(am),count(bm);missing+=mc;added+=ac;matched+=len(ak)-mc;top.total+=mc+ac
+-            for idx in top_positions(am,akt):
++            for idx in top_positions(am,akt,top,2):
+                 k=row_key(akt,idx);top.add((2,k,0),{"code":"MISSING_ROW","row":row_display(k)})
+-            for idx in top_positions(bm,bkt):
++            for idx in top_positions(bm,bkt,top,3):
+                 k=row_key(bkt,idx);top.add((3,k,0),{"code":"ADDED_ROW","row":row_display(k)})
+             li=pc.indices_nonzero(pc.invert(am));ri=pc.take(bi,li)
+             mk=[pc.take(k,li) for k in akt];row_changed=pa.array(np.zeros(len(li),dtype=np.bool_))
+@@ -199,7 +210,7 @@
+                 else:diff=pc.or_(pc.fill_null(pc.not_equal(x,y),False),pc.xor(pc.is_null(x),pc.is_null(y)))
+                 n=count(diff);top.total+=n;row_changed=pc.or_(row_changed,diff)
+                 if n:
+-                    for index in top_positions(diff,mk):
++                    for index in top_positions(diff,mk,top,4):
+                         k=row_key(mk,index);top.add((4,k,j),{"code":"CHANGED_CELL","row":row_display(k),"field":f,"expected":text(x[index].as_py()),"actual":text(y[index].as_py())})
+             changed+=count(row_changed)
+         ts=[]

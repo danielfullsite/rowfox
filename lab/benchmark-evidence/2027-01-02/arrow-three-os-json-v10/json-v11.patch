@@ -1,0 +1,37 @@
+--- combined-serialized-sourcebulk-candidate/rowfox/text_tables.hpp	2027-01-02 01:51:52.482114788 -0600
++++ combined-serialized-adaptivebulk-candidate/rowfox/text_tables.hpp	2027-01-02 01:55:45.794324663 -0600
+@@ -943,22 +943,30 @@
+         return it!=left.end()&&it->key==k?uint32_t(it-left.begin()):UINT32_MAX;
+     };
+     std::vector<View> matches(left.size()),added_keys;
+-    size_t nb=0;
++    size_t nb=0,observed_changed=0;
++    bool candidate_plain=false;
++    auto candidate_value=[&](View& in){return candidate_plain?plain_value(in):string_value(in);};
+     do{
+         if(nb>=cap)throw Unsupported{};
+-        View raw=b,temp=b;take(temp,prefixes[0]);View k=string_value(temp);
++        // Dense edits benefit from validating the entire remaining suffix
++        // in one pass. The decision only picks an exact parser, not a
++        // verification approximation. A failed bulk proof stays strict.
++        if(nb==16 && observed_changed>=8)candidate_plain=plain_json_bytes(b);
++        View raw=b,temp=b;take(temp,prefixes[0]);View k=candidate_value(temp);
+         auto rank=lookup(k,nb++);
+         if(rank!=UINT32_MAX){
+             if(!matches[rank].empty())duplicate=true;
+             View old=left[rank].raw;
+             if(raw.substr(0,old.size())==old){matches[rank]=raw.substr(0,old.size());b.remove_prefix(old.size());}
+             else{
+-                for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);string_value(temp);}
++                ++observed_changed;
++                for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);candidate_value(temp);}
+                 take(temp,"}");matches[rank]=View(raw.data(),temp.data()-raw.data());b=temp;
+             }
+         }else{
+             if(!nonblank(k))throw Unsupported{};
+-            for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);string_value(temp);}
++            ++observed_changed;
++            for(size_t c=1;c<cols;++c){take(temp,prefixes[c]);candidate_value(temp);}
+             take(temp,"}");b=temp;added_keys.push_back(k);
+         }
+     }while(!row_end(b));

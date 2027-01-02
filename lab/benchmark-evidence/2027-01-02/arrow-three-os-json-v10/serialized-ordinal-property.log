@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/0b3b8847b492/world-benchmark-work/universal_json_property.py", line 5, in <module>
+    from rowfox import core,_escapescan
+ImportError: cannot import name '_escapescan' from 'rowfox' (/workspace/scratch/0b3b8847b492/world-benchmark-work/rowfox/__init__.py)

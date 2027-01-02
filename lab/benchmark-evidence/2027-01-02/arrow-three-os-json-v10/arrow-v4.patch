@@ -1,0 +1,22 @@
+--- world-benchmark-work/arrow_file_opt/direct_arrow_v2.py	2027-01-02 01:49:13.892847669 -0600
++++ world-benchmark-work/arrow_file_native/direct_arrow_v2.py	2027-01-02 01:52:47.550210472 -0600
+@@ -12,6 +12,8 @@
+ import numpy as np
+ import pyarrow as pa
+ import pyarrow.compute as pc
++try:import _arrow_crc
++except ImportError:_arrow_crc=None
+ from direct_arrow_v1 import (InvalidInput,MAX_ROWS,MAX_BATCH_ROWS,MAX_BATCH_BYTES,MAX_PARTITION_FILE,
+     MAX_PARTITION_ROWS,MAX_DISK,RESERVE,CAP,Top,update_hash,read_partition,arr,count,ensure_unique)
+ 
+@@ -59,6 +61,10 @@
+     # CRC32 is only partition routing; full exact key is retained and compared.
+     # Collisions merely share a bucket. Partition budgets reject pathological skew.
+     binary=pc.cast(encoded,pa.binary())
++    if _arrow_crc is not None:
++        _,offsets,data=binary.buffers()
++        try:return np.frombuffer(_arrow_crc.route(offsets,data,binary.offset,len(binary),buckets),dtype="<i4")
++        except ValueError as e:raise InvalidInput("Invalid routing buffers") from e
+     return np.fromiter((zlib.crc32(v)%buckets for v in binary.to_pylist()),dtype=np.int32,count=len(encoded))
+ 
+ def split(reader,root,side,keys,numeric,buckets,remaining):

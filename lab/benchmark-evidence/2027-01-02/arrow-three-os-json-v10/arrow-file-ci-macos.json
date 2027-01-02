@@ -1,0 +1,46 @@
+{
+  "oracle": "PASS",
+  "rows_per_file": 100000000,
+  "rows_total": 200000000,
+  "changed_rows": 2008802,
+  "missing_rows": 100301,
+  "added_rows": 100301,
+  "findings_total": 2219603,
+  "totals": [
+    {
+      "field": "amount",
+      "source": "450000000.00",
+      "candidate": "452059786.00",
+      "equal": false
+    }
+  ],
+  "report_sha256": "a785c29c6db623d6f309f98b7fae9a6093ae2b3dfb1ec217843f02337e75396c",
+  "source_sha256": "7dd67ad9c39b69629855a8994fc85e0f04a8d0cadfd4e06550225a363d58efe2",
+  "candidate_sha256": "4f9d5f84fb341fc6094645aca07ed520f99914049430fd457e76cec7afa312f2",
+  "end_to_end_seconds": 314.131303708,
+  "peak_rss_bytes": 661995520,
+  "file_sha256": [
+    "21179faeb974a43f3f578c10c43a5eefe5839ba1b0395afd8e587cf9714bc3f6",
+    "aa6c4cee311881ed9af5f14e1536b027cfb25bcbfb473b034e99fc1448f4411f"
+  ],
+  "temporary_ipc_bytes": 6152096040,
+  "input_bytes": {
+    "source.arrow": 375196498,
+    "candidate.arrow": 624672658
+  },
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "method": "rowfox",
+  "arrow_version": "25.0.1",
+  "numpy_version": "2.3.5",
+  "buckets": 128,
+  "partition_seconds": 148.779424792,
+  "verification_seconds": 163.98100983300003,
+  "spill_bytes": 6152096040,
+  "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes",
+  "input_sha256": {
+    "source.arrow": "21179faeb974a43f3f578c10c43a5eefe5839ba1b0395afd8e587cf9714bc3f6",
+    "candidate.arrow": "aa6c4cee311881ed9af5f14e1536b027cfb25bcbfb473b034e99fc1448f4411f"
+  },
+  "prepare_seconds": 16.924399250000008,
+  "job_url": "https://github.com/danielfullsite/rowfox/actions/runs/53267896321/job/164961492789"
+}

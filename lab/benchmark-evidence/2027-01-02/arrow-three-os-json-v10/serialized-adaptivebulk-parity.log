@@ -1,0 +1,19 @@
+same PASS
+shuffled PASS
+mixed PASS
+dense PASS
+duplicate PASS
+blank-key PASS
+changed-schema PASS
+reordered-fields PASS
+missing-field PASS
+escaped-value PASS
+number PASS
+pretty PASS
+trailing-garbage PASS
+trailing-comma PASS
+duplicate-field PASS
+invalid-utf8 PASS
+truncated PASS
+bom PASS
+both shuffled PASS

@@ -1,0 +1,227 @@
+{
+  "rows": 10000000,
+  "buckets": 32,
+  "prepared": {
+    "input_bytes": {
+      "source.arrow": 37520850,
+      "candidate.arrow": 41529794
+    },
+    "input_sha256": {
+      "source.arrow": "306f2774ceefae59cb952db44bfc9113e88f82baa44e36c42b7fa9b01ee24a41",
+      "candidate.arrow": "e247eac27fcbcb87e69ad1158e57bb96425f01fcc790579034ddaeb9873d3441"
+    },
+    "prepare_seconds": 4.323641930001031
+  },
+  "results": [
+    {
+      "trial": 0,
+      "method": "duckdb",
+      "returncode": 0,
+      "proof": {
+        "oracle": "PASS",
+        "rows_per_file": 10000000,
+        "rows_total": 20000000,
+        "changed_rows": 200880,
+        "missing_rows": 10031,
+        "added_rows": 10031,
+        "findings_total": 221963,
+        "totals": [
+          {
+            "field": "amount",
+            "source": "45000000.00",
+            "candidate": "45205978.00",
+            "equal": false
+          }
+        ],
+        "report_sha256": "66d4c005d1a42a4534d7794684df80f64654e88f153089b57198af30faf86cb4",
+        "source_sha256": "81b0b32c9a49f8dcfd0b16963fcfc5376858b16652a0dbb2006228ba2315a3ac",
+        "candidate_sha256": "5867491c1ef0a02f4914da14bdc31b3f321d52d630c65dc43c1d3a80b2df7c2b",
+        "end_to_end_seconds": 25.94885091800097,
+        "peak_rss_bytes": 426029056,
+        "file_sha256": [
+          "306f2774ceefae59cb952db44bfc9113e88f82baa44e36c42b7fa9b01ee24a41",
+          "e247eac27fcbcb87e69ad1158e57bb96425f01fcc790579034ddaeb9873d3441"
+        ],
+        "temporary_ipc_bytes": 614456360,
+        "input_bytes": 79050644,
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "method": "duckdb",
+        "arrow_version": "25.0.1",
+        "numpy_version": "2.3.5",
+        "buckets": 32,
+        "partition_seconds": 17.903032460999384,
+        "verification_seconds": 7.878200793995347,
+        "spill_bytes": 614456360,
+        "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes"
+      }
+    },
+    {
+      "trial": 0,
+      "method": "polars",
+      "returncode": 0,
+      "proof": {
+        "oracle": "PASS",
+        "rows_per_file": 10000000,
+        "rows_total": 20000000,
+        "changed_rows": 200880,
+        "missing_rows": 10031,
+        "added_rows": 10031,
+        "findings_total": 221963,
+        "totals": [
+          {
+            "field": "amount",
+            "source": "45000000.00",
+            "candidate": "45205978.00",
+            "equal": false
+          }
+        ],
+        "report_sha256": "66d4c005d1a42a4534d7794684df80f64654e88f153089b57198af30faf86cb4",
+        "source_sha256": "81b0b32c9a49f8dcfd0b16963fcfc5376858b16652a0dbb2006228ba2315a3ac",
+        "candidate_sha256": "5867491c1ef0a02f4914da14bdc31b3f321d52d630c65dc43c1d3a80b2df7c2b",
+        "end_to_end_seconds": 24.74748972999805,
+        "peak_rss_bytes": 464674816,
+        "file_sha256": [
+          "306f2774ceefae59cb952db44bfc9113e88f82baa44e36c42b7fa9b01ee24a41",
+          "e247eac27fcbcb87e69ad1158e57bb96425f01fcc790579034ddaeb9873d3441"
+        ],
+        "temporary_ipc_bytes": 614456360,
+        "input_bytes": 79050644,
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "method": "polars",
+        "arrow_version": "25.0.1",
+        "numpy_version": "2.3.5",
+        "buckets": 32,
+        "partition_seconds": 16.300757781995344,
+        "verification_seconds": 8.30688434500189,
+        "spill_bytes": 614456360,
+        "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes"
+      }
+    },
+    {
+      "trial": 0,
+      "method": "v3",
+      "returncode": 0,
+      "proof": {
+        "oracle": "PASS",
+        "rows_per_file": 10000000,
+        "rows_total": 20000000,
+        "changed_rows": 200880,
+        "missing_rows": 10031,
+        "added_rows": 10031,
+        "findings_total": 221963,
+        "totals": [
+          {
+            "field": "amount",
+            "source": "45000000.00",
+            "candidate": "45205978.00",
+            "equal": false
+          }
+        ],
+        "report_sha256": "66d4c005d1a42a4534d7794684df80f64654e88f153089b57198af30faf86cb4",
+        "source_sha256": "81b0b32c9a49f8dcfd0b16963fcfc5376858b16652a0dbb2006228ba2315a3ac",
+        "candidate_sha256": "5867491c1ef0a02f4914da14bdc31b3f321d52d630c65dc43c1d3a80b2df7c2b",
+        "end_to_end_seconds": 31.95077599799697,
+        "peak_rss_bytes": 398725120,
+        "file_sha256": [
+          "306f2774ceefae59cb952db44bfc9113e88f82baa44e36c42b7fa9b01ee24a41",
+          "e247eac27fcbcb87e69ad1158e57bb96425f01fcc790579034ddaeb9873d3441"
+        ],
+        "temporary_ipc_bytes": 614456360,
+        "input_bytes": 79050644,
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "method": "rowfox",
+        "arrow_version": "25.0.1",
+        "numpy_version": "2.3.5",
+        "buckets": 32,
+        "partition_seconds": 14.68315062700276,
+        "verification_seconds": 17.104822676999902,
+        "spill_bytes": 614456360,
+        "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes"
+      }
+    },
+    {
+      "trial": 0,
+      "method": "pandas",
+      "returncode": 0,
+      "proof": {
+        "oracle": "PASS",
+        "rows_per_file": 10000000,
+        "rows_total": 20000000,
+        "changed_rows": 200880,
+        "missing_rows": 10031,
+        "added_rows": 10031,
+        "findings_total": 221963,
+        "totals": [
+          {
+            "field": "amount",
+            "source": "45000000.00",
+            "candidate": "45205978.00",
+            "equal": false
+          }
+        ],
+        "report_sha256": "66d4c005d1a42a4534d7794684df80f64654e88f153089b57198af30faf86cb4",
+        "source_sha256": "81b0b32c9a49f8dcfd0b16963fcfc5376858b16652a0dbb2006228ba2315a3ac",
+        "candidate_sha256": "5867491c1ef0a02f4914da14bdc31b3f321d52d630c65dc43c1d3a80b2df7c2b",
+        "end_to_end_seconds": 62.19498791800288,
+        "peak_rss_bytes": 542855168,
+        "file_sha256": [
+          "306f2774ceefae59cb952db44bfc9113e88f82baa44e36c42b7fa9b01ee24a41",
+          "e247eac27fcbcb87e69ad1158e57bb96425f01fcc790579034ddaeb9873d3441"
+        ],
+        "temporary_ipc_bytes": 614456360,
+        "input_bytes": 79050644,
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "method": "pandas",
+        "arrow_version": "25.0.1",
+        "numpy_version": "2.3.5",
+        "buckets": 32,
+        "partition_seconds": 17.231527197000105,
+        "verification_seconds": 44.67144261800422,
+        "spill_bytes": 614456360,
+        "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes"
+      }
+    },
+    {
+      "trial": 0,
+      "method": "v2",
+      "returncode": 0,
+      "proof": {
+        "oracle": "PASS",
+        "rows_per_file": 10000000,
+        "rows_total": 20000000,
+        "changed_rows": 200880,
+        "missing_rows": 10031,
+        "added_rows": 10031,
+        "findings_total": 221963,
+        "totals": [
+          {
+            "field": "amount",
+            "source": "45000000.00",
+            "candidate": "45205978.00",
+            "equal": false
+          }
+        ],
+        "report_sha256": "66d4c005d1a42a4534d7794684df80f64654e88f153089b57198af30faf86cb4",
+        "source_sha256": "81b0b32c9a49f8dcfd0b16963fcfc5376858b16652a0dbb2006228ba2315a3ac",
+        "candidate_sha256": "5867491c1ef0a02f4914da14bdc31b3f321d52d630c65dc43c1d3a80b2df7c2b",
+        "end_to_end_seconds": 40.73515611000039,
+        "peak_rss_bytes": 400883712,
+        "file_sha256": [
+          "306f2774ceefae59cb952db44bfc9113e88f82baa44e36c42b7fa9b01ee24a41",
+          "e247eac27fcbcb87e69ad1158e57bb96425f01fcc790579034ddaeb9873d3441"
+        ],
+        "temporary_ipc_bytes": 614456360,
+        "input_bytes": 79050644,
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "method": "rowfox",
+        "arrow_version": "25.0.1",
+        "numpy_version": "2.3.5",
+        "buckets": 32,
+        "partition_seconds": 16.523902991997602,
+        "verification_seconds": 23.858422094999696,
+        "spill_bytes": 614456360,
+        "hash_scope": "framed Arrow IPC schema and original record batches; not original-container hashes"
+      }
+    }
+  ]
+}

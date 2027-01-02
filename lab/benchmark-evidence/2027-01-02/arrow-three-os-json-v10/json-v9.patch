@@ -1,0 +1,23 @@
+--- combined-serialized-fusedvalid-candidate/rowfox/text_tables.hpp	2027-01-02 01:37:37.326762677 -0600
++++ combined-serialized-ordinal-candidate/rowfox/text_tables.hpp	2027-01-02 01:50:23.825728980 -0600
+@@ -941,6 +941,20 @@
+     size_t nb=0;
+     do{
+         if(nb>=cap)throw Unsupported{};
++        // Exact byte identity to a validated source object can resolve the
++        // ordinal/hint without parsing even the key. On shuffled inputs the
++        // general index disables this speculation; mismatches never skip validation.
++        if(!attempted){
++            auto accept=[&](size_t rank){
++                if(rank>=left.size())return false;
++                View old=left[rank].raw;
++                if(b.substr(0,old.size())!=old)return false;
++                if(!matches[rank].empty())duplicate=true;
++                matches[rank]=b.substr(0,old.size());b.remove_prefix(old.size());
++                hint=rank+1;++nb;return true;
++            };
++            if(accept(nb)||(hint!=nb&&accept(hint)))continue;
++        }
+         View raw=b,temp=b;take(temp,prefixes[0]);View k=string_value(temp);
+         auto rank=lookup(k,nb++);
+         if(rank!=UINT32_MAX){
