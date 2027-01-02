@@ -1,0 +1,83 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -280,6 +280,7 @@
+ struct TableViews {
+     struct Record { View key; size_t offset; bool shared=false; };
+     Fields keys, prefixes, cells;
++    Fields joins;
+     std::vector<Record> records;
+ 
+     // Own decoded entity values for the entire comparison, including sorting.
+@@ -375,7 +376,38 @@
+             in.expect("{"); in.space();
+             const size_t offset=cells.size();
+             size_t match_offset=View::npos;
+-            for (size_t col=0;;++col) {
++            // For plain source records, the first row establishes the exact
++            // field separators. Scan each value once and match the entire
++            // intervening syntax in one comparison. Nonmatching layouts
++            // fall back to the ordinary parser from the row start.
++            bool parsed=false;
++            if (n && in.plain_json && keys.size()>=2 &&
++                    cells.size()+keys.size()<=1000000) {
++                View rest=in.v;
++                size_t c=0;
++                if (rest.substr(0,prefixes[0].size())==prefixes[0]) {
++                    rest.remove_prefix(prefixes[0].size());
++                    for (;c<keys.size();++c) {
++                        size_t end=rest.find('"');
++                        if (end==View::npos) break;
++                        cells.emplace_back(rest.data(),end);
++                        rest.remove_prefix(end);
++                        if (rest.substr(0,joins[c].size())!=joins[c]) break;
++                        rest.remove_prefix(joins[c].size());
++                    }
++                    if (c==keys.size()) {
++                        View key=cells[offset+key_col];
++                        if (!ascii_only(key)) {
++                            Owned checked(text_value(key,false));
++                            Owned stripped(PyObject_CallMethod(checked.p,"strip",nullptr));
++                            if (!PyUnicode_GET_LENGTH(stripped.p)) throw Unsupported{};
++                        }
++                        in.v=rest;
++                        parsed=true;
++                    } else cells.resize(offset);
++                }
++            }
++            if (!parsed) for (size_t col=0;;++col) {
+                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
+                 if (records.empty()) {
+                     const char* start=in.v.data();
+@@ -435,6 +467,14 @@
+                 throw Unsupported{};
+             if (!source) spans.emplace_back(start_row,in.v.data()-start_row);
+             if (records.empty()) {
++                if (in.plain_json) {
++                    for (size_t c=0;c<keys.size();++c) {
++                        const char* end=cells[c].data()+cells[c].size();
++                        const char* next=c+1<keys.size()
++                            ? cells[c+1].data() : in.v.data();
++                        joins.emplace_back(end,size_t(next-end));
++                    }
++                }
+                 if (source && keys!=source->keys) throw Unsupported{};
+                 size_t first_size=input.size()-in.v.size();
+                 size_t estimate=std::min<size_t>(50000,1+input.size()/first_size);
+@@ -510,13 +550,16 @@
+             // object, and keys are unique on both sides.
+             if (y.shared) continue;
+             bool different=false;
++            PyObject* row_key=nullptr;
+             for (size_t c=0;c<left.keys.size();++c) {
+                 View u=left.cells[x.offset+c],v=right.cells[y.offset+c];
+                 if (u==v) continue;
+                 different=true;
+                 if (++total>5000) continue;
+-                Owned key(text_value(x.key,false)), before(text_value(u,false)), after(text_value(v,false));
++                Owned before(text_value(u,false)), after(text_value(v,false));
++                Owned key(row_key ? (Py_INCREF(row_key),row_key) : text_value(x.key,false));
+                 Owned item(PyTuple_Pack(4,key.p,PyList_GET_ITEM(header.p,c),before.p,after.p));
++                row_key=key.p; // each appended tuple keeps the key alive
+                 if (PyList_Append(changes.p,item.p)<0) throw std::bad_alloc();
+             }
+             changed+=different;
