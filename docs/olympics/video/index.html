@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot the swap in 7 seconds | Rowfox</title>
+<meta name="description" content="Two tables, identical totals. Can you spot what a local AI missed? Play the five-round CSV challenge.">
+<meta property="og:title" content="Can you spot the swap in 7 seconds?">
+<meta property="og:type" content="video.other">
+<meta property="og:image" content="https://danielfullsite.github.io/rowfox/olympics/card.png">
+<meta property="og:video" content="https://danielfullsite.github.io/rowfox/olympics/video/swap.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1080"><meta property="og:video:height" content="1920">
+<link rel="icon" href="../fox.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131412;color:#fff9ed;font:18px/1.45 system-ui}main{margin:auto;width:min(92%,910px);min-height:100svh;display:flex;align-items:center;justify-content:center;gap:6vw;padding:24px 0}video{width:min(43vw,44svh);aspect-ratio:9/16;border-radius:18px;background:#252523}section{max-width:405px}h1{font-size:clamp(40px,6vw,78px);line-height:.98;letter-spacing:-.065em;margin:30px 0}em{color:#ff6936;font-style:normal}a{color:inherit}b{display:flex;align-items:center;font-size:28px;letter-spacing:-1px}img{width:54px}button,.play{display:block;width:100%;padding:14px;font:bold 17px system-ui;text-decoration:none;text-align:center;border-radius:10px;color:inherit;cursor:pointer}.play{background:#ff6936;color:#181812;margin:24px 0 10px}button{background:none;border:1px solid #777}footer{display:flex;justify-content:space-between;font-size:15px;margin-top:18px}summary{cursor:pointer}details{font-size:15px;margin-top:16px}
+@media(max-width:700px){main{flex-direction:column;gap:12px;padding:14px 0}video{width:min(32svh,82vw)}section{width:95%}b{display:none}h1{font-size:32px;margin:0}p{font-size:16px;margin:9px 0}.play{margin-top:12px}}
+</style>
+<main><video src="swap.mp4" controls playsinline muted autoplay aria-label="Seven seconds to spot the swapped values. A text version follows."></video>
+<section><b><img src="../fox.svg" alt="">Rowfox</b>
+<h1>Can you spot it <em>in 7 seconds?</em></h1>
+<p>Two files. Same total. A local AI approved the export. Would you?</p>
+<a class="play" href="../">Play today's five rounds →</a>
+<button id="send">Share the challenge</button>
+<footer><a href="swap.mp4" download="Rowfox_Spot_the_Swap.mp4">Download video</a><a href="https://github.com/danielfullsite/rowfox">Rowfox on GitHub ↗</a></footer>
+<details><summary>Text version and answer</summary>Seattle highs for March 1–4, 2012 were 6.1, 6.7, 12.2 and 10.6 °C. We swapped March 2 and 3 in the export. Qwen2.5 1.5B missed the change in this run. Two smaller models tied at 12/24. Qwen2.5 0.5B accepted every export and SmolLM2 360M rejected every export. <a href="../#ranking">Inspect the results</a>.</details>
+</section></main>
+<script>
+const send=document.querySelector('#send'),url='https://danielfullsite.github.io/rowfox/olympics/video/';
+let file;
+if(navigator.canShare)fetch('swap.mp4').then(r=>{if(!r.ok)throw Error();return r.blob()}).then(blob=>{const f=new File([blob],'Rowfox.mp4',{type:'video/mp4'});if(navigator.canShare({files:[f]})){file=f;send.textContent='Share video + challenge'}}).catch(()=>{});
+send.onclick=async()=>{try{if(navigator.share){await navigator.share({text:'Can you spot the swap in 7 seconds? Play five rounds with Rowfox.',url,...(file?{files:[file]}:{})});return}}catch(e){if(e.name==='AbortError')return}
+try{await navigator.clipboard.writeText(url);send.textContent='Challenge link copied ✓'}catch{prompt('Copy this link',url)}};
+</script></html>
