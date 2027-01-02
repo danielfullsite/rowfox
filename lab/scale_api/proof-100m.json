@@ -1,0 +1,25 @@
+{
+  "schema": "reportrift.compare.v1",
+  "status": "FAIL",
+  "source_sha256": "4d0aa21fd4b61528f965ae6df17a3c1caae2a319d436eba1785c8f617864f2b4",
+  "candidate_sha256": "a4eaee22b4d914c1b824657140314c55178b5adf6107e511e81eac95405dc6c3",
+  "source_rows": 100000000,
+  "candidate_rows": 100000000,
+  "matched_rows": 100000000,
+  "missing_rows": 0,
+  "added_rows": 0,
+  "changed_rows": 1030928,
+  "totals": [],
+  "tolerance": "0",
+  "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification.",
+  "key_columns": [
+    "region",
+    "id"
+  ],
+  "findings_total": 1030928,
+  "findings_truncated": true,
+  "findings_sha256": "e270b320b30a8786ddbcd8e0d6065ffa4a25238f2b586d41cf6ff4227e010ed5",
+  "retained_findings": 5000,
+  "compare_wall_seconds": 252.65552311200008,
+  "validation": "PASS: standard API report, expected FAIL, source and candidate hashes, all counts, exact first 5000 findings and cleanup"
+}
