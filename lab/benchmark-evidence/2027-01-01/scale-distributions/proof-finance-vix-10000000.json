@@ -1,0 +1,41 @@
+{
+  "oracle": "PASS",
+  "fixture": "finance-vix",
+  "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+  "original_rows": 9349,
+  "expanded_rows_per_side": 10000000,
+  "synthetic_expansion": true,
+  "changed_rows": 102989,
+  "missing_rows": 10031,
+  "added_rows": 10031,
+  "findings_total": 123053,
+  "numeric_totals": [
+    {
+      "field": "OPEN",
+      "source": "195247069.920000",
+      "candidate": "195246556.060000",
+      "equal": false
+    },
+    {
+      "field": "CLOSE",
+      "source": "194284004.530000",
+      "candidate": "194281911.890000",
+      "equal": false
+    }
+  ],
+  "tolerance": "0.01",
+  "seconds": 48.19628378299967,
+  "input_bytes": [
+    659698540,
+    659698573
+  ],
+  "hashes": [
+    "cb1b46b030dae835502ae377cb377692b9874c3d2da9b477c572573837ead91f",
+    "b30db65e6f16fb1c4a4dc7b2f6bb18548c8d2a1213bb2339646ee06a3fa481e2"
+  ],
+  "report_sha256": "b50b947ecc004e04c87f66724e0d8d34790a0e7c7e0a4568b5f8d25cb3f79449",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_affinity": [
+    6
+  ]
+}
