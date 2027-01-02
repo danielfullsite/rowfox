@@ -136,6 +136,27 @@ class PairedJson(unittest.TestCase):
                         b.replace(b"plain",b"escaped\\n",1)):
                 self.check(a,bad,key="id",numeric=[])
 
+    def test_exact_token_boundaries_and_small_candidate(self):
+        # Prefix lengths straddle every fixed-width comparison. A changed
+        # byte near either end must not be mistaken for a matching schema.
+        for width in (1, 2, 3, 4, 5, 7, 8, 9, 12, 15, 16, 17, 31, 32, 33):
+            field = "f" * width
+            rows = [{"id": str(i), field: "value", "other": "x"}
+                    for i in range(20)]
+            a = json.dumps(rows, separators=(",", ":")).encode()
+            b = json.dumps([dict(r, other="edited") for r in rows],
+                           separators=(",", ":")).encode()
+            self.check(a, b, key="id", numeric=[])
+            for altered in (
+                field[:-1] + "z", "z" + field[1:],
+            ):
+                different = [dict(r) for r in rows]
+                different[-1][altered] = different[-1].pop(field)
+                self.check(a, json.dumps(different).encode(), key="id", numeric=[])
+            self.check(a, json.dumps(rows[:1]).encode(), key="id", numeric=[])
+            for n in range(1, min(len(b), 20)):
+                self.check(a, b[:-n], key="id", numeric=[])
+
     def test_dense_findings_keep_each_row_key_and_exact_values(self):
         # Thousands of differences, with a finding cap in the middle of a
         # row, Unicode keys, reversed row order, and mixed added/missing rows.
