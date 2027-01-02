@@ -1,0 +1,344 @@
+{
+  "commit": "7b66feb04746c7a9316c62ecda0b883a1a8c1efd",
+  "workflow_run": 53256348314,
+  "linux": {
+    "platform": "linux",
+    "original_bytes": 841463,
+    "candidate_bytes": 99786,
+    "deepdiff_bytes": 98180,
+    "cases_identical": 22,
+    "large": {
+      "single": {
+        "trials": [
+          {
+            "candidate": 0.09165435600000649,
+            "original": 0.08127070899999467
+          },
+          {
+            "candidate": 0.08092833999999982,
+            "original": 0.08288392200000771
+          },
+          {
+            "original": 0.08133053900000675,
+            "candidate": 0.07921008700000698
+          },
+          {
+            "candidate": 0.0816934789999948,
+            "original": 0.08242448600000785
+          },
+          {
+            "original": 0.08058852499999603,
+            "candidate": 0.08000663299999644
+          },
+          {
+            "candidate": 0.08020042699999408,
+            "original": 0.08787449100000799
+          },
+          {
+            "candidate": 0.09092589300000498,
+            "original": 0.0823597179999922
+          },
+          {
+            "original": 0.08262186499999302,
+            "candidate": 0.0797697049999897
+          },
+          {
+            "original": 0.08231371800000886,
+            "candidate": 0.08012501299999997
+          }
+        ],
+        "deepdiff_trials": [],
+        "median_s": {
+          "original": 0.0823597179999922,
+          "candidate": 0.08020042699999408
+        },
+        "paired_ratio": 0.9764057738483019
+      },
+      "composite": {
+        "trials": [
+          {
+            "candidate": 0.08029734400000166,
+            "original": 0.07864905799999633
+          },
+          {
+            "candidate": 0.07874838800000816,
+            "original": 0.08133383400000582
+          },
+          {
+            "candidate": 0.08017282500000533,
+            "original": 0.0806679650000035
+          },
+          {
+            "candidate": 0.08001474600000336,
+            "original": 0.07867238199999349
+          },
+          {
+            "candidate": 0.0803960229999916,
+            "original": 0.07848215399999958
+          },
+          {
+            "candidate": 0.08074266900000282,
+            "original": 0.07954500400001052
+          },
+          {
+            "original": 0.07837785699999245,
+            "candidate": 0.07877325600000518
+          },
+          {
+            "original": 0.0792089250000032,
+            "candidate": 0.07797430499999791
+          },
+          {
+            "original": 0.07996231599999248,
+            "candidate": 0.0811752639999952
+          }
+        ],
+        "deepdiff_trials": [
+          9.042288509999992,
+          9.134045142999994,
+          9.060222225000018
+        ],
+        "median_s": {
+          "original": 0.0792089250000032,
+          "candidate": 0.08017282500000533,
+          "deepdiff": 9.060222225000018
+        },
+        "paired_ratio": 1.0150564452796071
+      }
+    },
+    "small": {
+      "trials": [
+        {
+          "deepdiff": 0.0599900550000001,
+          "candidate": 0.05327092800000344,
+          "original": 0.052642656000003285
+        },
+        {
+          "deepdiff": 0.05847086400000023,
+          "candidate": 0.05348141700000042,
+          "original": 0.052012250999993626
+        },
+        {
+          "deepdiff": 0.05975485899999455,
+          "original": 0.0539981990000058,
+          "candidate": 0.05383303900001124
+        },
+        {
+          "deepdiff": 0.05864236399999356,
+          "candidate": 0.052999416000005795,
+          "original": 0.05499150400000019
+        },
+        {
+          "original": 0.05255584399999691,
+          "candidate": 0.05218347100000642,
+          "deepdiff": 0.05933812800000737
+        },
+        {
+          "deepdiff": 0.058161244999993755,
+          "original": 0.05735851900000455,
+          "candidate": 0.059002598999995826
+        },
+        {
+          "candidate": 0.05272858699999006,
+          "deepdiff": 0.057805356000002917,
+          "original": 0.054471376000009286
+        },
+        {
+          "original": 0.05307740499999625,
+          "deepdiff": 0.06085153000000787,
+          "candidate": 0.053216966000007915
+        },
+        {
+          "candidate": 0.05293252599999221,
+          "original": 0.053027268999997546,
+          "deepdiff": 0.05870036099999254
+        }
+      ],
+      "median_s": {
+        "original": 0.05307740499999625,
+        "candidate": 0.053216966000007915,
+        "deepdiff": 0.05870036099999254
+      }
+    },
+    "approval_checks": {
+      "size": false,
+      "small_speed": true,
+      "large_speed": true,
+      "no_single_regression": true,
+      "no_composite_regression": false,
+      "correctness": true
+    }
+  },
+  "macos": {
+    "platform": "darwin",
+    "original_bytes": 132400,
+    "candidate_bytes": 142471,
+    "deepdiff_bytes": 98180,
+    "cases_identical": 22,
+    "large": {
+      "single": {
+        "trials": [
+          {
+            "candidate": 0.08033620800000563,
+            "original": 0.0718387919999941
+          },
+          {
+            "candidate": 0.08682174999999859,
+            "original": 0.07641150000000607
+          },
+          {
+            "original": 0.10323666600000081,
+            "candidate": 0.10325583300000574
+          },
+          {
+            "candidate": 0.08851658300000054,
+            "original": 0.0861138340000025
+          },
+          {
+            "original": 0.08718483399999855,
+            "candidate": 0.09526400000000024
+          },
+          {
+            "candidate": 0.09426579099999799,
+            "original": 0.0885893330000016
+          },
+          {
+            "candidate": 0.08720291600000962,
+            "original": 0.09221479200000715
+          },
+          {
+            "original": 0.08404837499999473,
+            "candidate": 0.09219579199999828
+          },
+          {
+            "original": 0.09300604099999532,
+            "candidate": 0.11683200000000227
+          }
+        ],
+        "deepdiff_trials": [],
+        "median_s": {
+          "original": 0.08718483399999855,
+          "candidate": 0.09219579199999828
+        },
+        "paired_ratio": 1.0926671030881567
+      },
+      "composite": {
+        "trials": [
+          {
+            "candidate": 0.10166649999999322,
+            "original": 0.08425275000000454
+          },
+          {
+            "candidate": 0.09543237500000146,
+            "original": 0.11738175000000695
+          },
+          {
+            "candidate": 0.10976491700000679,
+            "original": 0.09767841699999735
+          },
+          {
+            "candidate": 0.11518479100000434,
+            "original": 0.09529958299999919
+          },
+          {
+            "candidate": 0.09220866600000477,
+            "original": 0.07916237500000989
+          },
+          {
+            "candidate": 0.09915862500000117,
+            "original": 0.08948679099999879
+          },
+          {
+            "original": 0.10282583299999715,
+            "candidate": 0.10587445900000603
+          },
+          {
+            "original": 0.09983887500000321,
+            "candidate": 0.10624024999999904
+          },
+          {
+            "original": 0.08748079099999018,
+            "candidate": 0.09628645799999447
+          }
+        ],
+        "deepdiff_trials": [
+          7.4032049169999965,
+          7.466507292000003,
+          7.045058249999997
+        ],
+        "median_s": {
+          "original": 0.09529958299999919,
+          "candidate": 0.10166649999999322,
+          "deepdiff": 7.4032049169999965
+        },
+        "paired_ratio": 1.1080811356840643
+      }
+    },
+    "small": {
+      "trials": [
+        {
+          "deepdiff": 0.05157312500000444,
+          "candidate": 0.050730291999997235,
+          "original": 0.0505093750000043
+        },
+        {
+          "deepdiff": 0.05787608300001068,
+          "candidate": 0.05132804200000862,
+          "original": 0.05989029200000573
+        },
+        {
+          "deepdiff": 0.06676570799999126,
+          "original": 0.06259395799999368,
+          "candidate": 0.06518458300000418
+        },
+        {
+          "deepdiff": 0.06359179199999687,
+          "candidate": 0.061335874999997486,
+          "original": 0.061216625000000136
+        },
+        {
+          "original": 0.08490295900000433,
+          "candidate": 0.08653670799999702,
+          "deepdiff": 0.06678166600001134
+        },
+        {
+          "deepdiff": 0.06947708300000954,
+          "original": 0.0608316670000022,
+          "candidate": 0.06173799999999119
+        },
+        {
+          "candidate": 0.05657033299999625,
+          "deepdiff": 0.05691166700000849,
+          "original": 0.051725625000003106
+        },
+        {
+          "original": 0.05927741700000411,
+          "deepdiff": 0.06110875000000249,
+          "candidate": 0.06358879200000445
+        },
+        {
+          "candidate": 0.05961820800000339,
+          "original": 0.06337029200000188,
+          "deepdiff": 0.0634028749999942
+        }
+      ],
+      "median_s": {
+        "original": 0.0608316670000022,
+        "candidate": 0.061335874999997486,
+        "deepdiff": 0.0634028749999942
+      }
+    },
+    "approval_checks": {
+      "size": false,
+      "small_speed": true,
+      "large_speed": true,
+      "no_single_regression": false,
+      "no_composite_regression": false,
+      "correctness": true
+    }
+  },
+  "windows": {
+    "status": "build_failed",
+    "reason": "WinError 32: mapped native extension was locked during temp cleanup; retry with in-memory PE parsing."
+  }
+}

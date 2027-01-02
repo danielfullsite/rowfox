@@ -1,5 +1,5 @@
 """Build an experimental platform-local Rowfox wheel from the published native wheel."""
-import argparse, os, platform, re, shutil, subprocess, sys, sysconfig, tempfile
+import argparse, os, platform, re, shutil, subprocess, sys, sysconfig, tempfile, zipfile
 from pathlib import Path
 from packaging.tags import sys_tags
 
@@ -33,14 +33,14 @@ def main():
                 if s not in text:raise SystemExit("Unexpected source: "+s)
                 text=text.replace(s,'__attribute__((optimize("O3"))) '+s,1)
             source.write_text(text)
-            execute(["g++","-shared","-fPIC","-std=c++17","-Os","-flto","-g0","-fvisibility=hidden","-ffunction-sections","-fdata-sections","-Wl,--gc-sections","-Wl,--strip-all","-pthread","-I"+sysconfig.get_path("include"),source,"-o",native])
+            execute(["g++","-shared","-fPIC","-std=c++17","-Os","-flto","-g0","-fno-rtti","-fvisibility=hidden","-ffunction-sections","-fdata-sections","-Wl,--gc-sections","-Wl,--strip-all","-pthread","-I"+sysconfig.get_path("include"),source,"-o",native])
         else:
             # Build through setuptools to let the platform compiler select Python's ABI.
             if sys.platform=="win32":
-                compile_args=["/std:c++17","/O1","/GL","/MT","/Gy","/Gw"]
+                compile_args=["/std:c++17","/O1","/GL","/MT","/Gy","/Gw","/GR-"]
                 link_args=["/LTCG","/OPT:REF","/OPT:ICF"]
             else:
-                compile_args=["-std=c++17","-Os","-flto","-g0","-fvisibility=hidden"]
+                compile_args=["-std=c++17","-Oz","-flto","-g0","-fno-rtti","-fvisibility=hidden"]
                 link_args=["-flto","-Wl,-dead_strip"]
             setup=tmp/"setup.py"
             setup.write_text("from setuptools import setup,Extension\nsetup(name='rowfox-compact-local',ext_modules=[Extension('rowfox._scan',["+repr(str(source))+"],language='c++',extra_compile_args="+repr(compile_args)+",extra_link_args="+repr(link_args)+")])\n")
@@ -56,8 +56,9 @@ def main():
                 # /MT must remove the dependency on the original vendored C++ DLL.
                 # Verify import table and delay-import table before removing any library.
                 import pefile
-                pe=pefile.PE(str(native))
+                pe=pefile.PE(data=native.read_bytes())
                 imports=[x.dll.decode("ascii").lower() for key in ("DIRECTORY_ENTRY_IMPORT","DIRECTORY_ENTRY_DELAY_IMPORT") for x in getattr(pe,key,())]
+                pe.close()
                 bundled=root/"rowfox.libs"
                 old={f.name.lower() for f in bundled.glob("*.dll")}
                 if old.intersection(imports) or any("msvcp" in n or "vcruntime" in n for n in imports):
@@ -78,6 +79,13 @@ def main():
         m=dist/"METADATA";header=m.read_bytes().replace(b"\r\n",b"\n").split(b"\n\n",1)[0]
         m.write_bytes(header+b"\n\n# Rowfox\n\nDeterministic local verification of CSV, TSV, JSON, XLSX and other supported deliverables. See the [full documentation and source](https://github.com/danielfullsite/rowfox).\n")
         execute([sys.executable,"-m","wheel","pack",root,"-d",out])
-    print("Experimental candidate bytes:",next(out.glob("*.whl")).stat().st_size)
+    built=next(out.glob("*.whl"))
+    # Standard DEFLATE level 9 only; all RECORD hashes describe unchanged member bytes.
+    compressed=built.with_suffix(".tmp")
+    with zipfile.ZipFile(built) as src,zipfile.ZipFile(compressed,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as dst:
+        for item in src.infolist():
+            dst.writestr(item,src.read(item),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    compressed.replace(built)
+    print("Experimental candidate bytes:",built.stat().st_size)
 
 if __name__=="__main__":main()
