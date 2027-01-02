@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 from rowfox import core
 rng=random.Random(1401)
-rows=[[f"{i:08}",['a,b','\"doubled\"','é','', 'no quote','x\x00y'][i%6],"x"*24] for i in range(7000)]
+rows=[[f"{i:08}",['a,b','\"doubled\"','é','', 'no quote','ordinary'][i%6],"x"*24] for i in range(7000)]
 def encode(rows,header=("id","v","x"),quote=csv.QUOTE_MINIMAL,line="\r\n"):
     s=io.StringIO(newline="");w=csv.writer(s,quoting=quote,lineterminator=line);w.writerow(header);w.writerows(rows);return s.getvalue().encode()
 def result(a,b):
@@ -23,9 +23,17 @@ with tempfile.TemporaryDirectory() as d:
         "malformed":encode(rows)+b'new,"unterminated,x\n',
         "invalidutf8":encode(rows)+b"new,\xff,x\n","trailing":encode(rows).rstrip(b"\r\n"),
         "bom":b"\xef\xbb\xbf"+encode(rows),
+        "nul":encode(rows+ [["new","ROWFOX_NUL_MARKER","other"]]).replace(b"ROWFOX_NUL_MARKER",b"x\x00y"),
         "reordered":encode([[r[2],r[0],r[1]] for r in rows],header=("x","id","v"))}
     for name,data in tests.items():
         a.write_bytes(encode(shuffled));b.write_bytes(data);got=result(a,b)
         with patch.object(core,"_text_table",None):want=result(a,b)
         assert got==want,name
         print(name,"PASS",flush=True)
+    # Test the NUL fixture as source too; never use the runtime csv writer
+    # to manufacture NUL bytes (Python 3.10 rejects those before comparison).
+    a.write_bytes(tests["nul"]);b.write_bytes(encode(rows))
+    got=result(a,b)
+    with patch.object(core,"_text_table",None):want=result(a,b)
+    assert got==want,"nul source"
+    print("nul source PASS",flush=True)
