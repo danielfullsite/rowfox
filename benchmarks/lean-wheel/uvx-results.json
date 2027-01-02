@@ -1,0 +1,38 @@
+[
+  {
+    "wheel": "original",
+    "trial": 1,
+    "cold_demo_s": 0.442365,
+    "cached_compare_s": 0.22158
+  },
+  {
+    "wheel": "original",
+    "trial": 2,
+    "cold_demo_s": 0.317705,
+    "cached_compare_s": 0.097396
+  },
+  {
+    "wheel": "original",
+    "trial": 3,
+    "cold_demo_s": 0.554471,
+    "cached_compare_s": 0.171862
+  },
+  {
+    "wheel": "candidate",
+    "trial": 1,
+    "cold_demo_s": 0.435857,
+    "cached_compare_s": 0.141215
+  },
+  {
+    "wheel": "candidate",
+    "trial": 2,
+    "cold_demo_s": 0.308964,
+    "cached_compare_s": 0.120583
+  },
+  {
+    "wheel": "candidate",
+    "trial": 3,
+    "cold_demo_s": 0.397304,
+    "cached_compare_s": 0.108053
+  }
+]

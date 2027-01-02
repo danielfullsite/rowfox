@@ -1,0 +1,209 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "wheels": [
+    {
+      "filename": "rowfox-0.7.8-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 841463,
+      "sha256": "b08ae7efe6990bcff97290097eccd8d4b12b84dac759db8a1e39863078b864f9",
+      "venv_s": 3.079925,
+      "install_s": 0.474333,
+      "doctor_s": 0.081042,
+      "demo_s": 0.075226
+    },
+    {
+      "filename": "rowfox-0.7.8-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 143248,
+      "sha256": "7eec7d25d820f74132c3f064d4e34c00a1b75356dd006ca3e10d9e8613728fd4",
+      "venv_s": 2.381727,
+      "install_s": 0.414957,
+      "doctor_s": 0.120746,
+      "demo_s": 0.077642
+    }
+  ],
+  "identical_case_reports": 22,
+  "cases": [
+    {
+      "case": "same-total-swap",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "identical",
+      "status": "PASS",
+      "exit": 0,
+      "identical_stdout": true
+    },
+    {
+      "case": "reordered",
+      "status": "PASS",
+      "exit": 0,
+      "identical_stdout": true
+    },
+    {
+      "case": "decimal-equivalent",
+      "status": "PASS",
+      "exit": 0,
+      "identical_stdout": true
+    },
+    {
+      "case": "bom-and-quoted-unicode",
+      "status": "PASS",
+      "exit": 0,
+      "identical_stdout": true
+    },
+    {
+      "case": "column-order",
+      "status": "PASS",
+      "exit": 0,
+      "identical_stdout": true
+    },
+    {
+      "case": "missing-row",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "added-row",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "leading-zero-lost",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "literal-na-lost",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "embedded-newline-changed",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "precision-changed",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "extra-column",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "missing-nonnumeric-column",
+      "status": "FAIL",
+      "exit": 1,
+      "identical_stdout": true
+    },
+    {
+      "case": "duplicate-key",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    },
+    {
+      "case": "blank-key",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    },
+    {
+      "case": "invalid-decimal",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    },
+    {
+      "case": "missing-numeric-column",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    },
+    {
+      "case": "missing-key-column",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    },
+    {
+      "case": "duplicate-header",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    },
+    {
+      "case": "ragged-record",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    },
+    {
+      "case": "unclosed-quote",
+      "status": "INVALID",
+      "exit": 2,
+      "identical_stdout": true
+    }
+  ],
+  "paired_first_decision_s": [
+    {
+      "original": 0.075354,
+      "candidate": 0.076699
+    },
+    {
+      "candidate": 0.086744,
+      "original": 0.072473
+    },
+    {
+      "original": 0.079183,
+      "candidate": 0.082138
+    },
+    {
+      "candidate": 0.072143,
+      "original": 0.078802
+    },
+    {
+      "original": 0.07691,
+      "candidate": 0.075234
+    },
+    {
+      "candidate": 0.074926,
+      "original": 0.08058
+    },
+    {
+      "original": 0.076953,
+      "candidate": 0.074643
+    },
+    {
+      "candidate": 0.327761,
+      "original": 0.08041
+    },
+    {
+      "original": 0.088326,
+      "candidate": 0.088541
+    },
+    {
+      "candidate": 0.094354,
+      "original": 0.075294
+    }
+  ],
+  "changed_members": [
+    "rowfox/_scan.cpython-312-x86_64-linux-gnu.so",
+    "rowfox-0.7.8.dist-info/RECORD"
+  ],
+  "median_s": {
+    "original": 0.07787749999999999,
+    "candidate": 0.0794185
+  }
+}
