@@ -1,0 +1,50 @@
+name: r13 portable packaging experiment
+on:
+  push:
+    branches: ['lab/compact-r13-portable']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 13de1144607920d5b4599dfc38b4a8d52fd7a2e5
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - if: runner.os == 'Linux'
+        run: python -m pip install auditwheel patchelf
+      - name: Independent portable packaging and parity
+        run: python benchmarks/compact-provenance/portable.py candidate-source portable-results
+      - if: runner.os == 'Linux'
+        name: Test exact repaired wheel in older glibc 2.28 container
+        shell: bash
+        run: |
+          docker pull quay.io/pypa/manylinux_2_28_x86_64
+          docker image inspect --format '{{json .RepoDigests}}' quay.io/pypa/manylinux_2_28_x86_64
+          docker run --rm --network none -v "$PWD/portable-results/portable:/w:ro" -v "$PWD/candidate-source/benchmarks/compact-native:/t:ro" quay.io/pypa/manylinux_2_28_x86_64 bash -ec '
+            ldd --version
+            P=/opt/python/cp312-cp312/bin/python
+            "$P" -m venv /tmp/test
+            /tmp/test/bin/python -m pip install --no-index --no-deps /w/*.whl
+            /tmp/test/bin/python -m pip check
+            /tmp/test/bin/python -I -m rowfox doctor
+            /tmp/test/bin/python -I -m rowfox demo
+            /tmp/test/bin/python -I /t/csv_parity.py /tmp/csv.json
+            /tmp/test/bin/python -I /t/text_parity.py /tmp/text.json
+            sha256sum /tmp/csv.json /tmp/text.json
+          '
