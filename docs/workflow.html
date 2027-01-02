@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Rowfox · Build a pull request check</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f5f1;--ink:#171a1c;--sub:#565a61;--line:#dbdcd8;--paper:white;--accent:#ae370b}
+@media(prefers-color-scheme:dark){:root{--bg:#151616;--paper:#202221;--ink:#faf9f4;--sub:#bdc0be;--line:#414444;--accent:#ff9a65}}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1110px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:0 5% 48px}
+nav,header,.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:22px 0 18px;border-bottom:1px solid var(--line)}
+nav a:first-child{margin-right:auto;text-decoration:none;font-size:21px;font-weight:850;color:var(--ink)}
+a,.tag{color:var(--accent);font-weight:650}
+.tag{font-size:12px;text-transform:uppercase;letter-spacing:.13em;margin:36px 0 10px}
+h1{font-size:clamp(34px,5vw,60px);line-height:1.05;letter-spacing:-.05em;margin:0}
+p{color:var(--sub);max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:18px;margin:26px 0}
+section{min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:18px;padding:22px}
+h2{font-size:19px;margin:0;letter-spacing:-.02em}
+[hidden]{display:none!important}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 0}
+input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:var(--paper)}
+input{width:100%;margin-top:5px;font:16px monospace}
+button{font-size:14px;font-weight:650;cursor:pointer}
+button:first-child{background:#ff7035;color:#20130a;border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+pre{background:#171c21;color:#e4f7ec;border-radius:10px;padding:16px;font:13px/1.65 monospace;overflow:auto;height:325px;tab-size:2}
+small,#feedback{display:block;color:var(--sub);font-size:14px;margin-top:10px}
+#problem{color:var(--accent);font-weight:600}
+code{overflow-wrap:anywhere}
+li{margin:.6em 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}section{padding:16px}pre{height:246px}nav{font-size:14px}}
+</style>
+</head>
+<body>
+<nav><a href="https://github.com/danielfullsite/rowfox">🦊 Rowfox</a><a href="playground.html">Playground</a><a href="https://github.com/danielfullsite/rowfox/blob/main/docs/action.md">Action docs</a></nav>
+<main>
+<div class="tag">GitHub Actions · Local builder</div>
+<h1>Catch a bad export on every PR.</h1>
+<p>Compare a file on the base branch with a file in the proposed change. Enter repository paths only. This page runs locally and sends nothing.</p>
+<div class="grid">
+<section>
+<h2>1 · Pick your files</h2>
+<label>Reviewed file on the base branch<input id="source" value="data/approved.csv" spellcheck="false" autocomplete="off"></label>
+<label hidden id="sourceBox">Reviewed worksheet (optional)<input id="sourceSheet" autocomplete="off"></label>
+<label>Export in the proposed change<input id="candidate" value="data/export.csv" spellcheck="false" autocomplete="off"></label>
+<label hidden id="candidateBox">Export worksheet (optional)<input id="candidateSheet" autocomplete="off"></label>
+<label>Unique ID column<input id="key" value="id" spellcheck="false" autocomplete="off"></label>
+<small>CSV, TSV, flat JSON or XLSX. Use the same path twice to compare versions of one file. Select a sheet for multi-sheet workbooks.</small>
+<p id="problem" role="alert"></p>
+</section>
+<section>
+<h2>2 · Review the workflow</h2>
+<pre id="preview" tabindex="0" aria-label="Generated GitHub Actions workflow"></pre>
+<div class="actions"><button id="download" disabled>Download rowfox.yml</button><button id="copy" disabled>Copy YAML</button></div>
+<div id="feedback" role="status"></div>
+</section>
+</div>
+<section><h2>3 · Test it in a branch</h2>
+<ol>
+<li>Make sure both files are tracked and the reviewed file already exists on the target branch. For generated files, <a href="https://github.com/danielfullsite/rowfox/blob/main/docs/action.md">add your export step</a> before comparison.</li>
+<li>Save the workflow in <code>.github/workflows/rowfox.yml</code> and open a pull request. GitHub Actions runs it on a hosted Linux runner, subject to your repository settings and quota.</li>
+<li>Try reordering rows, then change a value in a test copy. The first should pass and the second should fail. Restore the correct export before merging.</li>
+</ol>
+<small>Rowfox checks literal values by ID, so 10 and 10.00 differ. Missing or duplicate IDs fail the check. Review the workflow and baseline before trusting a result. Delete the YAML file to remove the check.</small>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fields = ['source','candidate','key','sourceSheet','candidateSheet'];
+const quote = s => "'" + s.replaceAll("'", "''") + "'";
+function build() {
+  const values = Object.fromEntries(fields.map(k => [k,$(k).value]));
+  const {source,candidate,key} = values;
+  const sheets = [];
+  const active = [source,candidate,key];
+  let problem = '';
+  for (const name of ['source','candidate']) {
+    const path = values[name];
+    const excel = /\.xlsx$/i.test(path);
+    $(name+'Box').hidden = !excel;
+    if (!/\.(csv|tsv|json|xlsx)$/i.test(path) || path.includes('\\') ||
+        path.includes(':') || path.split('/').some(p=>!p.trim() || p.trim()!==p || ['.','..','.git'].includes(p.toLowerCase())))
+      problem = 'Use a relative repository path such as data/orders.csv.';
+    const sheet = values[name+'Sheet'];
+    if (excel) active.push(sheet);
+    if (excel && sheet) sheets.push('          '+name+'-sheet: '+quote(sheet));
+  }
+  if (!key.trim()) problem = 'Enter a unique ID column.';
+  if (active.some(v=>v.includes('${{') || /[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(v)))
+    problem = 'Use plain text without control characters or GitHub expressions.';
+  $('problem').textContent = problem;
+  $('feedback').textContent = '';
+  $('download').disabled = $('copy').disabled = !!problem;
+  $('preview').textContent = problem ? '' : [
+    'name: Rowfox export check',
+    "'on': pull_request",
+    'permissions:',
+    '  contents: read',
+    'jobs:',
+    '  verify:',
+    '    runs-on: ubuntu-latest',
+    '    timeout-minutes: 5',
+    '    steps:',
+    '      - uses: actions/checkout@v4',
+    '        with:',
+    '          ref: ${{ github.event.pull_request.base.sha }}',
+    '          path: reviewed',
+    '          persist-credentials: false',
+    '      - uses: actions/checkout@v4',
+    '        with:',
+    '          path: proposed',
+    '          persist-credentials: false',
+    '      - uses: actions/setup-python@v5',
+    '        with:',
+    "          python-version: '3.12'",
+    '      - uses: danielfullsite/rowfox@1c169a2ab9c32f1e83c4abb1d464ecf2107b9c69',
+    '        with:',
+    '          source: '+quote('reviewed/'+source),
+    '          candidate: '+quote('proposed/'+candidate),
+    '          key: '+quote(key),
+    ...sheets,''
+  ].join('\n');
+}
+for (const id of fields) $(id).addEventListener('input',build);
+$('copy').onclick=async()=>{
+  try { await navigator.clipboard.writeText($('preview').textContent); $('feedback').textContent='Copied to clipboard.'; }
+  catch { $('feedback').textContent='Clipboard unavailable. Download the YAML instead.'; }
+};
+$('download').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([$('preview').textContent],{type:'text/yaml'}));
+  const a=document.createElement('a');
+  a.href=url; a.download='rowfox.yml'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+build();
+</script>
+</body></html>

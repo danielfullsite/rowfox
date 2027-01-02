@@ -89,7 +89,7 @@ python -m rowfox demo
 
 ## Check an export on every pull request
 
-[Install the GitHub Action](docs/action.md) · [See a real CLI regression test](examples/llm-cost-ledger/)
+[Build your workflow](https://danielfullsite.github.io/rowfox/workflow.html) · [Action documentation](docs/action.md) · [See a real CLI regression test](examples/llm-cost-ledger/)
 
 Compare a reviewed file with a generated export. Reordered rows pass. A changed amount, missing record or invalid key fails the check. Check CSV, TSV, JSON or Excel by ID, including JSON against a spreadsheet. The Action compares cell text literally.
 
