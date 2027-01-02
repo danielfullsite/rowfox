@@ -14,8 +14,8 @@ class QuoteGate(unittest.TestCase):
             r=gate(self.a,self.b,'id',['amount'],engine=engine);r.pop('engine');return r
         except InvalidInput:return {'status':'INVALID'}
     def test_simple_unicode_and_quoted_literal(self):
-        self.a.write_text('id,amount,label\n001,1.00,"café, hello"\n002,-0,abc\n')
-        self.b.write_text('id,amount,label\n001,1,"café, hello"\n002,0.0,"abc"\n')
+        self.a.write_text('id,amount,label\n001,1.00,"café, hello"\n002,-0,abc\n',encoding='utf-8')
+        self.b.write_text('id,amount,label\n001,1,"café, hello"\n002,0.0,"abc"\n',encoding='utf-8')
         r=self.result('auto');self.assertEqual(r['status'],'PASS');self.assertEqual(r,self.result('python'))
         if _scan:self.assertEqual(gate(self.a,self.b,'id',['amount'])['engine'],'native')
     def test_fallback_complex_csv(self):
@@ -24,9 +24,9 @@ class QuoteGate(unittest.TestCase):
             self.assertEqual(self.result('auto'),self.result('python'))
             self.assertEqual(self.result('auto')['status'],'FAIL')
     def test_failure_and_invalid_late(self):
-        self.a.write_text('id,amount,label\n001,1,"é"\n002,2,"é"\n')
+        self.a.write_text('id,amount,label\n001,1,"é"\n002,2,"é"\n',encoding='utf-8')
         for bad in ['001,1,"é"\n002,1e2,"é"\n','001,1,"é"\n002,2,"unterminated','001,1,"é"\n001,2,"é"\n','001,1,"é"\n002,2,"é",extra\n']:
-            self.b.write_text('id,amount,label\n'+bad)
+            self.b.write_text('id,amount,label\n'+bad,encoding='utf-8')
             self.assertEqual(self.result('auto'),{'status':'INVALID'})
             self.assertEqual(self.result('python'),{'status':'INVALID'})
         for bad_utf8 in (b'\xff',b'\xc0\xaf',b'\xed\xa0\x80',b'\xf4\x90\x80\x80',b'\xe2\x82',b'\x80',b'\xe0\x80\x80'):
