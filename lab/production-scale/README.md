@@ -42,11 +42,27 @@ The lab binary accepts `--max-spill-bytes N`, `--min-free-bytes N`, and `--max-p
 
 A second [100M stride-7 run with all guardrails](observed/guarded-massive-results.json) used the same exact input hashes and detected one changed row (55.0074 s, 38.3711 MiB process RSS, 4 GB spill). This is one new run, not a matched overhead benchmark. Prior 50.7972 s measurement remains historical. No global page-cache drop or host setting changes; repeat cold/warm comparisons only on authorized isolated benchmark infrastructure.
 
+## Fully shuffled 100M proof under 64 descriptors
+
+A new [seeded Fisher–Yates workload](observed/uniform-100m.json) at 100,000,000 rows per input measured **49,996,888 adjacent descents** (not the earlier six-descent stride-7 order). A separate fixed-fixture oracle read both entire files, validated source identity, candidate key range, exact uniqueness using a bitmap, literal field values and single changed key; it independently counted all rows/descents/changed records. Independent hashes matched before and after reconciliation, and scratch spill was removed. The prototype ran under a **64 soft FD limit**, with 69.7787 s elapsed, 38.4844 MiB peak verifier process RSS and 4,000,000,000 bytes spill, detecting exactly one changed row and no missing/added. This is one narrow synthetic workload, not production Rowfox, not generic CSV validation, not a full bounded report benchmark or a competitor speed claim. Generator (permutation array) and oracle memory are separate from verifier RSS; OS cache is uncontrolled. Earlier historical stride-7 times are retained and not directly comparable.
+
+Reproduce on authorized scratch storage (at least 10 GB free) after building the 2048-bucket verifier above:
+
+```sh
+g++ -O3 -std=c++17 make_uniform_fixture.cpp -o make_uniform_fixture
+g++ -O3 -std=c++17 verify_uniform_fixture.cpp -o verify_uniform_fixture
+python -m unittest test_uniform_fixture -v
+(ulimit -n 64; python uniform_massive_audit.py --rows 10000 --workdir /path/to/scratch --output smoke.json)
+(ulimit -n 64; python uniform_massive_audit.py --workdir /path/to/scratch --output uniform-100m.json)
+```
+
+The small seeded repeat and tamper controls (duplicate, truncation, value change, extra record) pass. [10,000-row smoke result](observed/uniform-smoke.json). The general quoted-CSV parser, skew-safe partition recursion, stable snapshots, exact diagnostic reporting, Windows/macOS scale support and real process/disk quotas remain production gates. The standard-runner Linux CI verifies only small controls, not the 100M run.
+
 ## Order-distribution limitation and independent benchmark protocol
 
 Both the 11M and 100M paired fixtures use candidate ID `(7*i) mod N + 1` against an ascending source. This is a complete permutation, but it has only **six adjacent descents** among N−1 adjacent pairs for either tested N (seven long ascending runs). It is not a uniformly shuffled file. The reported wall times, exact verdicts and hashes remain valid for this fixed-width ASCII, stride-7 workload only; neither the effect of order on performance nor superiority over another engine has been measured.
 
-Before any 3× claim, preregister two separate order arms at 11M and then 100M:
+Before any 3× claim, repeat both order arms at 11M and 100M on dedicated equivalent hardware; the first stride-7 and uniform-shuffle 100M controls are now recorded:
 - Retain the original stride-7 fixture and its hash. Generate a second candidate with a documented seeded Fisher–Yates permutation outside the timed section, same rows and single altered key/value. Save generator revision, PRNG algorithm/seed, SHA-256 of both files, sizes and measured adjacent descent count. For a uniform permutation of 100M rows the expected count is 49,999,999.5; do not substitute that expectation for measurement.
 - Use identical input bytes and required results for every engine. Verify exact changed key/field and value, all 100M matched keys, zero missing/added; also test missing/added and duplicate rejection. Compare diff-only and full verification (including both file digests and validity checks) separately. If a baseline cannot do equivalent work, mark that arm unsupported rather than claiming a speedup.
 - Record pinned engine versions, physical execution plan, thread cap, memory/resource envelope, measured peak process RSS, separate cgroup memory.peak where available, peak spill, disk type and filesystem. A streaming option alone is not proof of out-of-core execution; inspect actual plan and resource measurements.
