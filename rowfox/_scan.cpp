@@ -788,7 +788,7 @@ PyObject* run_multi(PyObject*,PyObject* args){
     catch(const std::exception&){return PyErr_Format(PyExc_ValueError,"Invalid key, decimal, column, row width or size limit.");}
 }
 #include "text_tables.hpp"
-PyMethodDef methods[]={{"inline_changes",inline_changes,METH_VARARGS,"Exact inline worksheet differences."},{"json_changes",json_changes,METH_VARARGS,"Internal exact JSON differences."},{"json_pair",json_pair,METH_VARARGS,"Internal paired JSON reader."},{"text_table",text_table,METH_VARARGS,"Internal text-only table reader."},{"run",run,METH_VARARGS,"Internal keyed file comparison."},{"run_multi",run_multi,METH_VARARGS,"Internal composite keyed file comparison."},{nullptr,nullptr,0,nullptr}};
+PyMethodDef methods[]={{"inline_changes",inline_changes,METH_VARARGS,"Exact inline worksheet differences."},{"json_changes",json_changes,METH_VARARGS,"Internal exact JSON differences."},{"json_report_changes",json_report_changes,METH_VARARGS,"Internal bounded JSON report differences."},{"json_pair",json_pair,METH_VARARGS,"Internal paired JSON reader."},{"text_table",text_table,METH_VARARGS,"Internal text-only table reader."},{"run",run,METH_VARARGS,"Internal keyed file comparison."},{"run_multi",run_multi,METH_VARARGS,"Internal composite keyed file comparison."},{nullptr,nullptr,0,nullptr}};
 PyModuleDef mod={PyModuleDef_HEAD_INIT,"_scan",nullptr,-1,methods};
 }
 PyMODINIT_FUNC PyInit__scan() {return PyModule_Create(&mod);}
