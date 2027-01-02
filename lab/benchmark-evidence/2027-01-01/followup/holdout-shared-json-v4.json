@@ -1,0 +1,1877 @@
+{
+  "protocol": "Fixed larger holdout with pandas adapter: full VIX and seeded 20k airport sample.\n2 sizes/datasets x 2 formats x 2 orders x 3 scenarios, 7 rotated trials.\nLocal candidate evaluation; all cases retained. Uses the v0.2 full-report adapters.\n",
+  "source_fingerprints": {
+    "csv_scan.cpp": "d7e197dd9e97277085061af19829dfa09c31d19e16ca5337daf5e481605d580c",
+    "core.py": "2ab7f4e0f5d3b53c092801eaf329b5e263eef9ed3d2633b84ac70e68a1e4e429",
+    "csv_report.hpp": "d9c901a444b35ba3bdf7ec4fbd5cb49d393082bad69feb9c00d6969665a9ad5c",
+    "_escapescan.cpython-312-x86_64-linux-gnu.so": "57cadd6b8960964864ffdc1634c8675592804d332b35401857cb8fb9dd9c0343",
+    "_scan.cpp": "f964bce5183b65adf1dc094b089a5b4cc8a21d641485b48399f95c1d1e660f15",
+    "_scan.cpython-312-x86_64-linux-gnu.so": "efcff5034a82753660d768ef24a5916250a7ccaa755036b0ff5da1499e2a305e",
+    "canonical_escape_tables.hpp": "b6db07fc7cdd49951f627f06cd72e2cccde772dc2e60eda4a170a802760aa485",
+    "text_tables.hpp": "98ed699f3059ee5162d38ae0fe910bab32eaa7b180d698d7db37feb7f6256c35",
+    "_csvscan.cpython-312-x86_64-linux-gnu.so": "da0cff1e2ea28296d330a51667cf66b0e8b4a8e4930afc672d2cc15f332a74cf"
+  },
+  "trials": 7,
+  "affinity": [
+    3
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "polars_threads": 1,
+  "dependencies": {
+    "duckdb": "1.3.2",
+    "polars": "1.31.0",
+    "orjson": "3.10.18",
+    "pandas": "2.2.3"
+  },
+  "cases": [
+    {
+      "id": "finance-vix/csv/ordered/same",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        485892,
+        485892
+      ],
+      "source_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "candidate_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "report_sha256": "40c0a2f059c620b6768027b7aa215715ead530ab2de250adbad715fb311241e5",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            2.76418,
+            2.048256,
+            6.127502,
+            1.85682,
+            2.240427,
+            5.798142,
+            6.017962
+          ],
+          "median_ms": 2.76418,
+          "p95_ms": 6.127502
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            42.634907,
+            41.038677,
+            42.366854,
+            40.545015,
+            37.946468,
+            59.587712,
+            40.491647
+          ],
+          "median_ms": 41.038677,
+          "p95_ms": 59.587712
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            31.028347,
+            38.670211,
+            34.538339,
+            38.869369,
+            31.800128,
+            31.577451,
+            28.98505
+          ],
+          "median_ms": 31.800128,
+          "p95_ms": 38.869369
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            76.40523,
+            75.247128,
+            68.964513,
+            84.921735,
+            114.803278,
+            75.0456,
+            57.63338
+          ],
+          "median_ms": 75.247128,
+          "p95_ms": 114.803278
+        }
+      }
+    },
+    {
+      "id": "finance-vix/csv/ordered/edit-100",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        485892,
+        785060
+      ],
+      "source_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "candidate_sha256": "8886f4ae36819fd7c365aa73a6cf95760938fffdd653cf19d7ba0c9586a75a51",
+      "report_sha256": "dc19319ed9a44d151dca60431473450d243ca1e3c0648a928fb2f7622d0680b0",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            9.437753,
+            6.460472,
+            9.42475,
+            8.443482,
+            9.18007,
+            9.141602,
+            8.240262
+          ],
+          "median_ms": 9.141602,
+          "p95_ms": 9.437753
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            132.119373,
+            121.870989,
+            119.95855,
+            200.521363,
+            127.551645,
+            129.06941,
+            156.893841
+          ],
+          "median_ms": 129.06941,
+          "p95_ms": 200.521363
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            157.519601,
+            77.909528,
+            164.106267,
+            87.342226,
+            91.200825,
+            87.018932,
+            187.697061
+          ],
+          "median_ms": 91.200825,
+          "p95_ms": 187.697061
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            143.800531,
+            146.269157,
+            152.357757,
+            143.063126,
+            284.876669,
+            150.680052,
+            150.353388
+          ],
+          "median_ms": 150.353388,
+          "p95_ms": 284.876669
+        }
+      }
+    },
+    {
+      "id": "finance-vix/csv/ordered/mixed",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        485892,
+        485940
+      ],
+      "source_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "candidate_sha256": "2bf88090c1704e0b29796bb6320220a03bd939bf758654eaea1259c34fced955",
+      "report_sha256": "f6767969eb8e51c33428996a18a1660a1ca5fad06d5093b5d0f467a84c8eb2bc",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            3.007432,
+            6.619943,
+            6.408043,
+            6.49225,
+            2.692507,
+            8.636012,
+            6.624769
+          ],
+          "median_ms": 6.49225,
+          "p95_ms": 8.636012
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            41.588241,
+            50.031448,
+            40.451181,
+            40.640526,
+            39.624885,
+            53.827949,
+            35.480564
+          ],
+          "median_ms": 40.640526,
+          "p95_ms": 53.827949
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            31.770187,
+            28.975008,
+            24.658492,
+            31.78225,
+            74.533732,
+            32.451297,
+            28.894262
+          ],
+          "median_ms": 31.770187,
+          "p95_ms": 74.533732
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            80.330936,
+            78.132801,
+            64.063847,
+            84.935573,
+            103.35595,
+            81.174698,
+            90.033809
+          ],
+          "median_ms": 81.174698,
+          "p95_ms": 103.35595
+        }
+      }
+    },
+    {
+      "id": "finance-vix/csv/shuffled/same",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        485892,
+        485892
+      ],
+      "source_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "candidate_sha256": "dd079f64d296efc2ce2627e8654cce02a8fc76f5e858ba892c09ec3bf1457b38",
+      "report_sha256": "253cd39ab172a310c54e68bb285c027943abd1a33967deaa965886edb449fb81",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            6.886837,
+            2.854942,
+            7.042338,
+            8.19767,
+            3.262982,
+            7.613137,
+            6.960925
+          ],
+          "median_ms": 6.960925,
+          "p95_ms": 8.19767
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            46.314091,
+            52.940734,
+            42.090476,
+            46.841331,
+            40.902196,
+            47.941395,
+            47.83631
+          ],
+          "median_ms": 46.841331,
+          "p95_ms": 52.940734
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            35.264712,
+            27.208144,
+            35.838373,
+            34.969797,
+            35.387591,
+            24.638132,
+            27.430539
+          ],
+          "median_ms": 34.969797,
+          "p95_ms": 35.838373
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            81.39633,
+            93.377134,
+            90.218488,
+            88.75176,
+            83.467238,
+            88.652617,
+            78.191981
+          ],
+          "median_ms": 88.652617,
+          "p95_ms": 93.377134
+        }
+      }
+    },
+    {
+      "id": "finance-vix/csv/shuffled/edit-100",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        485892,
+        785060
+      ],
+      "source_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "candidate_sha256": "e9ba42b67f3b60e2853c4ea8e26defa4f5fcd7e04d0d738f19f98d8879a26a0b",
+      "report_sha256": "ee5e48eb1e3b8569d64a3123b81603b0a6ceb46b2bee310be16b4aebf023a9dd",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            15.040731,
+            13.839572,
+            10.07231,
+            14.105538,
+            9.760876,
+            14.732828,
+            10.152651
+          ],
+          "median_ms": 13.839572,
+          "p95_ms": 15.040731
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            128.859762,
+            127.603854,
+            150.95042,
+            201.165065,
+            123.636125,
+            127.229759,
+            118.15344
+          ],
+          "median_ms": 127.603854,
+          "p95_ms": 201.165065
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            183.700168,
+            92.555748,
+            98.794694,
+            96.522097,
+            92.96939,
+            100.807929,
+            161.683859
+          ],
+          "median_ms": 98.794694,
+          "p95_ms": 183.700168
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            151.186114,
+            258.584937,
+            157.920791,
+            167.11567,
+            244.423878,
+            157.934042,
+            154.59721
+          ],
+          "median_ms": 157.934042,
+          "p95_ms": 258.584937
+        }
+      }
+    },
+    {
+      "id": "finance-vix/csv/shuffled/mixed",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        485892,
+        485940
+      ],
+      "source_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "candidate_sha256": "df494c4248fd7aa87cf1ffe2441face03bf553327d9f941f0bacef1eb33eeb5c",
+      "report_sha256": "aa4ccd2c579fb3db3e6779d15b5a7ee92959e992ef5cd7f0ad205ae8e38aaece",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            8.236656,
+            3.466387,
+            7.46975,
+            7.192432,
+            3.133523,
+            10.446559,
+            7.326955
+          ],
+          "median_ms": 7.326955,
+          "p95_ms": 10.446559
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            46.269728,
+            48.448806,
+            47.999165,
+            47.421807,
+            43.350301,
+            47.089531,
+            48.398877
+          ],
+          "median_ms": 47.421807,
+          "p95_ms": 48.448806
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            31.907862,
+            26.073149,
+            26.004414,
+            27.157492,
+            27.348231,
+            32.14302,
+            37.308273
+          ],
+          "median_ms": 27.348231,
+          "p95_ms": 37.308273
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            89.240683,
+            87.379542,
+            83.628112,
+            82.756883,
+            74.375124,
+            88.981971,
+            76.280257
+          ],
+          "median_ms": 83.628112,
+          "p95_ms": 89.240683
+        }
+      }
+    },
+    {
+      "id": "finance-vix/json/ordered/same",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        915921,
+        915921
+      ],
+      "source_sha256": "1d8bd8f30f7b8772252a4413111df2dcb654644ef116021ee0e6153c671200e2",
+      "candidate_sha256": "1d8bd8f30f7b8772252a4413111df2dcb654644ef116021ee0e6153c671200e2",
+      "report_sha256": "94822a70d799eb54b5b9e745320ebb825df4ca60326c0b0f770c5da98a8a31e5",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            7.789767,
+            7.68363,
+            7.709892,
+            9.047353,
+            7.761638,
+            7.868516,
+            7.988008
+          ],
+          "median_ms": 7.789767,
+          "p95_ms": 9.047353
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            60.910161,
+            55.788652,
+            51.705394,
+            59.75054,
+            53.695385,
+            57.1879,
+            131.048606
+          ],
+          "median_ms": 57.1879,
+          "p95_ms": 131.048606
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            42.269307,
+            44.037345,
+            42.022774,
+            43.316649,
+            44.272747,
+            33.548934,
+            55.768894
+          ],
+          "median_ms": 43.316649,
+          "p95_ms": 55.768894
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            208.04744,
+            100.448031,
+            92.706705,
+            98.727401,
+            94.08989,
+            100.214884,
+            207.643295
+          ],
+          "median_ms": 100.214884,
+          "p95_ms": 208.04744
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            153.001211,
+            129.240274,
+            137.049796,
+            127.121135,
+            118.785536,
+            139.026328,
+            139.129678
+          ],
+          "median_ms": 137.049796,
+          "p95_ms": 153.001211
+        }
+      }
+    },
+    {
+      "id": "finance-vix/json/ordered/edit-100",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        915921,
+        1215089
+      ],
+      "source_sha256": "1d8bd8f30f7b8772252a4413111df2dcb654644ef116021ee0e6153c671200e2",
+      "candidate_sha256": "82d27f082e714a696d1bcbc3461c95395005fcc982e7f0d7848842f66a8187b0",
+      "report_sha256": "1498b4e9c69a9ff3374da2c0c14a4fb445d6a6c3994a93098b9e7574013751a8",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            10.287265,
+            15.531829,
+            16.404824,
+            16.770244,
+            16.349136,
+            76.82283,
+            15.76567
+          ],
+          "median_ms": 16.349136,
+          "p95_ms": 76.82283
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            215.080006,
+            253.431535,
+            154.848231,
+            168.35948,
+            168.58996,
+            142.881557,
+            253.624821
+          ],
+          "median_ms": 168.58996,
+          "p95_ms": 253.624821
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            102.340084,
+            108.966088,
+            98.739025,
+            178.412422,
+            102.893952,
+            107.285784,
+            104.895338
+          ],
+          "median_ms": 104.895338,
+          "p95_ms": 178.412422
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            164.945681,
+            176.142473,
+            254.246807,
+            189.390986,
+            169.266185,
+            174.637616,
+            169.613395
+          ],
+          "median_ms": 174.637616,
+          "p95_ms": 254.246807
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            161.06968,
+            152.277503,
+            180.345756,
+            167.211672,
+            168.003745,
+            153.536561,
+            161.743056
+          ],
+          "median_ms": 161.743056,
+          "p95_ms": 180.345756
+        }
+      }
+    },
+    {
+      "id": "finance-vix/json/ordered/mixed",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        915921,
+        915969
+      ],
+      "source_sha256": "1d8bd8f30f7b8772252a4413111df2dcb654644ef116021ee0e6153c671200e2",
+      "candidate_sha256": "ae64dcf65b0369fb756f01ef22d3d6eea75569cce941c3e59dd3f25511fb112d",
+      "report_sha256": "b01054ccc9938c27e9c2120258e31ab00ed2d0bdf62f91f8b4d177de02c9daf0",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            4.600184,
+            8.050059,
+            13.728961,
+            9.286517,
+            8.031212,
+            7.432123,
+            6.898468
+          ],
+          "median_ms": 8.031212,
+          "p95_ms": 13.728961
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            50.812486,
+            50.509561,
+            59.020496,
+            55.089316,
+            63.119211,
+            57.984547,
+            54.801158
+          ],
+          "median_ms": 55.089316,
+          "p95_ms": 63.119211
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            50.200909,
+            46.780106,
+            39.640893,
+            41.505392,
+            39.875013,
+            46.151311,
+            55.763139
+          ],
+          "median_ms": 46.151311,
+          "p95_ms": 55.763139
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            106.837278,
+            107.544019,
+            113.652452,
+            111.869131,
+            114.333254,
+            140.22103,
+            107.643382
+          ],
+          "median_ms": 111.869131,
+          "p95_ms": 140.22103
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            127.982616,
+            125.826801,
+            166.094173,
+            141.948747,
+            153.09209,
+            145.193114,
+            137.683569
+          ],
+          "median_ms": 141.948747,
+          "p95_ms": 166.094173
+        }
+      }
+    },
+    {
+      "id": "finance-vix/json/shuffled/same",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        915921,
+        915921
+      ],
+      "source_sha256": "1d8bd8f30f7b8772252a4413111df2dcb654644ef116021ee0e6153c671200e2",
+      "candidate_sha256": "53a08bb270d62b62a0cd912898848dc08f884d2d5dce9ce31992ffb1466ea2b0",
+      "report_sha256": "6006fe9ba7f260b1b0ea147761de0221627b99cce6600636b6d917f1db0ca674",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            10.177752,
+            26.704178,
+            14.232096,
+            9.998575,
+            12.828041,
+            13.212373,
+            12.726181
+          ],
+          "median_ms": 12.828041,
+          "p95_ms": 26.704178
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            54.236361,
+            56.261539,
+            55.825596,
+            53.41898,
+            68.105623,
+            55.508002,
+            66.951932
+          ],
+          "median_ms": 55.825596,
+          "p95_ms": 68.105623
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            41.545975,
+            39.492789,
+            39.275616,
+            41.522247,
+            46.075351,
+            35.378826,
+            43.199263
+          ],
+          "median_ms": 41.522247,
+          "p95_ms": 46.075351
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            112.413101,
+            129.687795,
+            118.98551,
+            108.316002,
+            123.265591,
+            126.128225,
+            113.1452
+          ],
+          "median_ms": 118.98551,
+          "p95_ms": 129.687795
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            305.026197,
+            124.925012,
+            127.314617,
+            136.879163,
+            178.382334,
+            147.123123,
+            150.04742
+          ],
+          "median_ms": 147.123123,
+          "p95_ms": 305.026197
+        }
+      }
+    },
+    {
+      "id": "finance-vix/json/shuffled/edit-100",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        915921,
+        1215089
+      ],
+      "source_sha256": "1d8bd8f30f7b8772252a4413111df2dcb654644ef116021ee0e6153c671200e2",
+      "candidate_sha256": "75fff27c8c2dfe5b997121f8fb3ea5ddb0eda332dc241b9275d53da75f1e476e",
+      "report_sha256": "48c11659f05929debf796ad29b8774276534674d6ed723cf2b9081db61b40260",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            16.121328,
+            18.050835,
+            22.916022,
+            21.760912,
+            17.569419,
+            21.36854,
+            18.518696
+          ],
+          "median_ms": 18.518696,
+          "p95_ms": 22.916022
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            144.026131,
+            156.714572,
+            167.185149,
+            250.706508,
+            202.218995,
+            164.101988,
+            225.932584
+          ],
+          "median_ms": 167.185149,
+          "p95_ms": 250.706508
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            133.668208,
+            123.892094,
+            200.277,
+            135.875217,
+            233.163755,
+            127.435196,
+            204.073822
+          ],
+          "median_ms": 135.875217,
+          "p95_ms": 233.163755
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            193.786216,
+            183.993137,
+            241.368089,
+            179.735837,
+            228.907942,
+            283.9537,
+            336.886775
+          ],
+          "median_ms": 228.907942,
+          "p95_ms": 336.886775
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            248.202969,
+            169.100168,
+            176.467635,
+            176.082883,
+            181.622477,
+            186.576715,
+            217.338507
+          ],
+          "median_ms": 181.622477,
+          "p95_ms": 248.202969
+        }
+      }
+    },
+    {
+      "id": "finance-vix/json/shuffled/mixed",
+      "source_rows": 9349,
+      "fixture_sha256": "91de01a4811f4edbedf7751988d7720e936b93440d909d5ca2cd69e05a6ece47",
+      "input_bytes": [
+        915921,
+        915969
+      ],
+      "source_sha256": "1d8bd8f30f7b8772252a4413111df2dcb654644ef116021ee0e6153c671200e2",
+      "candidate_sha256": "866e1e2de4b0902809b2e4b8a6cc3cf6bad316e3ab02acc6dba8b64babb3f17e",
+      "report_sha256": "26b2591f46293cae988629944b3f99b6366746d5a67f10d46b0a644ba641f868",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            9.435092,
+            15.383836,
+            16.077591,
+            9.549441,
+            9.917268,
+            13.417942,
+            9.642017
+          ],
+          "median_ms": 9.917268,
+          "p95_ms": 16.077591
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            58.842669,
+            62.145543,
+            66.247756,
+            54.848165,
+            56.554063,
+            55.805157,
+            59.389156
+          ],
+          "median_ms": 58.842669,
+          "p95_ms": 66.247756
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            43.112153,
+            43.85216,
+            40.953048,
+            44.949766,
+            40.328465,
+            41.685516,
+            52.614267
+          ],
+          "median_ms": 43.112153,
+          "p95_ms": 52.614267
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            121.564998,
+            125.258722,
+            109.359493,
+            119.581895,
+            115.080016,
+            100.846707,
+            107.772177
+          ],
+          "median_ms": 115.080016,
+          "p95_ms": 125.258722
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            151.805364,
+            128.885127,
+            173.226538,
+            143.416037,
+            145.587744,
+            136.636354,
+            137.286806
+          ],
+          "median_ms": 143.416037,
+          "p95_ms": 173.226538
+        }
+      }
+    },
+    {
+      "id": "airport-codes/csv/ordered/same",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        2062518,
+        2062518
+      ],
+      "source_sha256": "0d8bee6029a08226a621406981d0558b694f4b95c1f10051e533c8851235369f",
+      "candidate_sha256": "0d8bee6029a08226a621406981d0558b694f4b95c1f10051e533c8851235369f",
+      "report_sha256": "7e8415d9d1fd7b164615863375502d66e85d8d602e371fbe297dad2237bfc80b",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            13.21529,
+            27.653968,
+            23.904532,
+            23.874337,
+            22.37996,
+            24.12743,
+            16.716507
+          ],
+          "median_ms": 23.874337,
+          "p95_ms": 27.653968
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            200.785743,
+            160.271693,
+            290.76581,
+            180.475999,
+            232.647771,
+            183.900405,
+            191.292292
+          ],
+          "median_ms": 191.292292,
+          "p95_ms": 290.76581
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            91.365989,
+            94.006919,
+            82.702381,
+            175.373005,
+            108.04277,
+            103.714896,
+            92.248836
+          ],
+          "median_ms": 94.006919,
+          "p95_ms": 175.373005
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            335.879419,
+            331.940919,
+            337.419659,
+            415.062177,
+            671.727653,
+            375.335799,
+            393.686275
+          ],
+          "median_ms": 375.335799,
+          "p95_ms": 671.727653
+        }
+      }
+    },
+    {
+      "id": "airport-codes/csv/ordered/edit-100",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        2062518,
+        3982518
+      ],
+      "source_sha256": "0d8bee6029a08226a621406981d0558b694f4b95c1f10051e533c8851235369f",
+      "candidate_sha256": "f92badda95aee0c93a2abd685bf25416775c42f087cc15c96f2f1eed2df1daae",
+      "report_sha256": "01b42e7955a9e495a74a3f763a8f3334724c2c4887e5de8fb9347841e4e18849",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            39.71575,
+            44.464446,
+            38.701673,
+            39.082789,
+            39.105409,
+            38.328451,
+            39.586718
+          ],
+          "median_ms": 39.105409,
+          "p95_ms": 44.464446
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            639.555378,
+            739.740513,
+            778.428553,
+            715.639825,
+            745.76389,
+            732.494281,
+            782.442825
+          ],
+          "median_ms": 739.740513,
+          "p95_ms": 782.442825
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            612.5372,
+            496.412875,
+            470.088189,
+            521.111475,
+            454.79964,
+            562.239601,
+            570.02198
+          ],
+          "median_ms": 521.111475,
+          "p95_ms": 612.5372
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            814.959508,
+            966.828145,
+            825.972649,
+            797.49466,
+            893.863105,
+            805.326824,
+            817.463869
+          ],
+          "median_ms": 817.463869,
+          "p95_ms": 966.828145
+        }
+      }
+    },
+    {
+      "id": "airport-codes/csv/ordered/mixed",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        2062518,
+        2062642
+      ],
+      "source_sha256": "0d8bee6029a08226a621406981d0558b694f4b95c1f10051e533c8851235369f",
+      "candidate_sha256": "6051eaa8940f32bd073a9a491f2713d61955f4efac1e13045f7f5343b1be113d",
+      "report_sha256": "e691e6522261bb690201b452f8faf912af142c2d7ed55bf17f792ac8d39aed49",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            23.382637,
+            27.956261,
+            25.476338,
+            24.938892,
+            28.916989,
+            11.698407,
+            9.693954
+          ],
+          "median_ms": 24.938892,
+          "p95_ms": 28.916989
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            214.662441,
+            177.947074,
+            167.703605,
+            168.017773,
+            164.199113,
+            85.910389,
+            80.126681
+          ],
+          "median_ms": 167.703605,
+          "p95_ms": 214.662441
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            97.965501,
+            111.898815,
+            96.023508,
+            97.554298,
+            95.161309,
+            40.458272,
+            44.05117
+          ],
+          "median_ms": 96.023508,
+          "p95_ms": 111.898815
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            370.666439,
+            342.791304,
+            350.054578,
+            350.465785,
+            326.606996,
+            180.55104,
+            163.028806
+          ],
+          "median_ms": 342.791304,
+          "p95_ms": 370.666439
+        }
+      }
+    },
+    {
+      "id": "airport-codes/csv/shuffled/same",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        2062518,
+        2062518
+      ],
+      "source_sha256": "0d8bee6029a08226a621406981d0558b694f4b95c1f10051e533c8851235369f",
+      "candidate_sha256": "f29b1cab3f9ac48c7f2f1e8aabfb21bdc777d277eaa7464282d57850e8ecb75f",
+      "report_sha256": "987e5b0c16923e6e1bc5d426705758789420aeb10161ef27733265e0055b0151",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            14.390336,
+            15.993634,
+            15.784171,
+            13.209256,
+            16.56996,
+            16.468941,
+            13.691472
+          ],
+          "median_ms": 15.784171,
+          "p95_ms": 16.56996
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            80.570337,
+            85.448359,
+            91.547115,
+            83.104222,
+            82.809483,
+            86.2571,
+            88.205831
+          ],
+          "median_ms": 85.448359,
+          "p95_ms": 91.547115
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            45.295535,
+            46.791555,
+            53.536001,
+            44.615371,
+            46.791452,
+            50.020109,
+            49.652164
+          ],
+          "median_ms": 46.791555,
+          "p95_ms": 53.536001
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            177.66421,
+            255.009388,
+            177.986498,
+            188.508321,
+            176.194029,
+            187.391765,
+            181.344606
+          ],
+          "median_ms": 181.344606,
+          "p95_ms": 255.009388
+        }
+      }
+    },
+    {
+      "id": "airport-codes/csv/shuffled/edit-100",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        2062518,
+        3982518
+      ],
+      "source_sha256": "0d8bee6029a08226a621406981d0558b694f4b95c1f10051e533c8851235369f",
+      "candidate_sha256": "4030998bfea826d8821708766d3e6f63128f6ae961b037f98f91c127b7c65966",
+      "report_sha256": "52e18fab399927696c90dd81531f235fe23b6d0d08c5107b0a7e7336685c3aff",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            25.66574,
+            24.385253,
+            28.086172,
+            26.714014,
+            23.961932,
+            39.083987,
+            23.960931
+          ],
+          "median_ms": 25.66574,
+          "p95_ms": 39.083987
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            304.755088,
+            372.749529,
+            353.971221,
+            349.383948,
+            387.837935,
+            317.427597,
+            357.409223
+          ],
+          "median_ms": 353.971221,
+          "p95_ms": 387.837935
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            406.012902,
+            263.766152,
+            291.671619,
+            273.563674,
+            264.247955,
+            309.868418,
+            475.239562
+          ],
+          "median_ms": 291.671619,
+          "p95_ms": 475.239562
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            416.770537,
+            402.257937,
+            409.729486,
+            411.461846,
+            442.84078,
+            421.915383,
+            410.237836
+          ],
+          "median_ms": 411.461846,
+          "p95_ms": 442.84078
+        }
+      }
+    },
+    {
+      "id": "airport-codes/csv/shuffled/mixed",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        2062518,
+        2062642
+      ],
+      "source_sha256": "0d8bee6029a08226a621406981d0558b694f4b95c1f10051e533c8851235369f",
+      "candidate_sha256": "2d8dcc1a0c06bbe9b080c52b36e88836a8689a973b8db60e4a74435c0564a4d5",
+      "report_sha256": "8614a565835310f71d07ccab33f67e7916e848dc305e0451ed424bc01628876f",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            15.380427,
+            15.677223,
+            15.701158,
+            21.604756,
+            15.237892,
+            15.321311,
+            14.751432
+          ],
+          "median_ms": 15.380427,
+          "p95_ms": 21.604756
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            96.142235,
+            89.821868,
+            84.732662,
+            106.052031,
+            85.564918,
+            83.943557,
+            80.582948
+          ],
+          "median_ms": 85.564918,
+          "p95_ms": 106.052031
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            52.524893,
+            48.119942,
+            47.7306,
+            52.072808,
+            55.563597,
+            66.705125,
+            59.490947
+          ],
+          "median_ms": 52.524893,
+          "p95_ms": 66.705125
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            188.819964,
+            195.666442,
+            205.968822,
+            248.9672,
+            188.742846,
+            199.83904,
+            184.893644
+          ],
+          "median_ms": 195.666442,
+          "p95_ms": 248.9672
+        }
+      }
+    },
+    {
+      "id": "airport-codes/json/ordered/same",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        5621215,
+        5621215
+      ],
+      "source_sha256": "c13a9f94492ae207a997907c07bbfb5b868ed64cf3cbca72875b02fc87eaa1b5",
+      "candidate_sha256": "c13a9f94492ae207a997907c07bbfb5b868ed64cf3cbca72875b02fc87eaa1b5",
+      "report_sha256": "b0ecceb937b605f794bc853dde99e185d55c6ac4be3238a4f6bd1fb402754f32",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            38.90307,
+            30.236125,
+            23.516198,
+            21.127291,
+            21.471101,
+            20.64882,
+            20.703513
+          ],
+          "median_ms": 21.471101,
+          "p95_ms": 38.90307
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            180.922755,
+            125.347061,
+            121.11144,
+            130.491472,
+            110.263362,
+            120.560683,
+            102.778261
+          ],
+          "median_ms": 121.11144,
+          "p95_ms": 180.922755
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            99.337142,
+            95.052489,
+            105.700964,
+            87.805489,
+            92.304492,
+            87.54811,
+            96.792092
+          ],
+          "median_ms": 95.052489,
+          "p95_ms": 105.700964
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            254.36322,
+            237.247023,
+            255.392466,
+            272.085806,
+            264.867734,
+            254.516193,
+            234.002327
+          ],
+          "median_ms": 254.516193,
+          "p95_ms": 272.085806
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            298.246256,
+            370.939102,
+            299.44249,
+            273.126025,
+            299.527251,
+            265.111306,
+            383.315527
+          ],
+          "median_ms": 299.44249,
+          "p95_ms": 383.315527
+        }
+      }
+    },
+    {
+      "id": "airport-codes/json/ordered/edit-100",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        5621215,
+        7541215
+      ],
+      "source_sha256": "c13a9f94492ae207a997907c07bbfb5b868ed64cf3cbca72875b02fc87eaa1b5",
+      "candidate_sha256": "c5642eac407ac41d956b8f601b290c067a5cba9f204257adea00d093ccd61393",
+      "report_sha256": "90dc578d1cdab98d8efc34fb64156268c2531ba697c19133c224b1a6d4b37832",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            34.3856,
+            31.756671,
+            32.593569,
+            31.987264,
+            33.460389,
+            36.631597,
+            33.14333
+          ],
+          "median_ms": 33.14333,
+          "p95_ms": 36.631597
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            404.020925,
+            487.570307,
+            365.120947,
+            392.955621,
+            422.628643,
+            432.302019,
+            461.127431
+          ],
+          "median_ms": 422.628643,
+          "p95_ms": 487.570307
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            295.458257,
+            296.351914,
+            289.575988,
+            349.310636,
+            332.695666,
+            295.866479,
+            368.912961
+          ],
+          "median_ms": 296.351914,
+          "p95_ms": 368.912961
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            520.636646,
+            481.833626,
+            553.383569,
+            552.507375,
+            502.851637,
+            513.644356,
+            504.913466
+          ],
+          "median_ms": 513.644356,
+          "p95_ms": 553.383569
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            431.942709,
+            443.043056,
+            412.676057,
+            417.709265,
+            415.260531,
+            445.641022,
+            406.295907
+          ],
+          "median_ms": 417.709265,
+          "p95_ms": 445.641022
+        }
+      }
+    },
+    {
+      "id": "airport-codes/json/ordered/mixed",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        5621215,
+        5621339
+      ],
+      "source_sha256": "c13a9f94492ae207a997907c07bbfb5b868ed64cf3cbca72875b02fc87eaa1b5",
+      "candidate_sha256": "877b7fb01cf6dc85c25ab3f47e600b899905238cc83d5aea99842fc160aeb87e",
+      "report_sha256": "8105b56464b1426a1c7f2635bd14c6d1a4f223abc53d3db864d806f42b09e4e3",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            24.111843,
+            24.500953,
+            23.381618,
+            23.671054,
+            23.094961,
+            21.894386,
+            27.153492
+          ],
+          "median_ms": 23.671054,
+          "p95_ms": 27.153492
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            108.333079,
+            104.551145,
+            126.233932,
+            108.298955,
+            101.173323,
+            107.551417,
+            108.090004
+          ],
+          "median_ms": 108.090004,
+          "p95_ms": 126.233932
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            90.189692,
+            87.408082,
+            86.248973,
+            91.59323,
+            89.856572,
+            88.601717,
+            96.369564
+          ],
+          "median_ms": 89.856572,
+          "p95_ms": 96.369564
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            274.512093,
+            284.445808,
+            277.366918,
+            267.099744,
+            326.424993,
+            270.510971,
+            268.24565
+          ],
+          "median_ms": 274.512093,
+          "p95_ms": 326.424993
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            285.727331,
+            318.295896,
+            295.931991,
+            286.27496,
+            292.634716,
+            276.492077,
+            291.609207
+          ],
+          "median_ms": 291.609207,
+          "p95_ms": 318.295896
+        }
+      }
+    },
+    {
+      "id": "airport-codes/json/shuffled/same",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        5621215,
+        5621215
+      ],
+      "source_sha256": "c13a9f94492ae207a997907c07bbfb5b868ed64cf3cbca72875b02fc87eaa1b5",
+      "candidate_sha256": "520104dd2303295dcf5cc56107f4f4cbad49c8dc5241fc1dcaf3c37c15c58db4",
+      "report_sha256": "4530bf32e7cf00bc5ad0f836c71f04cdf90cc8f355261b5b4fc33be8ebdb682c",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            27.963894,
+            27.25404,
+            25.372728,
+            26.215402,
+            25.302741,
+            24.23118,
+            26.442572
+          ],
+          "median_ms": 26.215402,
+          "p95_ms": 27.963894
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            111.329431,
+            139.625848,
+            136.80682,
+            128.633495,
+            115.961606,
+            109.593036,
+            112.347598
+          ],
+          "median_ms": 115.961606,
+          "p95_ms": 139.625848
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            83.515792,
+            91.546855,
+            98.012461,
+            93.051609,
+            95.000535,
+            87.652749,
+            88.522133
+          ],
+          "median_ms": 91.546855,
+          "p95_ms": 98.012461
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            298.165549,
+            346.617934,
+            281.718795,
+            303.415021,
+            281.878692,
+            304.610753,
+            279.204807
+          ],
+          "median_ms": 298.165549,
+          "p95_ms": 346.617934
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            339.664802,
+            318.479537,
+            283.986967,
+            303.833387,
+            317.191709,
+            290.214878,
+            302.758221
+          ],
+          "median_ms": 303.833387,
+          "p95_ms": 339.664802
+        }
+      }
+    },
+    {
+      "id": "airport-codes/json/shuffled/edit-100",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        5621215,
+        7541215
+      ],
+      "source_sha256": "c13a9f94492ae207a997907c07bbfb5b868ed64cf3cbca72875b02fc87eaa1b5",
+      "candidate_sha256": "669b374d22b92e655ca222f085786464e76df731759fdbea088006df46c154a2",
+      "report_sha256": "4e250e3a5b5e2b5b3427b8e7b3d730cb4661b89873f3820e85f50c7c89a97280",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            35.79682,
+            37.054706,
+            32.863764,
+            38.07563,
+            40.30475,
+            37.056834,
+            42.780682
+          ],
+          "median_ms": 37.056834,
+          "p95_ms": 42.780682
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            356.157701,
+            478.734071,
+            428.800966,
+            402.247417,
+            383.790814,
+            421.714408,
+            398.571243
+          ],
+          "median_ms": 402.247417,
+          "p95_ms": 478.734071
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            395.86929,
+            333.597702,
+            315.841629,
+            417.844665,
+            474.11917,
+            352.700556,
+            484.314743
+          ],
+          "median_ms": 395.86929,
+          "p95_ms": 484.314743
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            621.89197,
+            649.099144,
+            640.134539,
+            666.360221,
+            615.260084,
+            651.790141,
+            584.051051
+          ],
+          "median_ms": 640.134539,
+          "p95_ms": 666.360221
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            429.298902,
+            425.724956,
+            444.820304,
+            456.573177,
+            451.253417,
+            430.785506,
+            436.145321
+          ],
+          "median_ms": 436.145321,
+          "p95_ms": 456.573177
+        }
+      }
+    },
+    {
+      "id": "airport-codes/json/shuffled/mixed",
+      "source_rows": 20000,
+      "fixture_sha256": "c8a5fc38dec9e22898dfb96acedfdde010aff16d9318f36e3f313c361d35e955",
+      "input_bytes": [
+        5621215,
+        5621339
+      ],
+      "source_sha256": "c13a9f94492ae207a997907c07bbfb5b868ed64cf3cbca72875b02fc87eaa1b5",
+      "candidate_sha256": "029a565890e52cfb36430994f1d803d0f0519bb647b114b03215904abb86b2ef",
+      "report_sha256": "c5f12965425570d70e272a4021170a99eadbd1c58aa57393d05c9ddec7013264",
+      "observations": {
+        "rowfox": {
+          "status": "PASS",
+          "samples_ms": [
+            31.035562,
+            28.977049,
+            29.99609,
+            27.785169,
+            31.199299,
+            35.337753,
+            32.426712
+          ],
+          "median_ms": 31.035562,
+          "p95_ms": 35.337753
+        },
+        "duckdb": {
+          "status": "PASS",
+          "samples_ms": [
+            109.928431,
+            119.481989,
+            120.290261,
+            121.979607,
+            109.360764,
+            104.282787,
+            108.03353
+          ],
+          "median_ms": 109.928431,
+          "p95_ms": 121.979607
+        },
+        "polars": {
+          "status": "PASS",
+          "samples_ms": [
+            85.009637,
+            92.337845,
+            187.215407,
+            89.094398,
+            87.54122,
+            88.718665,
+            92.628421
+          ],
+          "median_ms": 89.094398,
+          "p95_ms": 187.215407
+        },
+        "pandas": {
+          "status": "PASS",
+          "samples_ms": [
+            293.891351,
+            286.327996,
+            349.516798,
+            291.121541,
+            289.21584,
+            284.396206,
+            297.723661
+          ],
+          "median_ms": 291.121541,
+          "p95_ms": 349.516798
+        },
+        "orjson": {
+          "status": "PASS",
+          "samples_ms": [
+            279.678939,
+            273.07541,
+            291.70727,
+            291.419222,
+            310.973855,
+            300.620531,
+            305.363526
+          ],
+          "median_ms": 291.70727,
+          "p95_ms": 310.973855
+        }
+      }
+    }
+  ]
+}
