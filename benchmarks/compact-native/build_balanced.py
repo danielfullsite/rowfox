@@ -42,9 +42,9 @@ def main():
         else:
             # Windows-only experiment: avoid shared-state machinery from
             # std::future while keeping bounded parallel work and exceptions.
-            from compact_tasks import rewrite
+            from windows_tasks import rewrite
             rewrite(source)
-            compile_args=["/std:c++17","/O1","/GL","/MT","/Gy","/Gw","/GR-"]
+            compile_args=["/std:c++17","/O1","/Ob2","/Oi","/Ot","/GL","/MT","/Gy","/Gw","/GR-"]
             link_args=["/LTCG","/OPT:REF","/OPT:ICF"]
             setup=tmp/"setup.py"
             setup.write_text("from setuptools import setup,Extension\nsetup(name='rowfox-compact-local',ext_modules=[Extension('rowfox._scan',["+repr(str(source))+"],language='c++',extra_compile_args="+repr(compile_args)+",extra_link_args="+repr(link_args)+")])\n")
@@ -57,10 +57,12 @@ def main():
             import pefile
             pe=pefile.PE(data=native.read_bytes())
             imports=[x.dll.decode("ascii").lower() for key in ("DIRECTORY_ENTRY_IMPORT","DIRECTORY_ENTRY_DELAY_IMPORT") for x in getattr(pe,key,())]
+            print("Windows imports:", sorted(imports), flush=True)
+            print("Windows image section sizes:", [(i.Name.rstrip(b"\x00").decode(),i.SizeOfRawData) for i in pe.sections], flush=True)
             pe.close()
             bundled=root/"rowfox.libs"
             old={f.name.lower() for f in bundled.glob("*.dll")}
-            if old.intersection(imports) or any("msvcp" in n or "vcruntime" in n for n in imports):
+            if old.intersection(imports) or any(any(t in n for t in ("msvcp","vcruntime","libstdc++","libgcc","libwinpthread","concrt")) for n in imports):
                 raise SystemExit("Static runtime not verified; keep original wheel. Imports: "+str(imports))
             if bundled.exists():shutil.rmtree(bundled)
             init=pkg/"__init__.py";s=init.read_text()
