@@ -1,0 +1,77 @@
+{
+  "scope": "local synthetic Rowfox MCP only; not a HOL Guard execution",
+  "results": [
+    {
+      "batch": 1,
+      "case": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "batch": 1,
+      "case": "balanced_swap",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "batch": 1,
+      "case": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "batch": 1,
+      "case": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "ok": true
+    },
+    {
+      "batch": 2,
+      "case": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "batch": 2,
+      "case": "balanced_swap",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "batch": 2,
+      "case": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "batch": 2,
+      "case": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "ok": true
+    }
+  ],
+  "passed": 8,
+  "total": 8,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "rowfox": "0.7.8",
+    "mcp": "1.29.0"
+  }
+}
