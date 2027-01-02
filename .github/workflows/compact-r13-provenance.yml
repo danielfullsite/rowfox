@@ -1,0 +1,39 @@
+name: r13 independent DLL provenance and wheel portability
+on:
+  push:
+    branches: ['lab/compact-r13-provenance']
+permissions:
+  contents: read
+jobs:
+  provenance:
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, python: '3.10'}
+          - {os: windows-latest, python: '3.11'}
+          - {os: windows-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.13'}
+          - {os: windows-latest, python: '3.14'}
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: macos-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 13de1144607920d5b4599dfc38b4a8d52fd7a2e5
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - if: runner.os == 'Linux'
+        run: python -m pip install auditwheel
+      - name: Independent diagnostic, not an approval gate
+        run: python benchmarks/compact-provenance/diagnose.py candidate-source provenance-results
