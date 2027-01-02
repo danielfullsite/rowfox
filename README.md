@@ -1,7 +1,7 @@
 <!-- mcp-name: io.github.danielfullsite/rowfox -->
 
 <p align="center">
-  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace"><img src="assets/brand/wordmark-light.png" alt="Rowfox" width="420"></a>
+  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace"><img src="assets/brand/wordmark-light.png" alt="Rowfox" width="320"></a>
 </p>
 
 <div align="center">
@@ -12,13 +12,23 @@ Deterministic verification for AI-generated CSV, JSON, Excel and Markdown. Local
 
 [![PyPI](https://img.shields.io/pypi/v/rowfox?color=ff4b0b)](https://pypi.org/project/rowfox/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml) [![License](https://img.shields.io/github/license/danielfullsite/rowfox)](LICENSE) [![Tests](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml)
 
-[**Try in your browser**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Quickstart](#quickstart) · [Performance](#performance)
+[**Try in your browser**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Quickstart](#quickstart) · [Benchmark evidence](https://danielfullsite.github.io/rowfox/performance.html)
 
-[Docs](docs/first-check.md) · [GitHub Action](docs/action.md) · [MCP](docs/mcp.md)
+[Your files](docs/first-check.md) · [GitHub Action](https://danielfullsite.github.io/rowfox/workflow.html) · [MCP](docs/mcp.md)
 
 [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 </div>
+
+## Quickstart
+
+**See a wrong export fail in one command.** With [uv](https://docs.astral.sh/uv/) installed:
+
+```sh
+uvx rowfox==0.7.8 demo
+```
+
+Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON.
 
 ## Same total. Wrong rows.
 
@@ -31,17 +41,9 @@ Deterministic verification for AI-generated CSV, JSON, Excel and Markdown. Local
 
 **FAIL — two changed rows.** Matching totals do not prove matching data. Rowfox checks the actual IDs and values; [reproduce the example](#reproduce-the-swap).
 
-## Quickstart
+## Check your own files
 
-**See a wrong export fail in one command.** With [uv](https://docs.astral.sh/uv/) installed:
-
-```sh
-uvx rowfox==0.7.8 demo
-```
-
-Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON.
-
-**Check your own files** (replace the paths and column names with yours):
+[Use your CSVs in the browser](https://danielfullsite.github.io/rowfox/playground.html#workspace) or replace the paths and column names with yours:
 
 ```sh
 uvx rowfox==0.7.8 compare approved.csv delivered.csv --key id --numeric amount
@@ -59,6 +61,14 @@ The independently reviewed file is the baseline. Numeric comparison is opt-in fo
 ## Performance
 
 [**Explore all benchmarks interactively →**](https://danielfullsite.github.io/rowfox/performance.html) · [Methodology and raw samples](BENCHMARKS.md)
+
+From a checkout, verify the published summaries against the committed raw samples (no downloads or new timing runs):
+
+```sh
+python web/verify-release-evidence.py
+```
+
+[Reproduce the actual timed historical CSV benchmark](lab/history/#reproduce-from-this-checkout) with its pinned dependencies and data. [Repository experience audit and measurement protocol](docs/repository-experience.md).
 
 <p align="center">
   <a href="lab/history/v0.7.8-wheel.json">
