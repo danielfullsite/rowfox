@@ -1,0 +1,226 @@
+{
+  "scope": "Local original synthetic fixtures; no upstream product, partner environment, or customer data; both repetitions on one host",
+  "rowfox": "0.7.8",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "passed": 24,
+  "total": 24,
+  "results": [
+    {
+      "attempt": 1,
+      "case": "rigor",
+      "control": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "rigor",
+      "control": "balanced_change",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "rigor",
+      "control": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "rigor",
+      "control": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "dataclean-ai",
+      "control": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "dataclean-ai",
+      "control": "balanced_change",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "dataclean-ai",
+      "control": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "dataclean-ai",
+      "control": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "data-health-monitor",
+      "control": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "data-health-monitor",
+      "control": "balanced_change",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "data-health-monitor",
+      "control": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 1,
+      "case": "data-health-monitor",
+      "control": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "rigor",
+      "control": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "rigor",
+      "control": "balanced_change",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "rigor",
+      "control": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "rigor",
+      "control": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "dataclean-ai",
+      "control": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "dataclean-ai",
+      "control": "balanced_change",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "dataclean-ai",
+      "control": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "dataclean-ai",
+      "control": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "data-health-monitor",
+      "control": "faithful",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "data-health-monitor",
+      "control": "balanced_change",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "data-health-monitor",
+      "control": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "case": "data-health-monitor",
+      "control": "duplicate",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "exit_code": 2,
+      "passed": true
+    }
+  ]
+}
