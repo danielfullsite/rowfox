@@ -14,22 +14,17 @@ Deterministic verification for AI-generated CSV, JSON, Excel and Markdown files 
 
 [![PyPI](https://img.shields.io/pypi/v/rowfox?color=ff4b0b)](https://pypi.org/project/rowfox/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml) [![License](https://img.shields.io/github/license/danielfullsite/rowfox)](LICENSE) [![Tests](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml)
 
-[**Try the demo →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Quickstart](#quickstart) · [Docs](docs/first-check.md) · [Benchmarks](BENCHMARKS.md) · [Releases](https://github.com/danielfullsite/rowfox/releases)
+[**Try the demo →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Quickstart](#quickstart) · [Docs](docs/first-check.md) · [Performance explorer](https://danielfullsite.github.io/rowfox/performance.html) · [Releases](https://github.com/danielfullsite/rowfox/releases)
 
 [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [GitHub Action](docs/action.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 </div>
 
 <p align="center">
-  <a href="lab/history/v0.7.8-wheel.json">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/benchmarks/airport-csv-dark.png">
-      <img src="assets/brand/benchmarks/airport-csv-light.png" alt="Airport CSV reconciliation medians: Rowfox 77.9 ms, Polars 134.7 ms, DataComPy 206.1 ms, DuckDB 247.1 ms, pandas 674.3 ms, csv-diff 898.4 ms. Six runs per adapter." width="760">
-    </picture>
+  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
+    <img src="assets/brand/launch/demo-fail-pass.gif" width="760" alt="Actual Rowfox playground captures: two swapped amounts fail despite identical totals; the corrected export passes.">
   </a>
 </p>
-
-Three facts about the [published 0.7.8 wheel benchmark](BENCHMARKS.md): **14/14 lowest medians**, **7/14 above 3×**, and seven still below 3×. One Linux host; scoped full-file reconciliation, not a universal data-engine ranking. [All 14 results and limitations](BENCHMARKS.md) · [120-case benchmark and raw samples](lab/world-benchmark/).
 
 ## Quickstart
 
@@ -55,6 +50,21 @@ The independently reviewed file is the baseline. Numeric comparison is opt-in fo
 | Review an agent's finished deliverable | [Pinned contract](docs/contract.md) · [Agent skill](#make-it-an-agent-skill) · [MCP](docs/mcp.md) |
 | Prevent a wrong export from merging | [GitHub Action](docs/action.md) · [Workflow builder](https://danielfullsite.github.io/rowfox/workflow.html) |
 | Audit speed and correctness | [Benchmark index and remaining gaps](BENCHMARKS.md) · [Competitor scope](docs/competition.md) |
+
+## Performance
+
+[**Explore all benchmarks interactively →**](https://danielfullsite.github.io/rowfox/performance.html) · [Methodology and raw samples](BENCHMARKS.md)
+
+<p align="center">
+  <a href="lab/history/v0.7.8-wheel.json">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/benchmarks/airport-csv-dark.png">
+      <img src="assets/brand/benchmarks/airport-csv-light.png" alt="Airport CSV reconciliation medians: Rowfox 77.9 ms, Polars 134.7 ms, DataComPy 206.1 ms, DuckDB 247.1 ms, pandas 674.3 ms, csv-diff 898.4 ms. Six runs per adapter." width="760">
+    </picture>
+  </a>
+</p>
+
+Three facts about the [published 0.7.8 wheel benchmark](BENCHMARKS.md): **14/14 lowest medians**, **7/14 above 3×**, and seven still below 3×. One Linux host; scoped full-file reconciliation, not a universal data-engine ranking. [All 14 results and limitations](BENCHMARKS.md) · [120-case benchmark and raw samples](lab/world-benchmark/).
 
 ## Same total. Wrong rows.
 
@@ -105,6 +115,10 @@ python examples/swap/verify.py
 </details>
 
 ![Abridged swap check. The export has two changes and fails. The corrected file passes.](assets/terminal.svg)
+
+### Real reported failures
+
+Two [public MarkItDown conversion issues](lab/MARKITDOWN.md) were independently reproduced using the actual converter: numeric precision loss and collapsed NA/NULL/blank values. Rowfox rejected both changed outputs and accepted faithful controls. This is reproduction evidence, not upstream adoption.
 
 ### See it in action
 
@@ -553,3 +567,7 @@ Use `python -m rowfox demo` in this checkout. Reinstall locally for the new comm
 
 
 [Rowfox launch artwork, original logos and evidence graphics](assets/brand/README.md).
+
+## Star history
+
+[See actual repository star history](https://star-history.com/#danielfullsite/rowfox&Date).

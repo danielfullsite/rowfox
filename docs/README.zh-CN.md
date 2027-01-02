@@ -1,6 +1,8 @@
-<img src="../assets/logo.svg" width="72" alt="Rowfox">
+<img src="../assets/brand/wordmark-light.png" width="520" alt="Rowfox">
 
 # Rowfox
+
+[查看交互式基准测试与原始数据](https://danielfullsite.github.io/rowfox/performance.html)。实验结果与不同版本的测量结果分别展示。
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
 
 [**在本地核对自己的 CSV，无需安装**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · 文件仅在浏览器本地处理。
