@@ -95,7 +95,7 @@ def compare_pair(baseline, candidate, trials):
         core._text_table = saved_reader
         if had_module:
             rowfox._scan = saved_module
-        else:
+        elif hasattr(rowfox, "_scan"):
             del rowfox._scan
     return output
 
