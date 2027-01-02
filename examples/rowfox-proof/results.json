@@ -1,0 +1,118 @@
+{
+  "scope": "synthetic local, source checkout 28106e87 portable Python; no model, certification, independent user or competitor benchmark",
+  "case_count": 16,
+  "matched": 16,
+  "cases": [
+    {
+      "case": "approved delivery",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason": null,
+      "replay": true
+    },
+    {
+      "case": "reordered rows",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason": null,
+      "replay": true
+    },
+    {
+      "case": "approved decimal equivalence",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason": null,
+      "replay": true
+    },
+    {
+      "case": "same total, two swapped IDs",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "reason": null,
+      "replay": true
+    },
+    {
+      "case": "missing row",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "reason": null,
+      "replay": true
+    },
+    {
+      "case": "incorrect report claim",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "reason": null,
+      "replay": true
+    },
+    {
+      "case": "undeclared extra output",
+      "expected": "INVALID",
+      "actual": "INVALID",
+      "reason": "closed output inventory mismatch",
+      "replay": null
+    },
+    {
+      "case": "missing report",
+      "expected": "INVALID",
+      "actual": "INVALID",
+      "reason": "closed output inventory mismatch",
+      "replay": null
+    },
+    {
+      "case": "renamed output",
+      "expected": "INVALID",
+      "actual": "INVALID",
+      "reason": "closed output inventory mismatch",
+      "replay": null
+    },
+    {
+      "case": "directory masquerading as report",
+      "expected": "INVALID",
+      "actual": "INVALID",
+      "reason": "not a bounded regular file: report.md",
+      "replay": null
+    },
+    {
+      "case": "duplicate identity",
+      "expected": "INVALID",
+      "actual": "INVALID",
+      "reason": "Duplicate row key; choose a unique identifier.",
+      "replay": null
+    },
+    {
+      "case": "approved source changed",
+      "expected": "INVALID",
+      "actual": "INVALID",
+      "reason": "Source hash differs from the reviewed contract.",
+      "replay": null
+    },
+    {
+      "case": "policy changed",
+      "expected": "INVALID",
+      "actual": "INVALID",
+      "reason": "approval policy digest mismatch",
+      "replay": null
+    },
+    {
+      "case": "recipient recomputes fresh proof",
+      "expected": "PASS",
+      "actual": "PASS"
+    },
+    {
+      "case": "recipient rejects edited envelope",
+      "expected": "INVALID",
+      "actual": "INVALID"
+    },
+    {
+      "case": "old evidence rejects harmless reordered bytes",
+      "expected": "INVALID",
+      "actual": "INVALID"
+    }
+  ],
+  "contrast": {
+    "declared_contract": "PASS",
+    "closed_bundle": "INVALID",
+    "meaning": "Existing contract correctly checks only named files. The prototype additionally rejects unreviewed files in the declared delivery directory."
+  }
+}
