@@ -387,6 +387,37 @@ def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
         else:
             left, right = _read_data(source,a,None), _read_data(candidate,b,None)
     else:
+        # The CSV accelerator is a separate, optional native extension. Keep
+        # the existing JSON/XLSX fast path unchanged.
+        if (source.suffix.lower() == candidate.suffix.lower()
+                and source.suffix.lower() in (".csv", ".tsv")
+                and source_sheet is None and candidate_sheet is None and _text_table
+                and type(key) is str and key.strip() and not numeric
+                and tolerance == "0" and not redact):
+            try:
+                from . import _csvscan
+            except ImportError:
+                _csvscan = None
+            if _csvscan is not None:
+                a,b = read_bytes(source),read_bytes(candidate)
+                delta = _csvscan.csv_report_changes(a,b,key.encode("utf8","surrogatepass"),
+                                                    source.suffix.lower()==".tsv",csv.field_size_limit())
+                if delta is False:
+                    raise InvalidInput("Duplicate row key; choose a unique identifier.")
+                if delta is not None:
+                    header,na,nb,missing,added,cells,changed,count,mc,ac = delta
+                    names(header)
+                    findings = [{"code":"MISSING_ROW","row":k} for k in missing[:5000]]
+                    findings.extend({"code":"ADDED_ROW","row":k} for k in added[:5000-len(findings)])
+                    if cells and isinstance(cells[0],dict):
+                        findings.extend(cells)
+                    else:
+                        findings.extend({"code":"CHANGED_CELL","row":k,"field":f,"expected":u,"actual":v}
+                                        for k,f,u,v in cells)
+                    return _report(hashlib.sha256(a).hexdigest(),hashlib.sha256(b).hexdigest(),
+                                   na,nb,missing,added,changed,findings,count+mc+ac,[],"0",[key],False,
+                                   missing_count=mc,added_count=ac)
+                return compare(_read_data(source,a,None),_read_data(candidate,b,None),key,numeric,tolerance,redact)
         left = read_table(source,source_sheet)
         right = read_table(candidate,candidate_sheet)
     return compare(left,right,key,numeric,tolerance,redact)
