@@ -5,6 +5,10 @@ on:
       - 'README.md'
       - 'assets/brand/**'
       - 'web/readme-captures.py'
+      - 'web/performance-browser-test.py'
+      - 'web/build-performance.py'
+      - 'docs/performance*'
+      - 'docs/wordmark-light.png'
       - '.github/workflows/readme-design.yml'
   workflow_dispatch:
 permissions:
@@ -23,9 +27,15 @@ jobs:
       - name: Install real browser
         run: |
           python -m pip install playwright==1.62.0
-          python -m playwright install --with-deps chromium --only-shell
+          python -m playwright install --with-deps chromium webkit --only-shell
       - name: Verify and capture actual playground
         run: python web/readme-captures.py
+      - name: Verify benchmark data and browser layouts
+        run: |
+          python web/build-performance.py
+          git diff --exit-code -- docs/performance-data.js
+          cmp assets/brand/wordmark-light.png docs/wordmark-light.png
+          python web/performance-browser-test.py
       - uses: actions/upload-artifact@v4
         with:
           name: rowfox-readme-captures

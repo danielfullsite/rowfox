@@ -1,5 +1,7 @@
 # Benchmark evidence
 
+[Interactive performance explorer](https://danielfullsite.github.io/rowfox/performance.html) — inspect medians, individual timing samples, accuracy, memory and separate experimental package measurements.
+
 Rowfox is a deterministic verification tool for AI-generated files, not a general-purpose query engine. A benchmark is meaningful only if inputs and work are comparable.
 
 ## The Rowfox Benchmark — v0.2
