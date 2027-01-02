@@ -35,6 +35,9 @@ with sync_playwright() as p:
                         page.locator("#order").select_option(order)
                         assert page.locator("#chart .bar-row").count() >= 2
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("({width:innerWidth, scroll:document.documentElement.scrollWidth, selected:document.querySelector('#scenario').value, overflowing:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().right]).slice(0,20)})")
+                page.locator("details summary").first.click()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.locator("details summary").first.click()
                 page.locator("#profile").select_option("unique")
                 assert "competitive_speed_unique.json" in page.locator("#memory-source").get_attribute("href")
                 page.locator("#profile").select_option("repeated")
