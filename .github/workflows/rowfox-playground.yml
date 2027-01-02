@@ -2,9 +2,9 @@ name: Rowfox playground
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'rowfox/**', 'docs/playground.html', 'examples/swap/**', '.github/workflows/rowfox-playground.yml']
+    paths: ['web/**', 'rowfox/**', 'docs/playground.html', 'docs/workflow.html', 'examples/swap/**', '.github/workflows/rowfox-playground.yml']
   pull_request:
-    paths: ['web/**', 'rowfox/**', 'docs/playground.html', 'examples/swap/**', '.github/workflows/rowfox-playground.yml']
+    paths: ['web/**', 'rowfox/**', 'docs/playground.html', 'docs/workflow.html', 'examples/swap/**', '.github/workflows/rowfox-playground.yml']
 permissions:
   contents: read
 jobs:

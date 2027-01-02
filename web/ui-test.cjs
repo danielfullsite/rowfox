@@ -35,7 +35,7 @@ els.clear.click();assert.equal(els.summary.disabled,true);
 // Exercise the standalone workflow builder without a network or a clipboard.
 {
  const inputs = ["source","candidate","sourceBox","candidateBox","sourceSheet","candidateSheet","key",
-                 "problem","feedback","copy","download","preview"];
+                 "additionalKeys","numeric","problem","feedback","copy","download","preview"];
  const ui = Object.fromEntries(inputs.map(k=>[k,new El()]));
  const html = fs.readFileSync("docs/workflow.html","utf8");
  const script = html.split("<script>")[1].split("</script>")[0];
@@ -60,5 +60,41 @@ els.clear.click();assert.equal(els.summary.disabled,true);
  ui.candidate.handlers.input();
  assert.ok(!ui.download.disabled && !ui.copy.disabled);
  assert.doesNotMatch(preview(),/candidate-sheet/);
+ assert.match(preview(),/rowfox@9f77b6982fb6c3403a877a0b29c056169890a2c5/);
+ assert.doesNotMatch(preview(),/additional-keys:|numeric:/);
+ ui.key.value="store";
+ ui.additionalKeys.value="invoice\nline\n";
+ ui.numeric.value="amount\ntax";
+ ui.numeric.handlers.input();
+ assert.ok(preview().includes("additional-keys: |2-\n            invoice\n            line\n"));
+ assert.ok(preview().includes("numeric: |2-\n            amount\n            tax\n"));
+ assert.ok(!ui.download.disabled && !ui.copy.disabled);
+ for (const [field,value] of [
+   ["additionalKeys","a\nb\nc\nd\ne\nf\ng\nh"],
+   ["additionalKeys","invoice\n\nline"],
+   ["additionalKeys","store"],
+   ["additionalKeys","invoice\ninvoice"],
+   ["numeric","amount\ninvoice"],
+   ["numeric","store"],
+   ["numeric","amount\namount"],
+   ["numeric","amount\n "],
+   ["numeric","${{ github.token }}"],
+   ["numeric","a\tname"],
+ ]) {
+   const old=ui[field].value; ui[field].value=value; ui[field].handlers.input();
+   assert.equal(preview(),"",field+" "+value);
+   assert.ok(ui.download.disabled && ui.copy.disabled);
+   ui[field].value=old; ui[field].handlers.input();
+   assert.ok(!ui.download.disabled && !ui.copy.disabled);
+ }
+ ui.additionalKeys.value="  invoice: #1\r\nO'Brien\r\n";
+ ui.numeric.value="税額";
+ ui.additionalKeys.handlers.input();
+ assert.ok(preview().includes("additional-keys: |2-\n              invoice: #1\n            O'Brien\n"));
+ assert.ok(preview().includes("numeric: |2-\n            税額\n"));
+ ui.additionalKeys.value="a\nb\nc\nd\ne\nf\ng";
+ ui.additionalKeys.handlers.input();
+ assert.ok(!ui.download.disabled);
+
  console.log("Workflow builder controls passed");
 }
