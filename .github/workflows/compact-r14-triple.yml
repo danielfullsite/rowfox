@@ -1,0 +1,153 @@
+name: r14 portable candidate triple certification
+on:
+  push:
+    branches: ['lab/compact-portable-r14']
+permissions:
+  contents: read
+jobs:
+  round-1:
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, python: '3.10'}
+          - {os: windows-latest, python: '3.11'}
+          - {os: windows-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.13'}
+          - {os: windows-latest, python: '3.14'}
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: macos-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - if: runner.os == 'Linux'
+        run: python -m pip install auditwheel patchelf
+      - name: Run exact original matrix and expanded criteria with external Windows observer
+        run: python benchmarks/compact-certification/audit.py candidate-source audit-results
+      - name: Retain all raw results regardless of verdict
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          for name in ("results.json","audit.json"):
+              p=Path("audit-results")/name
+              if p.exists(): print(name, p.read_text(), flush=True)
+      - name: Independent installed-wheel bounded-read contract
+        if: always()
+        shell: python
+        run: |
+          import os, pathlib, subprocess
+          p=pathlib.Path("audit-results/cand-env")/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+          if not p.is_file(): raise RuntimeError("candidate wheel not installed")
+          subprocess.run([str(p.absolute()),"-I","benchmarks/compact-certification/bounded_contract.py"],check=True)
+  round-2:
+    needs: round-1
+    if: always() && github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, python: '3.10'}
+          - {os: windows-latest, python: '3.11'}
+          - {os: windows-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.13'}
+          - {os: windows-latest, python: '3.14'}
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: macos-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - if: runner.os == 'Linux'
+        run: python -m pip install auditwheel patchelf
+      - name: Run exact original matrix and expanded criteria with external Windows observer
+        run: python benchmarks/compact-certification/audit.py candidate-source audit-results
+      - name: Retain all raw results regardless of verdict
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          for name in ("results.json","audit.json"):
+              p=Path("audit-results")/name
+              if p.exists(): print(name, p.read_text(), flush=True)
+      - name: Independent installed-wheel bounded-read contract
+        if: always()
+        shell: python
+        run: |
+          import os, pathlib, subprocess
+          p=pathlib.Path("audit-results/cand-env")/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+          if not p.is_file(): raise RuntimeError("candidate wheel not installed")
+          subprocess.run([str(p.absolute()),"-I","benchmarks/compact-certification/bounded_contract.py"],check=True)
+  round-3:
+    needs: round-2
+    if: always() && github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, python: '3.10'}
+          - {os: windows-latest, python: '3.11'}
+          - {os: windows-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.13'}
+          - {os: windows-latest, python: '3.14'}
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: macos-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - if: runner.os == 'Linux'
+        run: python -m pip install auditwheel patchelf
+      - name: Run exact original matrix and expanded criteria with external Windows observer
+        run: python benchmarks/compact-certification/audit.py candidate-source audit-results
+      - name: Retain all raw results regardless of verdict
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          for name in ("results.json","audit.json"):
+              p=Path("audit-results")/name
+              if p.exists(): print(name, p.read_text(), flush=True)
+      - name: Independent installed-wheel bounded-read contract
+        if: always()
+        shell: python
+        run: |
+          import os, pathlib, subprocess
+          p=pathlib.Path("audit-results/cand-env")/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+          if not p.is_file(): raise RuntimeError("candidate wheel not installed")
+          subprocess.run([str(p.absolute()),"-I","benchmarks/compact-certification/bounded_contract.py"],check=True)
