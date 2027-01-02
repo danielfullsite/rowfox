@@ -68,3 +68,40 @@ body:
         - No, not useful enough
     validations:
       required: true
+  - type: dropdown
+    id: integration_status
+    attributes:
+      label: Optional - where is the check used now?
+      description: An example or draft is not a live integration.
+      options:
+        - Demo or disposable test only
+        - Proposed or drafted integration
+        - Ran successfully in my own ordinary workflow
+        - Runs automatically in my own CI or pipeline
+        - Not applicable
+    validations:
+      required: false
+  - type: dropdown
+    id: later_runs
+    attributes:
+      label: Optional - ordinary deliveries checked after your first trial
+      description: Exclude demos, repeated benchmark runs, and runs requested by the maintainer.
+      options:
+        - None yet
+        - One later ordinary delivery, voluntarily
+        - Two or more later ordinary deliveries, voluntarily
+        - Prefer not to say
+    validations:
+      required: false
+  - type: dropdown
+    id: seven_day_return
+    attributes:
+      label: Optional - did you return on day 7 after your first ordinary use?
+      description: Day 7 is the seventh elapsed calendar day after your first ordinary use; no exact dates needed.
+      options:
+        - Not yet eligible for day 7
+        - Yes, checked an ordinary delivery on day 7
+        - No check on day 7
+        - Unsure or prefer not to say
+    validations:
+      required: false
