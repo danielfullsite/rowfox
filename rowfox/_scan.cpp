@@ -575,6 +575,14 @@ void strict_utf8(View v){
     size_t i=0;
     auto continuation=[](unsigned char c){return c>=0x80&&c<=0xbf;};
     while(i<v.size()){
+#if defined(__SSE2__) || defined(_M_X64)
+        while(v.size()-i>=16) {
+            auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(v.data()+i));
+            if(_mm_movemask_epi8(chunk))break;
+            i+=16;
+        }
+        if(i==v.size())break;
+#endif
         unsigned char c=v[i++];if(c<=0x7f)continue;
         size_t extra=0;unsigned char low=0x80,high=0xbf;
         if(c>=0xc2&&c<=0xdf)extra=1;
