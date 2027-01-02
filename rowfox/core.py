@@ -272,8 +272,16 @@ def _default_layout(meta):
     for name, expected in template.items():
         value = meta[name]
         if name == "xl/workbook.xml":
-            value = re.sub(rb'<sheet name="[A-Za-z0-9_ .-]{1,31}" ',
-                           b'<sheet name="RowfoxReference" ', value, count=1)
+            # XML serializers may place the relationship namespace before
+            # the name attribute. Match the locally generated reference
+            # byte-for-byte except for that one restricted sheet name.
+            prefix, marker, suffix = expected.partition(b'name="RowfoxReference"')
+            if not marker or not value.startswith(prefix + b'name="') or not value.endswith(b'"' + suffix):
+                return False
+            name_bytes = value[len(prefix) + len(b'name="') : len(value) - len(b'"' + suffix)]
+            if not re.fullmatch(rb'[A-Za-z0-9_ .-]{1,31}', name_bytes):
+                return False
+            value = expected
         elif name == "docProps/core.xml":
             if b"<!" in value or b"\x00" in value or not value.startswith(b"<cp:coreProperties "):
                 return False
