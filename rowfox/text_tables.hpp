@@ -519,6 +519,59 @@ static void append_change(PyObject* changes, PyObject*& row_key,
     if (PyList_Append(changes,item.p)<0) throw std::bad_alloc();
 }
 
+// Store borrowed offsets until membership is known. Only materialize cell
+// findings that can appear after the missing/added rows in the public report.
+struct ChangeRef { size_t row, col, candidate; };
+
+static PyObject* materialize_changes(const std::vector<ChangeRef>& refs,
+                                     size_t limit, const TableViews& left,
+                                     const TableViews& right, PyObject* header) {
+    limit=std::min(limit,refs.size());
+    Owned result(PyList_New(limit<32 ? 0 : Py_ssize_t(limit)));
+    size_t last=View::npos;
+    PyObject* row_key=nullptr;
+    if (limit<32) {
+        for (size_t i=0;i<limit;++i) {
+            auto r=refs[i];
+            if (r.row!=last) { row_key=nullptr; last=r.row; }
+            const auto& x=left.records[r.row];
+            append_change(result.p,row_key,x.key,PyList_GET_ITEM(header,r.col),
+                          left.cells[x.offset+r.col],right.cells[r.candidate+r.col]);
+        }
+    } else {
+        // Copy the final report shape rather than allocate a tuple and a
+        // second dictionary for every dense finding. Keys are shared per call.
+        Owned code(PyUnicode_FromString("CHANGED_CELL"));
+        Owned kcode(PyUnicode_FromString("code")), krow(PyUnicode_FromString("row")),
+              kfield(PyUnicode_FromString("field")), kexpected(PyUnicode_FromString("expected")),
+              kactual(PyUnicode_FromString("actual"));
+        Owned shape(PyDict_New());
+        auto put=[](PyObject* dict,PyObject* k,PyObject* v) {
+            if (PyDict_SetItem(dict,k,v)<0) throw std::bad_alloc();
+        };
+        put(shape.p,kcode.p,code.p);
+        put(shape.p,krow.p,Py_None); put(shape.p,kfield.p,Py_None);
+        put(shape.p,kexpected.p,Py_None); put(shape.p,kactual.p,Py_None);
+        for (size_t i=0;i<limit;++i) {
+            auto r=refs[i];
+            const auto& x=left.records[r.row];
+            if (r.row!=last) { row_key=nullptr; last=r.row; }
+            Owned key(row_key ? (Py_INCREF(row_key),row_key) : text_value(x.key,false));
+            Owned before(text_value(left.cells[x.offset+r.col],false)),
+                  after(text_value(right.cells[r.candidate+r.col],false));
+            Owned item(PyDict_Copy(shape.p));
+            put(item.p,krow.p,key.p); put(item.p,kfield.p,PyList_GET_ITEM(header,r.col));
+            put(item.p,kexpected.p,before.p); put(item.p,kactual.p,after.p);
+            Py_INCREF(item.p);
+            PyList_SET_ITEM(result.p,i,item.p);
+            row_key=key.p; // retained by the appended dictionary
+        }
+    }
+    Py_INCREF(result.p);
+    return result.p;
+}
+
+template<bool report=false>
 static PyObject* table_changes(PyObject* args,bool xml) {
     const char *a,*b,*id;
     Py_ssize_t na,nb,nid;
@@ -539,15 +592,22 @@ static PyObject* table_changes(PyObject* args,bool xml) {
             if (PyList_Append(list,value.p)<0) throw std::bad_alloc();
         };
         for (View k:left.keys) append(header.p,k);
-        size_t i=0,j=0,changed=0,total=0;
+        std::vector<ChangeRef> refs;
+        size_t i=0,j=0,changed=0,total=0,missing_count=0,added_count=0;
         while (i<left.records.size() || j<right.records.size()) {
             if (j==right.records.size() ||
                 (i<left.records.size() && left.records[i].key<right.records[j].key)) {
-                append(missing.p,left.records[i++].key);
+                if constexpr (report) {
+                    if (++missing_count<=5000) append(missing.p,left.records[i].key);
+                    ++i;
+                } else append(missing.p,left.records[i++].key);
                 continue;
             }
             if (i==left.records.size() || right.records[j].key<left.records[i].key) {
-                append(added.p,right.records[j++].key);
+                if constexpr (report) {
+                    if (++added_count<=5000) append(added.p,right.records[j].key);
+                    ++j;
+                } else append(added.p,right.records[j++].key);
                 continue;
             }
             auto x=left.records[i++],y=right.records[j++];
@@ -561,9 +621,19 @@ static PyObject* table_changes(PyObject* args,bool xml) {
                 if (u==v) continue;
                 different=true;
                 if (++total>5000) continue;
-                append_change(changes.p,row_key,x.key,PyList_GET_ITEM(header.p,c),u,v);
+                if constexpr (report) refs.push_back({i-1,c,y.offset});
+                else append_change(changes.p,row_key,x.key,PyList_GET_ITEM(header.p,c),u,v);
             }
             changed+=different;
+        }
+        if constexpr (report) {
+            size_t membership=missing_count+added_count;
+            size_t limit=membership>=5000 ? 0 : 5000-membership;
+            Owned materialized(refs.empty() || !limit ? (Py_INCREF(changes.p),changes.p) :
+                               materialize_changes(refs,limit,left,right,header.p));
+            return Py_BuildValue("(OnnOOOnnnn)",header.p,Py_ssize_t(i),Py_ssize_t(j),missing.p,added.p,
+                                 materialized.p,Py_ssize_t(changed),Py_ssize_t(total),
+                                 Py_ssize_t(missing_count),Py_ssize_t(added_count));
         }
         return Py_BuildValue("(OnnOOOnn)", header.p,Py_ssize_t(i),Py_ssize_t(j),missing.p,
                              added.p,changes.p,Py_ssize_t(changed),Py_ssize_t(total));
@@ -574,4 +644,5 @@ static PyObject* table_changes(PyObject* args,bool xml) {
 
 
 static PyObject* json_changes(PyObject*,PyObject* args) { return table_changes(args,false); }
+static PyObject* json_report_changes(PyObject*,PyObject* args) { return table_changes<true>(args,false); }
 static PyObject* inline_changes(PyObject*,PyObject* args) { return table_changes(args,true); }
