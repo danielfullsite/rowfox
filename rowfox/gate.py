@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import io
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from itertools import zip_longest
 from pathlib import Path
@@ -14,6 +15,8 @@ except ImportError:
 
 MAX_FILE = 512 * 1024**2
 MAX_ROWS = 10_000_000
+_HASH_MIN_FILE = 4 * 1024**2
+_HASH_MIN_TOTAL = 16 * 1024**2
 
 
 def _read(path):
@@ -135,6 +138,40 @@ def gate(source, candidate, key, numeric=(), *, engine="auto"):
         raise InvalidInput("Unknown gate engine.")
     a, sa = _read(source)
     b, sb = _read(candidate)
+    counts, used, source_hash, candidate_hash = _checked_pair(a, b, sa, sb, keys, numeric, engine)
+    n, m, matched, changed, schema = counts
+    ok = n == m == matched and not changed and not schema
+    return dict(schema="rowfox.gate.v1", status="PASS" if ok else "FAIL", engine=used,
+                source_rows=n, candidate_rows=m, matched_rows=matched, changed_rows=changed,
+                missing_rows=n-matched, added_rows=m-matched, columns_changed=bool(schema),
+                source_sha256=source_hash,
+                candidate_sha256=candidate_hash)
+
+
+def _checked_pair(a, b, sa, sb, keys, numeric, engine):
+    # Hash immutable snapshots while the native scanner runs. SHA-256 releases
+    # the GIL for large buffers. Two bounded workers, never used as proof of
+    # equality; the full scanner still validates each input. Small/pure calls
+    # stay sequential to avoid thread startup overhead.
+    if (engine != "python" and _scan is not None
+            and min(len(a), len(b)) >= _HASH_MIN_FILE
+            and len(a) + len(b) >= _HASH_MIN_TOTAL):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            try:
+                left_hash = pool.submit(hashlib.sha256, a)
+                right_hash = pool.submit(hashlib.sha256, b)
+            except RuntimeError:
+                # Restricted runtimes can refuse to create a worker thread.
+                # Fall back without bypassing validation or either fingerprint.
+                pass
+            else:
+                counts, used = _counts(a, b, sa, sb, keys, numeric, engine)
+                return counts, used, left_hash.result().hexdigest(), right_hash.result().hexdigest()
+    counts, used = _counts(a, b, sa, sb, keys, numeric, engine)
+    return counts, used, hashlib.sha256(a).hexdigest(), hashlib.sha256(b).hexdigest()
+
+
+def _counts(a, b, sa, sb, keys, numeric, engine):
     counts = None
     if engine != "python" and _scan is not None:
         try:
@@ -151,10 +188,4 @@ def gate(source, candidate, key, numeric=(), *, engine="auto"):
         used = "python"
     else:
         used = "native"
-    n, m, matched, changed, schema = counts
-    ok = n == m == matched and not changed and not schema
-    return dict(schema="rowfox.gate.v1", status="PASS" if ok else "FAIL", engine=used,
-                source_rows=n, candidate_rows=m, matched_rows=matched, changed_rows=changed,
-                missing_rows=n-matched, added_rows=m-matched, columns_changed=bool(schema),
-                source_sha256=hashlib.sha256(a).hexdigest(),
-                candidate_sha256=hashlib.sha256(b).hexdigest())
+    return counts, used
