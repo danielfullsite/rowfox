@@ -36,7 +36,7 @@ Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
 
 <p align="center">
   <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
-    <img src="assets/readme-hero.svg" alt="Source and candidate both total 200; two IDs have swapped amounts, and Rowfox fails the export." width="960">
+    <img src="assets/brand/launch/same-total-proof.png" alt="Source and candidate both total 200; two IDs have swapped amounts, and Rowfox fails the export." width="960">
   </a>
 </p>
 
@@ -117,7 +117,7 @@ Compare a reviewed file with a generated export. Reordered rows pass. A changed 
 
 Published Rowfox 0.7.8 wheel, one Linux host, scoped full-file reconciliation. These are not general-purpose parser or data-engine rankings.
 
-[![Rowfox 0.7.8 on Linux. The next fastest adapter took 4.32 to 9.76 times as long on three Excel pairs. Seven of fourteen comparisons exceeded 3x.](lab/formats/v0.7.8.svg)](lab/formats/)
+[![All 14 scoped Rowfox 0.7.8 release comparisons on Linux, with ratios from 1.21x to 9.76x and nearest measured adapters.](assets/brand/launch/release-benchmarks.png)](lab/formats/)
 
 We compared [twelve public CSV files](lab/history/), [six converted JSON and Excel pairs and two JSON stress tests](lab/formats/). Rowfox had the lowest median on this Linux host in all 14 cases. Seven exceeded 3×. These tests include reading, hashing and comparing two files. The Excel inputs are single-sheet text exports. [Download the wheel](https://pypi.org/project/rowfox/0.7.8/#files) · [Inspect the initial CSV run](lab/history/released.json)
 
@@ -230,6 +230,11 @@ A reproduced FAIL still returns 1. A stale or modified receipt returns INVALID (
 
 ## From an AI promise to reproducible work
 
+![The independent reviewed source and agent output feed Rowfox checks. The gate returns PASS, FAIL or INVALID, with a replayable receipt.](assets/brand/launch/delivery-control.png)
+
+<details>
+<summary>Text-based workflow diagram</summary>
+
 ```mermaid
 flowchart LR
     A[Reviewed source] --> B[Human-reviewed contract]
@@ -238,6 +243,8 @@ flowchart LR
     D --> E{PASS / FAIL / INVALID}
     E --> F[Receipt + replay]
 ```
+
+</details>
 
 The engine is model-agnostic: it checks submitted bytes, not the model's confidence. The approved source and contract are separate from the candidate.
 
@@ -472,4 +479,4 @@ MIT license.
 Use `python -m rowfox demo` in this checkout. Reinstall locally for the new commands. The previous CLI and MCP entry points remain aliases. Existing v1 JSON schema identifiers and historical benchmark keys stay stable for replay. [Migration details](docs/migration.md).
 
 
-[Rowfox brand assets — original light wordmark and dark banner](assets/brand/README.md).
+[Rowfox launch artwork, original logos and evidence graphics](assets/brand/README.md).
