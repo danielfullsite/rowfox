@@ -36,6 +36,7 @@ struct TextInput {
     View v;
     bool non_ascii=false;
     bool plain_json=false;
+    bool validated_utf8=false;
     bool take(View token) {
         const size_t n=token.size();
         if (n>v.size()) return false;
@@ -78,8 +79,10 @@ struct TextInput {
         if (!xml) {
             while (v.size()-i>=16) {
                 const auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(v.data()+i));
-                auto stop=_mm_or_si128(_mm_cmplt_epi8(chunk,_mm_set1_epi8(32)),
-                                       _mm_cmpeq_epi8(chunk,_mm_set1_epi8(92)));
+                auto controls=validated_utf8 ?
+                    _mm_cmpeq_epi8(_mm_min_epu8(chunk,_mm_set1_epi8(31)),chunk) :
+                    _mm_cmplt_epi8(chunk,_mm_set1_epi8(32));
+                auto stop=_mm_or_si128(controls,_mm_cmpeq_epi8(chunk,_mm_set1_epi8(92)));
                 stop=_mm_or_si128(stop,_mm_cmpeq_epi8(chunk,_mm_set1_epi8(34)));
                 unsigned mask=unsigned(_mm_movemask_epi8(stop));
                 if (!mask) { i+=16; continue; }
@@ -292,16 +295,52 @@ static PyObject* json_pair(PyObject*, PyObject* args) {
 
 // Exact, single-key comparisons can keep string views into both immutable
 // inputs. Decode only the header, non-ASCII strings and reported differences.
-struct TableViews {
+// The JSON report stores offsets relative to either immutable input instead
+// of retaining a pointer and size for every cell. The old XML / tuple path
+// still uses ordinary views. Exact reused suffixes are rebased to the
+// candidate's identical bytes, so no cell references the other buffer.
+struct PackedCells {
+    struct Span { uint32_t offset, size; };
+    std::vector<Span> data;
+    const char* base=nullptr;
+    void init(View input) {
+        if (input.size()>UINT32_MAX) throw Unsupported{};
+        base=input.data();
+    }
+    size_t size() const { return data.size(); }
+    void reserve(size_t n) { data.reserve(n); }
+    void push_back(View v) {
+        // Only called for a span parsed from this input.
+        data.push_back({uint32_t(v.data()-base),uint32_t(v.size())});
+    }
+    View operator[](size_t i) const {
+        auto s=data[i];
+        return View(base+s.offset,s.size);
+    }
+    void append_source(const PackedCells& source,size_t first,size_t last,
+                       const char* source_tail,const char* candidate_tail) {
+        // Called only after matching the full suffix byte for byte.
+        uint32_t from=uint32_t(source_tail-source.base);
+        uint32_t to=uint32_t(candidate_tail-base);
+        for (;first<last;++first) {
+            auto s=source.data[first];
+            data.push_back({to+(s.offset-from),s.size});
+        }
+    }
+};
+
+template<bool packed=false>
+struct TableViewsT {
     struct Record { View key; size_t offset; bool shared=false; };
-    Fields keys, prefixes, cells;
+    Fields keys, prefixes;
+    std::conditional_t<packed,PackedCells,Fields> cells;
     std::vector<Record> records;
 
     // Own decoded entity values for the entire comparison, including sorting.
     std::deque<std::string> decoded;
     Fields spans;
 
-    void parse_xml(View input, View id, const TableViews* source=nullptr) {
+    void parse_xml(View input, View id, const TableViewsT* source=nullptr) {
         TextInput in{input};
         size_t key_col=1000;
         bool sorted=true;
@@ -364,9 +403,14 @@ struct TableViews {
         check_order(sorted);
     }
 
-    void parse(View input, View id, const TableViews* source=nullptr) {
+    void parse(View input, View id, const TableViewsT* source=nullptr) {
+        if constexpr (packed) cells.init(input);
         TextInput in{input};
         in.plain_json=plain_json_bytes(input);
+        if constexpr (packed) {
+            if (!in.plain_json) strict_utf8(input);
+            in.validated_utf8=true;
+        }
         in.space(); in.expect("["); in.space();
         size_t key_col=1000;
         bool sorted=true;
@@ -407,9 +451,11 @@ struct TableViews {
                     in.expect(prefixes[col]);
                 }
                 View cell=in.text(false,true);
-                // text() rejects raw controls and escapes. Python validates
-                // non-ASCII UTF-8, including strings outside the finding cap.
-                if (in.plain_json ? (col==key_col && !ascii_only(cell)) : in.non_ascii) {
+                // text() rejects raw controls and escapes. Packed JSON has
+                // validated all UTF-8 up front; Unicode keys still need exact
+                // whitespace validation, as on the legacy path.
+                if ((in.plain_json || in.validated_utf8) ?
+                    (col==key_col && !ascii_only(cell)) : in.non_ascii) {
                     Owned checked(text_value(cell,false));
                     if (col==key_col) {
                         Owned stripped(PyObject_CallMethod(checked.p,"strip",nullptr));
@@ -436,10 +482,16 @@ struct TableViews {
                     View span=source->spans[match_offset/keys.size()];
                     const char* tail=prev.data()+prev.size()+1;
                     View suffix(tail,size_t(span.data()+span.size()-tail));
+                    const char* candidate_tail=in.v.data();
                     if (in.take(suffix)) {
                         if (cells.size()+keys.size()-col-1>1000000) throw Unsupported{};
-                        auto first=source->cells.begin()+match_offset;
-                        cells.insert(cells.end(),first+col+1,first+keys.size());
+                        if constexpr (packed)
+                            cells.append_source(source->cells,match_offset+col+1,match_offset+keys.size(),
+                                                tail,candidate_tail);
+                        else {
+                            auto first=source->cells.begin()+match_offset;
+                            cells.insert(cells.end(),first+col+1,first+keys.size());
+                        }
                         break;
                     }
                 }
@@ -523,9 +575,10 @@ static void append_change(PyObject* changes, PyObject*& row_key,
 // findings that can appear after the missing/added rows in the public report.
 struct ChangeRef { size_t row, col, candidate; };
 
+template<bool packed>
 static PyObject* materialize_changes(const std::vector<ChangeRef>& refs,
-                                     size_t limit, const TableViews& left,
-                                     const TableViews& right, PyObject* header) {
+                                     size_t limit, const TableViewsT<packed>& left,
+                                     const TableViewsT<packed>& right, PyObject* header) {
     limit=std::min(limit,refs.size());
     Owned result(PyList_New(limit<32 ? 0 : Py_ssize_t(limit)));
     size_t last=View::npos;
@@ -552,13 +605,26 @@ static PyObject* materialize_changes(const std::vector<ChangeRef>& refs,
         put(shape.p,kcode.p,code.p);
         put(shape.p,krow.p,Py_None); put(shape.p,kfield.p,Py_None);
         put(shape.p,kexpected.p,Py_None); put(shape.p,kactual.p,Py_None);
+        // Bounded, per-column cache. Only reuse identical byte sequences.
+        // The prior report dictionary owns the cached object.
+        struct ValueSlot {
+            View bytes;
+            PyObject* object=nullptr;
+            PyObject* get(View v) {
+                if (object && v==bytes) { Py_INCREF(object); return object; }
+                PyObject* result=text_value(v,false);
+                if (result) { bytes=v; object=result; }
+                return result;
+            }
+        };
+        std::vector<ValueSlot> before_cache(left.keys.size()),after_cache(left.keys.size());
         for (size_t i=0;i<limit;++i) {
             auto r=refs[i];
             const auto& x=left.records[r.row];
             if (r.row!=last) { row_key=nullptr; last=r.row; }
             Owned key(row_key ? (Py_INCREF(row_key),row_key) : text_value(x.key,false));
-            Owned before(text_value(left.cells[x.offset+r.col],false)),
-                  after(text_value(right.cells[r.candidate+r.col],false));
+            Owned before(before_cache[r.col].get(left.cells[x.offset+r.col])),
+                  after(after_cache[r.col].get(right.cells[r.candidate+r.col]));
             Owned item(PyDict_Copy(shape.p));
             put(item.p,krow.p,key.p); put(item.p,kfield.p,PyList_GET_ITEM(header,r.col));
             put(item.p,kexpected.p,before.p); put(item.p,kactual.p,after.p);
@@ -577,8 +643,12 @@ static PyObject* table_changes(PyObject* args,bool xml) {
     Py_ssize_t na,nb,nid;
     if (!PyArg_ParseTuple(args,"y#y#y#",&a,&na,&b,&nb,&id,&nid)) return nullptr;
     try {
-        TableViews left,right;
-        if (xml) {
+        TableViewsT<report> left,right;
+        if constexpr (report) {
+            if (xml) throw Unsupported{};
+            left.parse(View(a,na),View(id,nid));
+            right.parse(View(b,nb),View(id,nid),&left);
+        } else if (xml) {
             left.parse_xml(View(a,na),View(id,nid));
             right.parse_xml(View(b,nb),View(id,nid),&left);
         } else {
