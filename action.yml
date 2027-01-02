@@ -1,5 +1,5 @@
 name: Rowfox export check
-description: Compare CSV, TSV, JSON or XLSX files by unique ID without printing cell values
+description: Compare CSV, TSV, JSON or XLSX files by explicit keys without printing cell values
 inputs:
   source:
     description: Path to the reviewed file
@@ -8,8 +8,16 @@ inputs:
     description: Path to the exported file
     required: true
   key:
-    description: Unique ID column
+    description: Primary key column
     required: true
+  additional-keys:
+    description: Additional composite key columns, one exact column name per line
+    required: false
+    default: ''
+  numeric:
+    description: Columns compared as exact decimals, one exact column name per line
+    required: false
+    default: ''
   source-sheet:
     description: Exact source worksheet name for multi-sheet XLSX
     required: false
@@ -27,10 +35,37 @@ runs:
         ROWFOX_SOURCE: ${{ inputs.source }}
         ROWFOX_CANDIDATE: ${{ inputs.candidate }}
         ROWFOX_KEY: ${{ inputs.key }}
+        ROWFOX_ADDITIONAL_KEYS: ${{ inputs.additional-keys }}
+        ROWFOX_NUMERIC: ${{ inputs.numeric }}
         SOURCE_SHEET: ${{ inputs.source-sheet }}
         CANDIDATE_SHEET: ${{ inputs.candidate-sheet }}
       run: |
         set -euo pipefail
+        opts=(--key="$ROWFOX_KEY")
+        if [[ ! "$ROWFOX_KEY" =~ [^[:space:]] ]]; then
+          echo 'A nonblank key column is required.' >&2
+          exit 2
+        fi
+        mapfile -t extra_keys < <(printf '%s' "$ROWFOX_ADDITIONAL_KEYS")
+        mapfile -t numeric_columns < <(printf '%s' "$ROWFOX_NUMERIC")
+        if (( ${#extra_keys[@]} > 7 )); then
+          echo 'At most eight total key columns are supported.' >&2
+          exit 2
+        fi
+        for column in "${extra_keys[@]}"; do
+          if [[ ! "$column" =~ [^[:space:]] ]]; then
+            echo 'Additional key columns must be nonblank.' >&2
+            exit 2
+          fi
+          opts+=(--key="$column")
+        done
+        for column in "${numeric_columns[@]}"; do
+          if [[ ! "$column" =~ [^[:space:]] ]]; then
+            echo 'Numeric columns must be nonblank.' >&2
+            exit 2
+          fi
+          opts+=(--numeric="$column")
+        done
         work=$(mktemp -d)
         trap 'rm -rf "$work"' EXIT
         python -I -m venv "$work/venv"
@@ -44,13 +79,14 @@ runs:
               exit 2
             fi
             "$py" -I -m pip install --disable-pip-version-check --only-binary=:all: --no-deps rowfox==0.7.8
-            exec "$py" -I -m rowfox gate --key="$ROWFOX_KEY" -- "$ROWFOX_SOURCE" "$ROWFOX_CANDIDATE"
+            "$py" -I -m rowfox gate "${opts[@]}" -- "$ROWFOX_SOURCE" "$ROWFOX_CANDIDATE"
+            exit $?
             ;;
           xlsx:*|*:xlsx)
             "$py" -I -m pip install --disable-pip-version-check --only-binary=:all: --no-deps openpyxl==3.1.5 et-xmlfile==2.0.0
             ;;
         esac
-        opts=(--redact --key="$ROWFOX_KEY")
+        opts=(--redact "${opts[@]}")
         if [[ -n "$SOURCE_SHEET" ]]; then opts+=(--source-sheet="$SOURCE_SHEET"); fi
         if [[ -n "$CANDIDATE_SHEET" ]]; then opts+=(--candidate-sheet="$CANDIDATE_SHEET"); fi
         "$py" -I -c 'import os,sys; sys.path.insert(0,os.environ["GITHUB_ACTION_PATH"]); from rowfox.cli import main; sys.exit(main())' compare "${opts[@]}" -- "$ROWFOX_SOURCE" "$ROWFOX_CANDIDATE"
