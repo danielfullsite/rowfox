@@ -78,6 +78,9 @@ def main():
         w.write_text("\n".join(s for s in w.read_text().splitlines() if s and not s.startswith("Tag:"))+"\nTag: "+tag_text+"\n")
         m=dist/"METADATA";header=m.read_bytes().replace(b"\r\n",b"\n").split(b"\n\n",1)[0]
         m.write_bytes(header+b"\n\n# Rowfox\n\nDeterministic local verification of CSV, TSV, JSON, XLSX and other supported deliverables. See the [full documentation and source](https://github.com/danielfullsite/rowfox).\n")
+        if sys.platform in ("darwin","win32"):
+            from trim_comments import trim
+            trim(root)
         execute([sys.executable,"-m","wheel","pack",root,"-d",out])
     built=next(out.glob("*.whl"))
     # Standard DEFLATE level 9 only; all RECORD hashes describe unchanged member bytes.

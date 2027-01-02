@@ -1,0 +1,344 @@
+{
+  "run": 53259258700,
+  "head": "771c7dd46a5aab4a04011ae1aa1a8e4f70b35040",
+  "linux": {
+    "platform": "linux",
+    "original_bytes": 841463,
+    "candidate_bytes": 98124,
+    "deepdiff_bytes": 98180,
+    "cases_identical": 22,
+    "large": {
+      "single": {
+        "trials": [
+          {
+            "candidate": 0.09981839300000672,
+            "original": 0.10048971199999812
+          },
+          {
+            "candidate": 0.0993286100000006,
+            "original": 0.10267298700000538
+          },
+          {
+            "original": 0.10070281799998781,
+            "candidate": 0.09963251300000309
+          },
+          {
+            "candidate": 0.09963239300000737,
+            "original": 0.10180368499999304
+          },
+          {
+            "original": 0.10154988099999684,
+            "candidate": 0.09984639099999981
+          },
+          {
+            "candidate": 0.09891239000000951,
+            "original": 0.10093142399999522
+          },
+          {
+            "candidate": 0.09833212799999558,
+            "original": 0.10200169299999118
+          },
+          {
+            "original": 0.10234679799999924,
+            "candidate": 0.09989539099998979
+          },
+          {
+            "original": 0.10202832400000261,
+            "candidate": 0.09944837099999404
+          }
+        ],
+        "deepdiff_trials": [],
+        "median_s": {
+          "original": 0.10180368499999304,
+          "candidate": 0.09963239300000737
+        },
+        "paired_ratio": 0.9786717740130348
+      },
+      "composite": {
+        "trials": [
+          {
+            "candidate": 0.0979819729999889,
+            "original": 0.09851587100000359
+          },
+          {
+            "candidate": 0.09869834300000946,
+            "original": 0.09775762799999654
+          },
+          {
+            "candidate": 0.09700926700000423,
+            "original": 0.09915967400000625
+          },
+          {
+            "candidate": 0.0969053830000064,
+            "original": 0.09868957599999817
+          },
+          {
+            "candidate": 0.09906638999999018,
+            "original": 0.09808901200000264
+          },
+          {
+            "candidate": 0.097336858999995,
+            "original": 0.09703657800000087
+          },
+          {
+            "original": 0.09864148699999475,
+            "candidate": 0.09816482499999779
+          },
+          {
+            "original": 0.09986572300000773,
+            "candidate": 0.10153656399999988
+          },
+          {
+            "original": 0.10127450500000634,
+            "candidate": 0.09704604600000266
+          }
+        ],
+        "deepdiff_trials": [
+          13.612251649000015,
+          13.668837966000012,
+          13.816477902999992
+        ],
+        "median_s": {
+          "original": 0.09864148699999475,
+          "candidate": 0.0979819729999889,
+          "deepdiff": 13.668837966000012
+        },
+        "paired_ratio": 0.9951677330249797
+      }
+    },
+    "small": {
+      "trials": [
+        {
+          "deepdiff": 0.07867349400000023,
+          "candidate": 0.07276818199999013,
+          "original": 0.07191147999999714
+        },
+        {
+          "deepdiff": 0.07256190999999035,
+          "candidate": 0.06571380299999419,
+          "original": 0.0690969630000069
+        },
+        {
+          "deepdiff": 0.07886638499999776,
+          "original": 0.07218015000000833,
+          "candidate": 0.0769670200000121
+        },
+        {
+          "deepdiff": 0.07899388699999577,
+          "candidate": 0.08725330500000439,
+          "original": 0.06857656200000406
+        },
+        {
+          "original": 0.06642526200000987,
+          "candidate": 0.06828513499999644,
+          "deepdiff": 0.07285785399999156
+        },
+        {
+          "deepdiff": 0.07224133699999413,
+          "original": 0.06529751499999747,
+          "candidate": 0.0663707880000004
+        },
+        {
+          "candidate": 0.06732609499999853,
+          "deepdiff": 0.07400718700000652,
+          "original": 0.06711353499999007
+        },
+        {
+          "original": 0.06768812400000002,
+          "deepdiff": 0.07478040099999816,
+          "candidate": 0.06800639399999397
+        },
+        {
+          "candidate": 0.06779511099999525,
+          "original": 0.07043935400000123,
+          "deepdiff": 0.07543635599999732
+        }
+      ],
+      "median_s": {
+        "original": 0.06857656200000406,
+        "candidate": 0.06800639399999397,
+        "deepdiff": 0.07478040099999816
+      }
+    },
+    "approval_checks": {
+      "size": true,
+      "small_speed": true,
+      "large_speed": true,
+      "no_single_regression": true,
+      "no_composite_regression": true,
+      "correctness": true
+    }
+  },
+  "macos": {
+    "platform": "darwin",
+    "original_bytes": 132400,
+    "candidate_bytes": 98766,
+    "deepdiff_bytes": 98180,
+    "cases_identical": 22,
+    "large": {
+      "single": {
+        "trials": [
+          {
+            "candidate": 0.10869487499999764,
+            "original": 0.12507779199999902
+          },
+          {
+            "candidate": 0.11815066699999477,
+            "original": 0.1273063750000034
+          },
+          {
+            "original": 0.10990562499999612,
+            "candidate": 0.1332674170000132
+          },
+          {
+            "candidate": 0.10349912500001324,
+            "original": 0.1403490000000005
+          },
+          {
+            "original": 0.09813666700000567,
+            "candidate": 0.11642000000000507
+          },
+          {
+            "candidate": 0.11180520799999272,
+            "original": 0.14367916700000194
+          },
+          {
+            "candidate": 0.12245024999999998,
+            "original": 0.11164645799999562
+          },
+          {
+            "original": 0.15056379100001038,
+            "candidate": 0.11138954200001194
+          },
+          {
+            "original": 0.10966979200000537,
+            "candidate": 0.17843979200000604
+          }
+        ],
+        "deepdiff_trials": [],
+        "median_s": {
+          "original": 0.12507779199999902,
+          "candidate": 0.11642000000000507
+        },
+        "paired_ratio": 0.9280813077899014
+      },
+      "composite": {
+        "trials": [
+          {
+            "candidate": 0.15434091699999897,
+            "original": 0.1532976670000039
+          },
+          {
+            "candidate": 0.20796183299999882,
+            "original": 0.24897604100000592
+          },
+          {
+            "candidate": 0.1963554999999957,
+            "original": 0.18417566600000157
+          },
+          {
+            "candidate": 0.18898025000000018,
+            "original": 0.1819582079999975
+          },
+          {
+            "candidate": 0.19362266699999964,
+            "original": 0.19677608300000315
+          },
+          {
+            "candidate": 0.16429370799998821,
+            "original": 0.17306604200000208
+          },
+          {
+            "original": 0.18171524999999633,
+            "candidate": 0.17990516700000114
+          },
+          {
+            "original": 0.169555625000001,
+            "candidate": 0.1575362499999926
+          },
+          {
+            "original": 0.1341341659999955,
+            "candidate": 0.14188758299999904
+          }
+        ],
+        "deepdiff_trials": [
+          11.309948999999989,
+          11.787399416999989,
+          11.582559583000005
+        ],
+        "median_s": {
+          "original": 0.18171524999999633,
+          "candidate": 0.17990516700000114,
+          "deepdiff": 11.582559583000005
+        },
+        "paired_ratio": 0.9900389042747088
+      }
+    },
+    "small": {
+      "trials": [
+        {
+          "deepdiff": 0.091308166999994,
+          "candidate": 0.07829204200000106,
+          "original": 0.07447337499999662
+        },
+        {
+          "deepdiff": 0.09065575000001047,
+          "candidate": 0.07751258300000075,
+          "original": 0.07963954200000956
+        },
+        {
+          "deepdiff": 0.08446520800001167,
+          "original": 0.0805150840000124,
+          "candidate": 0.08609733400000152
+        },
+        {
+          "deepdiff": 0.09121791600000506,
+          "candidate": 0.06976504200000022,
+          "original": 0.06700141700000017
+        },
+        {
+          "original": 0.09502474999999322,
+          "candidate": 0.11110554200000422,
+          "deepdiff": 0.08861862500000939
+        },
+        {
+          "deepdiff": 0.11062737499999287,
+          "original": 0.10505824999999902,
+          "candidate": 0.07205204199999571
+        },
+        {
+          "candidate": 0.09455929099999594,
+          "deepdiff": 0.09796183399998881,
+          "original": 0.08597100000000069
+        },
+        {
+          "original": 0.07442125000000033,
+          "deepdiff": 0.09565425000000971,
+          "candidate": 0.09657812500000773
+        },
+        {
+          "candidate": 0.06990662500000155,
+          "original": 0.07695191700000237,
+          "deepdiff": 0.07801062500000455
+        }
+      ],
+      "median_s": {
+        "original": 0.07963954200000956,
+        "candidate": 0.07829204200000106,
+        "deepdiff": 0.09121791600000506
+      }
+    },
+    "approval_checks": {
+      "size": false,
+      "small_speed": true,
+      "large_speed": true,
+      "no_single_regression": true,
+      "no_composite_regression": true,
+      "correctness": true
+    }
+  },
+  "windows": {
+    "status": "build_failed",
+    "reason": "Visual Studio 18 STL requires Clang 22+, runner LLVM clang 20."
+  }
+}
