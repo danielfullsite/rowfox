@@ -64,6 +64,17 @@ def main():
     for a,b in zip(parallel["original"],parallel["candidate"]):
         assert {k:v for k,v in a.items() if k!="seconds"}=={k:v for k,v in b.items() if k!="seconds"}
     data["parallel_validation"]=parallel
+    # Preserve the existing benchmark timings and conditions; add exact text
+    # reader parity as a precondition, including native JSON/XLSX entity cases.
+    import hashlib
+    outputs={}
+    for key in ("original","candidate"):
+        result=work/(key+"-text.json")
+        run([methods[key],"-I",HERE/"text_parity.py",result],check=True)
+        outputs[key]=result.read_bytes()
+    assert outputs["original"]==outputs["candidate"]
+    data["text_parity"]={"cases":len(json.loads(outputs["original"])),
+                         "sha256":hashlib.sha256(outputs["candidate"]).hexdigest()}
     sys.path.insert(0,str(ADOPTION));from fixtures import create
     fixtures=work/"fixtures";manifest=create(fixtures)
     def compare(m,c):
