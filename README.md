@@ -1,20 +1,34 @@
 <!-- mcp-name: io.github.danielfullsite/rowfox -->
 
-[![Rowfox. Both files total 200. Orders B and C traded amounts. Try the CSV playground.](assets/swap.svg)](https://danielfullsite.github.io/rowfox/)
+[![Rowfox: Same total, wrong rows. Both files total 200, but B and C traded amounts. Try your own CSVs locally.](assets/readme-hero.svg)](https://danielfullsite.github.io/rowfox/playground.html#workspace)
 
 <div align="center">
 
-**Three orders. Same total. Who got the wrong amount?**
+**AI writes the file. Rowfox checks it.**
 
-Rowfox checks AI-generated exports against your source files, one ID at a time.
+Verify AI-generated exports against your source files, one ID at a time.
 
-[**The AI Spreadsheet Olympics →**](https://danielfullsite.github.io/rowfox/olympics/) · Three local models, 24 cases. [Inspect all 72 answers](docs/olympics/).
+[**Check your own CSVs locally →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · No upload, account or API key.
 
-[**Play the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**Try the CSV playground ↗**](https://danielfullsite.github.io/rowfox/) · [Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](lab/history/)
+[Install](#quickstart) · [Agents](#make-it-an-agent-skill) · [Benchmarks](#on-real-exports) · [Real conversion bugs](#verify-ai-ingestion-not-just-exports)
+
+[**Play the 10-second challenge**](https://danielfullsite.github.io/rowfox/swap/) · [**The AI Spreadsheet Olympics**](https://danielfullsite.github.io/rowfox/olympics/) · Three local models, 24 cases. [Inspect all 72 answers](docs/olympics/).
 
 </div>
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
+
+## Quickstart
+
+Run five local checks with [uv](https://docs.astral.sh/uv/). The built-in demo starts with a different error, a missing order masked by an increase in another.
+
+```sh
+uvx rowfox==0.7.8 demo
+```
+
+Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
+
+[PyPI](https://pypi.org/project/rowfox/0.7.8/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 <details>
 <summary><strong>Reveal the two errors and reproduce the check</strong></summary>
@@ -54,18 +68,6 @@ python examples/swap/verify.py
 
 ![Abridged swap check. The export has two changes and fails. The corrected file passes.](assets/terminal.svg)
 
-## Quickstart
-
-Run five local checks with [uv](https://docs.astral.sh/uv/). The built-in demo starts with a different error, a missing order masked by an increase in another.
-
-```sh
-uvx rowfox==0.7.8 demo
-```
-
-Python 3.10+ · No API keys · Zero runtime dependencies for CSV, TSV and JSON
-
-[PyPI](https://pypi.org/project/rowfox/0.7.8/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [Excel integrity](docs/xlsx-integrity.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
-
 <details>
 <summary>More ways to run Rowfox</summary>
 
@@ -100,6 +102,15 @@ Compare a reviewed file with a generated export. Reordered rows pass. A changed 
 [![Rowfox 0.7.8 on Linux. The next fastest adapter took 4.32 to 9.76 times as long on three Excel pairs. Seven of fourteen comparisons exceeded 3x.](lab/formats/v0.7.8.svg)](lab/formats/)
 
 We compared [twelve public CSV files](lab/history/), [six converted JSON and Excel pairs and two JSON stress tests](lab/formats/). Rowfox had the lowest median on this Linux host in all 14 cases. Seven exceeded 3×. These tests include reading, hashing and comparing two files. The Excel inputs are single-sheet text exports. [Download the wheel](https://pypi.org/project/rowfox/0.7.8/#files) · [Inspect the initial CSV run](lab/history/released.json)
+
+<details>
+<summary>Earlier native checkout: eight matched scenarios (for historical context)</summary>
+
+[![Eight scoped JSON and Excel reconciliation timings, 1.19x–4.45x versus the named adapters.](assets/readme-benchmark.svg)](lab/formats/#earlier-native-checkout-after-077)
+
+On checkout `59797e9`, all eight measured scenarios were faster. These earlier full-reconciliation timings used configured orjson and calamine adapters on one Linux CPython 3.12 host. They are not the 0.7.8 wheel results above. [Reproduction and raw samples](lab/formats/#earlier-native-checkout-after-077).
+
+</details>
 
 ## Your data, your rules
 
