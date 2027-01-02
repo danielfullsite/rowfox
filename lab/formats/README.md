@@ -1,6 +1,51 @@
 # Historical export comparisons
 
-## Native checkout after 0.7.7
+## Rowfox 0.7.8 from PyPI
+
+The [published Linux wheel](https://pypi.org/project/rowfox/0.7.8/) had the lowest median in eight distinct scenarios. Five exceeded 3× against the fastest other adapter. All three Excel comparisons cleared that threshold. **The S&P JSON comparisons did not.** Building the same release from source changed the margins.
+
+| Input | Wheel (ms) | Fastest alternative (ms) | Wheel ratio | Source build ratio |
+| --- | ---: | ---: | ---: | ---: |
+| WTI XLSX | 9.831 | calamine · 95.984 | 9.76× | 10.12× |
+| VIX XLSX | 22.191 | calamine · 194.043 | 8.74× | 8.62× |
+| S&P companies XLSX | 3.381 | calamine · 14.612 | 4.32× | 4.80× |
+| WTI JSON | 3.856 | stdlib · 16.376 | 4.25× | 5.07× |
+| VIX JSON | 6.710 | orjson · 34.988 | 5.21× | 4.46× |
+| S&P companies JSON | 0.940 | orjson · 1.926 | 2.05× | 3.46× |
+| Companies JSON · historical | 0.686 | orjson · 1.602 | 2.34× | 3.44× |
+| Companies JSON · shuffled | 0.814 | orjson · 1.569 | 1.93× | 2.89× |
+| Companies JSON · edited | 1.154 | orjson · 1.758 | 1.52× | 1.77× |
+
+The historical company JSON row appears twice. The second measurement is the control for the two stress tests, so it does not count as a ninth scenario. A ratio is the best competing median divided by the Rowfox median within that run. The source column uses its own baseline. Machine load and build flags may affect results. The two runs cannot isolate a compiler effect.
+
+[Wheel samples and checks](v0.7.8-wheel.json) · [Source build samples and checks](v0.7.8-source.json) · [Release code](https://github.com/danielfullsite/rowfox/tree/a50970ac5a3f369d4487fada34749541278858bf)
+
+### What was timed
+
+One Linux x86-64 host with CPython 3.12. Both local files were read, hashed, indexed by key and compared on every call. The [WTI](run.py) and [VIX and company](holdout.py) scripts checked both hashes and difference counts after each call. They rotate method order for 12 timed repetitions following one warmup. The [company stress test](sensitivity.py) alternated order for 100 repetitions per method after warmup. All 503 company names changed in the last scenario. The shuffle used seed 77.
+
+These inputs are historical CSV revisions converted into single-sheet inline text workbooks and flat JSON strings. We tuned the code using these datasets. This measures complete comparisons, including Python code around the other readers. Results do not predict raw parsing speed, typed workbooks, formulas, nested data, redacted reports, numeric tolerances or other systems.
+
+The workbook path checks inline cell coordinates and compares complete validated sections. Only a locally generated, empty workbook layout is cached. Other workbook layouts still use openpyxl for metadata. The [controls](controls.py) include a duplicated Excel coordinate and repeated JSON fields. A duplicate coordinate was rejected even when its final value matched.
+
+### Reproduce the wheel run
+
+From a checkout of the release commit, with a clean Linux CPython 3.12 environment, run the following. The temporary working directory keeps the source checkout from shadowing the package. The scripts verify [pinned CSV hashes](../history/files.json). Set ROWFOX_CSV_DIR to an absolute path for offline inputs.
+
+```sh
+python -m pip install --only-binary=:all: rowfox==0.7.8 openpyxl==3.1.5 orjson==3.13.0 pandas==3.1.2 python-calamine==0.12.0
+repo="$PWD"
+cd "$(mktemp -d)"
+python -c 'from rowfox._scan import inline_changes'
+for test in controls run holdout sensitivity
+do
+  python -c 'import sys, runpy; sys.path.append(sys.argv[1]); runpy.run_module("lab.formats." + sys.argv[2], run_name="__main__")' "$repo" "$test"
+done
+```
+
+For the source run, install the same dependencies and use `python -m pip install --no-cache-dir --force-reinstall --no-binary=rowfox rowfox==0.7.8` with a C++17 compiler. Verify the extension again.
+
+## Earlier native checkout after 0.7.7
 
 The [measured GitHub build](https://github.com/danielfullsite/rowfox/tree/59797e92719c9b9a27d25e0dff70d5645252e37e) compares flat JSON strings by key and materializes only the differences needed for reporting. These results belong to the checkout. The 0.7.7 wheel measurements appear below.
 

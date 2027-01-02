@@ -97,9 +97,9 @@ Compare a reviewed file with a generated export. Reordered rows pass. A changed 
 
 ## On real exports
 
-[![Historical CSV comparisons. The native checkout had the lowest median on six file pairs. Open all timings and source files.](lab/history/results.svg)](lab/history/)
+[![Rowfox 0.7.8 on Linux. The next fastest adapter took 4.32 to 9.76 times as long on three Excel pairs. Seven of fourteen comparisons exceeded 3x.](lab/formats/v0.7.8.svg)](lab/formats/)
 
-We compared twelve unmodified CSVs from six public datasets. All six methods agreed on the changes. Times are specific to this checkout, these files and one host. [Reproduce the comparison](lab/history/) · [Inspect the slower initial run](lab/history/released.json)
+We compared [twelve public CSV files](lab/history/), [six converted JSON and Excel pairs and two JSON stress tests](lab/formats/). Rowfox had the lowest median on this Linux host in all 14 cases. Seven exceeded 3×. These tests include reading, hashing and comparing two files. The Excel inputs are single-sheet text exports. [Download the wheel](https://pypi.org/project/rowfox/0.7.8/#files) · [Inspect the initial CSV run](lab/history/released.json)
 
 ## Your data, your rules
 

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="780" viewBox="0 0 1000 780" font-family="Arial, sans-serif" role="img"><title>Rowfox 0.7.8 comparison times on Linux, relative to the next fastest implementation</title>
+<rect width="1000" height="780" rx="22" fill="#101316"/>
+<text x="38" y="43" font-size="15" fill="#ff995a" font-weight="700" text-anchor="start">ROWFOX   /   0.7.8      •      LINUX x86-64      /      PYTHON 3.12</text>
+<text x="37" y="94" font-size="34" fill="#ffffff" font-weight="700" text-anchor="start">How long did the next fastest method take?</text>
+<text x="38" y="127" font-size="19" fill="#b9c3cf" font-weight="400" text-anchor="start">Each bar divides its median time by Rowfox’s. Higher means a larger lead for Rowfox.</text>
+<text x="38" y="171" font-size="14" fill="#b9c3cf" font-weight="700" text-anchor="start">FORMAT</text>
+<text x="147" y="171" font-size="14" fill="#b9c3cf" font-weight="700" text-anchor="start">INPUT</text>
+<text x="390" y="171" font-size="14" fill="#b9c3cf" font-weight="700" text-anchor="start">RATIO</text>
+<text x="808" y="171" font-size="14" fill="#b9c3cf" font-weight="700" text-anchor="start">NEXT FASTEST</text>
+<path d="M38 183H960" stroke="#36404a"/>
+<text x="38" y="208" font-size="17" fill="#ff995a" font-weight="700" text-anchor="start">EXCEL</text>
+<text x="147" y="208" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">WTI oil</text>
+<rect x="390" y="194" width="312.43" height="14" rx="4" fill="#ff995a"/>
+<text x="775" y="208" font-size="18" fill="#ff995a" font-weight="700" text-anchor="end">9.76×</text>
+<text x="808" y="208" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Calamine</text>
+<text x="147" y="243" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">VIX</text>
+<rect x="390" y="229" width="279.82" height="14" rx="4" fill="#ff995a"/>
+<text x="775" y="243" font-size="18" fill="#ff995a" font-weight="700" text-anchor="end">8.74×</text>
+<text x="808" y="243" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Calamine</text>
+<text x="147" y="278" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">S&amp;P companies</text>
+<rect x="390" y="264" width="138.30" height="14" rx="4" fill="#ff995a"/>
+<text x="775" y="278" font-size="18" fill="#ff995a" font-weight="700" text-anchor="end">4.32×</text>
+<text x="808" y="278" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Calamine</text>
+<path d="M38 304H960" stroke="#36404a"/>
+<text x="38" y="329" font-size="17" fill="#ff995a" font-weight="700" text-anchor="start">JSON</text>
+<text x="147" y="329" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">WTI oil</text>
+<rect x="390" y="315" width="135.90" height="14" rx="4" fill="#ff995a"/>
+<text x="775" y="329" font-size="18" fill="#ff995a" font-weight="700" text-anchor="end">4.25×</text>
+<text x="808" y="329" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Python json</text>
+<text x="147" y="364" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">VIX</text>
+<rect x="390" y="350" width="166.86" height="14" rx="4" fill="#ff995a"/>
+<text x="775" y="364" font-size="18" fill="#ff995a" font-weight="700" text-anchor="end">5.21×</text>
+<text x="808" y="364" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">orjson</text>
+<text x="147" y="399" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">S&amp;P companies</text>
+<rect x="390" y="385" width="65.57" height="14" rx="4" fill="#b0c9de"/>
+<text x="775" y="399" font-size="18" fill="#b0c9de" font-weight="700" text-anchor="end">2.05×</text>
+<text x="808" y="399" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">orjson</text>
+<text x="147" y="434" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">Companies shuffled</text>
+<rect x="390" y="420" width="61.69" height="14" rx="4" fill="#b0c9de"/>
+<text x="775" y="434" font-size="18" fill="#b0c9de" font-weight="700" text-anchor="end">1.93×</text>
+<text x="808" y="434" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">orjson</text>
+<text x="147" y="469" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">All names edited</text>
+<rect x="390" y="455" width="48.76" height="14" rx="4" fill="#b0c9de"/>
+<text x="775" y="469" font-size="18" fill="#b0c9de" font-weight="700" text-anchor="end">1.52×</text>
+<text x="808" y="469" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">orjson</text>
+<path d="M38 495H960" stroke="#36404a"/>
+<text x="38" y="520" font-size="17" fill="#ff995a" font-weight="700" text-anchor="start">CSV</text>
+<text x="147" y="520" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">Airports</text>
+<rect x="390" y="506" width="55.38" height="14" rx="4" fill="#b0c9de"/>
+<text x="775" y="520" font-size="18" fill="#b0c9de" font-weight="700" text-anchor="end">1.73×</text>
+<text x="808" y="520" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Polars</text>
+<text x="147" y="555" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">Earthquakes</text>
+<rect x="390" y="541" width="53.69" height="14" rx="4" fill="#b0c9de"/>
+<text x="775" y="555" font-size="18" fill="#b0c9de" font-weight="700" text-anchor="end">1.68×</text>
+<text x="808" y="555" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Polars</text>
+<text x="147" y="590" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">VIX</text>
+<rect x="390" y="576" width="105.16" height="14" rx="4" fill="#ff995a"/>
+<text x="775" y="590" font-size="18" fill="#ff995a" font-weight="700" text-anchor="end">3.29×</text>
+<text x="808" y="590" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Polars</text>
+<text x="147" y="625" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">WTI oil</text>
+<rect x="390" y="611" width="95.04" height="14" rx="4" fill="#b0c9de"/>
+<text x="775" y="625" font-size="18" fill="#b0c9de" font-weight="700" text-anchor="end">2.97×</text>
+<text x="808" y="625" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Polars</text>
+<text x="147" y="660" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">S&amp;P history</text>
+<rect x="390" y="646" width="193.18" height="14" rx="4" fill="#ff995a"/>
+<text x="775" y="660" font-size="18" fill="#ff995a" font-weight="700" text-anchor="end">6.04×</text>
+<text x="808" y="660" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">Polars</text>
+<text x="147" y="695" font-size="18" fill="#fbf5ea" font-weight="400" text-anchor="start">S&amp;P companies</text>
+<rect x="390" y="681" width="38.57" height="14" rx="4" fill="#b0c9de"/>
+<text x="775" y="695" font-size="18" fill="#b0c9de" font-weight="700" text-anchor="end">1.21×</text>
+<text x="808" y="695" font-size="18" fill="#b9c3cf" font-weight="400" text-anchor="start">csv-diff</text>
+<path d="M486 181V710" stroke="#fff" stroke-dasharray="3 4" opacity="0.65"/>
+<text x="486" y="171" font-size="14" fill="white" font-weight="700" text-anchor="middle">3×</text>
+<text x="39" y="750" font-size="17" fill="#b9c3cf" font-weight="400" text-anchor="start">One host  •  Six CSV pairs, six converted pairs and two JSON stress tests  •  Read, hash and compare</text>
+</svg>
