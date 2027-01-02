@@ -158,3 +158,23 @@ class PairedJson(unittest.TestCase):
                 self.check(
                     left, right.replace(b'x"', bad + b'"', 1), key="id", numeric=[]
                 )
+
+    def test_same_order_unsorted_keys_with_edits_and_changed_membership(self):
+        # Native sorting optimization must not trust record position if any
+        # key changes, any key repeats, or the number of records differs.
+        left = [{"id": str(k), "name": "a", "value": "x", "extra": "東京"}
+                for k in (9, 2, 7, 1, 8, 3)]
+        changed = [dict(row, name="b") for row in left]
+        variants = [
+            changed,
+            changed[:-1],
+            [*changed, dict(changed[0], id="10")],
+            [dict(changed[0], id="10"), *changed[1:]],
+            [*changed[:-1], dict(changed[-1], id=changed[0]["id"])],
+            list(reversed(changed)),
+        ]
+        for right in variants:
+            with self.subTest(keys=[r["id"] for r in right]):
+                self.check(json.dumps(left, ensure_ascii=False).encode(),
+                           json.dumps(right, ensure_ascii=False).encode(),
+                           key="id", numeric=[])
