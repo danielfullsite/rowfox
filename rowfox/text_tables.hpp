@@ -289,6 +289,7 @@ struct TableViews {
         in.space(); in.expect("["); in.space();
         size_t key_col=1000;
         bool sorted=true;
+        bool same_order=source!=nullptr;
         for (;;) {
             if (records.size()>=50000) throw Unsupported{};
             const char* start_row=in.v.data();
@@ -377,6 +378,8 @@ struct TableViews {
             }
             View key=cells[offset+key_col];
             if (key.empty() || (key.front()==' ' && blank(key))) throw Unsupported{};
+            if (same_order && (n>=source->records.size() ||
+                    source->cells[offset+key_col]!=key)) same_order=false;
             if (!records.empty() && key<=records.back().key) sorted=false;
             records.push_back({key,offset});
             in.space();
@@ -385,7 +388,16 @@ struct TableViews {
         }
         in.space();
         if (!in.v.empty()) throw Unsupported{};
-        check_order(sorted);
+        if (same_order && records.size()==source->records.size() && !sorted) {
+            // Every candidate key matches its original source position byte
+            // for byte. Source is already sorted and unique; use that verified
+            // permutation instead of sorting and checking the same keys again.
+            std::vector<Record> ordered;
+            ordered.reserve(records.size());
+            for (const auto& row:source->records)
+                ordered.push_back(records[row.offset/keys.size()]);
+            records.swap(ordered);
+        } else check_order(sorted);
     }
 
     void check_order(bool sorted) {
