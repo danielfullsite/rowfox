@@ -348,13 +348,23 @@ def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
         if (hasattr(_scan, "json_changes") and not redact and type(key) is str
                 and key.strip() and not numeric and tolerance == "0"):
             encoded = key.encode("utf8", "surrogatepass")
-            delta = _xlsx_delta(a, b, encoded) if excel else _scan.json_changes(a, b, encoded)
+            delta = _xlsx_delta(a, b, encoded) if excel else getattr(_scan, "json_report_changes", _scan.json_changes)(a, b, encoded)
             if delta is not None:
-                header, na, nb, missing, added, cells, changed, count = delta
+                header, na, nb, missing, added, cells, changed, count = delta[:8]
+                missing_count, added_count = delta[8:] if len(delta)==10 else (len(missing), len(added))
                 names(header)
                 # The native delta caps cell findings at 5000 already.
                 # Avoid generators and list copies on the frequent no-row-change case.
-                if not missing and not added:
+                if cells and isinstance(cells[0], dict):
+                    # New native report path has already applied the membership
+                    # cap and built the final cell dictionaries.
+                    if not missing and not added:
+                        findings = cells
+                    else:
+                        findings = [{"code": "MISSING_ROW", "row": k} for k in missing[:5000]]
+                        findings.extend({"code": "ADDED_ROW", "row": k} for k in added[:5000-len(findings)])
+                        findings.extend(cells)
+                elif not missing and not added:
                     findings = [
                         {"code": "CHANGED_CELL", "row": k, "field": f, "expected": u, "actual": v}
                         for k, f, u, v in cells
@@ -368,7 +378,8 @@ def compare_files(source, candidate, key, numeric, tolerance="0", redact=False,
                     ])
                 return _report(hashlib.sha256(a).hexdigest(), hashlib.sha256(b).hexdigest(),
                                na, nb, missing, added, changed, findings,
-                               count + len(missing) + len(added), [], "0", [key], False)
+                               count + missing_count + added_count, [], "0", [key], False,
+                               missing_count=missing_count, added_count=added_count)
         pair = _scan.json_pair(a,b) if not excel and hasattr(_scan, "json_pair") else None
         if pair is not None:
             left, right = (Table(names(cols), rows, hashlib.sha256(raw).hexdigest(), "json")
@@ -580,11 +591,14 @@ def compare(source: Table, candidate: Table, key: str | list[str], numeric: list
 
 
 def _report(source_hash, candidate_hash, na, nb, missing, added, changed_count,
-            findings, finding_count, totals, tol, keys, redact):
+            findings, finding_count, totals, tol, keys, redact, *,
+            missing_count=None, added_count=None):
+    missing_count = len(missing) if missing_count is None else missing_count
+    added_count = len(added) if added_count is None else added_count
     limit = 5000
     result={"schema":"reportrift.compare.v1","status":"FAIL" if finding_count else "PASS","source_sha256":source_hash,"candidate_sha256":candidate_hash,
-            "source_rows":na,"candidate_rows":nb,"matched_rows":na-len(missing),
-            "missing_rows":len(missing),"added_rows":len(added),"changed_rows":changed_count,
+            "source_rows":na,"candidate_rows":nb,"matched_rows":na-missing_count,
+            "missing_rows":missing_count,"added_rows":added_count,"changed_rows":changed_count,
             "findings":findings,"totals":totals,"tolerance":str(tol),
             "scope":"Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."}
     if len(keys)>1:
