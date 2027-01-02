@@ -1,0 +1,93 @@
+{
+  "version": "0.7.8",
+  "dataset_rows": 1461,
+  "source_sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+  "independent_lab_pin": "72b00f7340f6f6a9ad6bdef0fc613b89fb5df6d41b5f9beac23a628c7c794083",
+  "cases": [
+    {
+      "scenario": "valid",
+      "expected_exit": 0,
+      "gate_exit": 0,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "PASS"
+    },
+    {
+      "scenario": "valid_decimal_spelling",
+      "expected_exit": 0,
+      "gate_exit": 0,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "PASS"
+    },
+    {
+      "scenario": "valid_group_reorder",
+      "expected_exit": 0,
+      "gate_exit": 0,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "PASS"
+    },
+    {
+      "scenario": "same_total_swap",
+      "expected_exit": 1,
+      "gate_exit": 1,
+      "row_compare_exit": 1,
+      "self_pin_exit": null,
+      "gate_status": "FAIL"
+    },
+    {
+      "scenario": "wrong_breakdown",
+      "expected_exit": 1,
+      "gate_exit": 1,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "FAIL"
+    },
+    {
+      "scenario": "false_claim",
+      "expected_exit": 1,
+      "gate_exit": 1,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "FAIL"
+    },
+    {
+      "scenario": "draft_metadata",
+      "expected_exit": 1,
+      "gate_exit": 1,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "FAIL"
+    },
+    {
+      "scenario": "unfinished_report",
+      "expected_exit": 1,
+      "gate_exit": 1,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "FAIL"
+    },
+    {
+      "scenario": "missing_report",
+      "expected_exit": 2,
+      "gate_exit": 2,
+      "row_compare_exit": 0,
+      "self_pin_exit": null,
+      "gate_status": "INVALID"
+    },
+    {
+      "scenario": "self_reapproved_source",
+      "expected_exit": 1,
+      "gate_exit": 1,
+      "row_compare_exit": 1,
+      "self_pin_exit": 0,
+      "gate_status": "FAIL"
+    }
+  ],
+  "after_delivery_byte_change_replay_exit": 2,
+  "unchanged_replay_exit": 0,
+  "gate_correct": 10,
+  "row_only_correct": 5,
+  "scope": "Public historical dataset, deliberate synthetic candidate mistakes, independent lab pin, not human approval or native client certification."
+}
