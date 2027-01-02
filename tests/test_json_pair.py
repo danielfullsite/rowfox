@@ -117,6 +117,25 @@ class PairedJson(unittest.TestCase):
                 numeric=[],
             )
 
+    def test_shared_records_mixed_with_edits_and_non_ascii_boundaries(self):
+        rows=[{"id":f"{i:03}","name":"東京","value": "é"*i,"note":"plain"}
+              for i in range(1,40)]
+        rows=rows[::2]+rows[1::2]  # file order differs from sorted key order
+        for offset in (1,7,15,16,17,31,32,33):
+            other=[dict(r) for r in rows]
+            other[offset]["note"]="edited"
+            other[offset+1]["value"]="😀"
+            for variant in (other,other[::-1],other[1:],other+[dict(other[-1])],
+                            other[:offset]+[dict(other[offset],id="\u2003")]+other[offset+1:]):
+                a=json.dumps(rows,ensure_ascii=False).encode()
+                b=json.dumps(variant,ensure_ascii=False).encode()
+                self.check(a,b,key="id",numeric=[])
+            # Both raw-control and escape paths must still use the full parser.
+            for bad in (b.replace(b"plain",b"raw\x01",1),
+                        b.replace(b"plain",b"bad\xff",1),
+                        b.replace(b"plain",b"escaped\\n",1)):
+                self.check(a,bad,key="id",numeric=[])
+
     def test_limit_and_final_invalid_cell(self):
         rows = [{"id": str(i), "x": "a", "y": "b"} for i in range(2600)]
         a = json.dumps(rows).encode()
