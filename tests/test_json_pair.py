@@ -157,6 +157,28 @@ class PairedJson(unittest.TestCase):
             for n in range(1, min(len(b), 20)):
                 self.check(a, b[:-n], key="id", numeric=[])
 
+    def test_report_materialization_cap_and_membership_counts(self):
+        # The native report path must count every membership change but
+        # materialize only the first 5,000 findings in public report order.
+        common = [{"id": f"k{i:05}", "v": "old"} for i in range(40)]
+        for missing, added in ((0, 0), (4990, 2), (5001, 6000), (0, 6000)):
+            left = common + [{"id": f"m{i:05}", "v": "x"} for i in range(missing)]
+            right = [dict(r, v="new") for r in common] + [
+                {"id": f"z{i:05}", "v": "x"} for i in range(added)]
+            a = json.dumps(left, separators=(",", ":")).encode()
+            b = json.dumps(right, separators=(",", ":")).encode()
+            self.check(a, b, key="id", numeric=[])
+            report = core.compare_files(self.a, self.b, "id", [])
+            self.assertEqual(report["missing_rows"], missing)
+            self.assertEqual(report["added_rows"], added)
+            self.assertEqual(report["matched_rows"], len(common))
+            self.assertEqual(report["changed_rows"], len(common))
+            self.assertEqual(len(report["findings"]), min(5000, missing+added+len(common)))
+        for n in (0, 1, 31, 32, 33):
+            a = json.dumps(common).encode()
+            b = json.dumps([dict(r, v="new") if i<n else r for i,r in enumerate(common)]).encode()
+            self.check(a, b, key="id", numeric=[])
+
     def test_dense_findings_keep_each_row_key_and_exact_values(self):
         # Thousands of differences, with a finding cap in the middle of a
         # row, Unicode keys, reversed row order, and mixed added/missing rows.
