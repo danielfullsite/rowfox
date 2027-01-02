@@ -49,6 +49,21 @@ class NumericScaleTests(unittest.TestCase):
         self.write(self.b,["amount","id"],[["1","1"],["0","2"],["2.003","3"]])
         for t in ("0","0.002","0.0019"):
             self.parity("id",["amount"],t)
+    def test_wide_random_decimals(self):
+        rng=random.Random(571)
+        def value():
+            whole="".join(str(rng.randrange(10)) for _ in range(rng.randrange(1,61)))
+            frac="".join(str(rng.randrange(10)) for _ in range(rng.randrange(0,31)))
+            return rng.choice(["-","+",""])+whole+("."+frac if frac else "")
+        left=[[str(i%7),str(i),value(),value(),"abc"] for i in range(6000)]
+        right=[[r[2],r[1],r[0],r[3],r[4]] for r in left[3:]]
+        for r in right[::3]:r[0]=value()
+        for i in range(5):right.append([value(),"new"+str(i),"g",value(),"x"])
+        rng.shuffle(right)
+        self.write(self.a,["site","id","amount","tax","text"],left)
+        self.write(self.b,["amount","id","site","tax","text"],right)
+        for tol in ("0","0.01","9"*60):
+            self.parity(["site","id"],["tax","amount"],tol)
     def test_invalid(self):
         self.write(self.a,["id","amount"],[["1","1"]])
         for bad in ("1e2","1,000",".1","1.","NaN","","9"*61,"0."+"1"*31):

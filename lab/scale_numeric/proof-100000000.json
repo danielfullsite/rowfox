@@ -1,0 +1,34 @@
+{
+  "oracle": "PASS",
+  "report_status": "FAIL",
+  "rows_per_side": 100000000,
+  "changed_rows": 1030928,
+  "findings_total": 1030930,
+  "numeric_totals": [
+    {
+      "field": "amount",
+      "source": "98990000.00",
+      "candidate": "100031341.100",
+      "equal": false
+    }
+  ],
+  "seconds": 308.3031690929929,
+  "hashes": [
+    "44312490397ec0f4d6acac11ac272d7c56690dfe91ac9f13515e86fed25fe4cd",
+    "7a09c9aeda2ab4095963a218aaf9acea1d60a57ddb92abf4a99f344491f961bb"
+  ],
+  "report_sha256": "96b1ae93bcfc641cbff817887a40cad34be744f969b9629197f9d1b5fe03e9b8",
+  "input_bytes": [
+    1654000026,
+    1654948476
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_affinity": [
+    5
+  ],
+  "child_peak_rss_kib": 392320,
+  "fd_limit": [
+    64,
+    64
+  ]
+}

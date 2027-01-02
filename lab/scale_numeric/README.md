@@ -40,6 +40,6 @@ not an independent developer reproduction or evidence of arbitrary workload
 performance. A correct result is report FAIL because the fixture deliberately
 contains edits and two schema changes. The oracle itself must PASS.
 
-The 1M and 10M rows-per-side runs passed on a single CPU with a 64-FD limit;
-see the machine-specific proofs. This is an experimental candidate, not
+The 1M, 10M and 100M rows-per-side runs passed on a single CPU with a 64-FD limit;
+see the machine-specific proofs. The 100M comparison took 308.303 s, with 1,030,928 changed rows and 1,030,930 findings including two schema changes. The child RSS metric includes the fixture generator and is not a measurement of the isolated worker alone. This is an experimental candidate, not
 a release or a claim of universal 100M-row support.
