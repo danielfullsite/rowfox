@@ -1,0 +1,70 @@
+{
+  "scope": "Synthetic 3-row reproduction of newline handling; not full LlamaIndex package. Rowfox portable source 28106e87ea28e692e994778ff7472efc1348615b",
+  "control": {
+    "old": {
+      "exit": 1,
+      "rows": 3,
+      "cells": {
+        "A": "first\nsecond",
+        "B": "first\nsecond",
+        "C": "first\nsecond"
+      },
+      "result": {
+        "schema": "reportrift.compare.v1",
+        "status": "FAIL",
+        "source_sha256": "677c2c2f42a765da6296bfec94caa9c8978b477dce5b73175ac3b3cab78eb36f",
+        "candidate_sha256": "ef44aaeeb1677a5af5cddf374269064cb257237a24c0c01eb609f070fd379004",
+        "source_rows": 3,
+        "candidate_rows": 3,
+        "matched_rows": 3,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 2,
+        "findings": [
+          {
+            "code": "CHANGED_CELL",
+            "row": "B",
+            "field": "text",
+            "expected": "first\r\nsecond",
+            "actual": "first\nsecond"
+          },
+          {
+            "code": "CHANGED_CELL",
+            "row": "C",
+            "field": "text",
+            "expected": "first\rsecond",
+            "actual": "first\nsecond"
+          }
+        ],
+        "totals": [],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      }
+    },
+    "candidate_fix": {
+      "exit": 0,
+      "rows": 3,
+      "cells": {
+        "A": "first\nsecond",
+        "B": "first\r\nsecond",
+        "C": "first\rsecond"
+      },
+      "result": {
+        "schema": "reportrift.compare.v1",
+        "status": "PASS",
+        "source_sha256": "677c2c2f42a765da6296bfec94caa9c8978b477dce5b73175ac3b3cab78eb36f",
+        "candidate_sha256": "677c2c2f42a765da6296bfec94caa9c8978b477dce5b73175ac3b3cab78eb36f",
+        "source_rows": 3,
+        "candidate_rows": 3,
+        "matched_rows": 3,
+        "missing_rows": 0,
+        "added_rows": 0,
+        "changed_rows": 0,
+        "findings": [],
+        "totals": [],
+        "tolerance": "0",
+        "scope": "Declared numeric tolerance; all other shared cells exact; row keys and column sets compared. Not semantic or source-truth verification."
+      }
+    }
+  }
+}
