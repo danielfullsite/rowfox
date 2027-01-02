@@ -1,0 +1,95 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -356,6 +356,34 @@
+         size_t key_col=1000;
+         bool sorted=true;
+         bool same_order=source!=nullptr;
++        // Only allocate the rank map once file order differs. Reuse the
++        // already verified source index instead of sorting candidate keys twice.
++        std::vector<size_t> source_ranks, candidate_ranks;
++        bool rank_possible=source!=nullptr;
++        auto remember_rank=[&](size_t n, View key, size_t matched_rank) {
++            if (!rank_possible) return;
++            bool same=n<source->records.size() && source->cells[n*keys.size()+key_col]==key;
++            if (same_order && same) return;
++            if (source_ranks.empty()) {
++                source_ranks.resize(source->records.size());
++                for (size_t rank=0;rank<source->records.size();++rank)
++                    source_ranks[source->records[rank].offset/keys.size()]=rank;
++                candidate_ranks.reserve(source->records.size());
++                for (size_t i=0;i<n;++i) candidate_ranks.push_back(source_ranks[i]);
++            }
++            if (same) matched_rank=source_ranks[n];
++            else if (matched_rank==View::npos) {
++                auto it=std::lower_bound(source->records.begin(),source->records.end(),key,
++                    [](const Record& r,View k){return r.key<k;});
++                if (it!=source->records.end() && it->key==key)
++                    matched_rank=size_t(it-source->records.begin());
++            }
++            if (matched_rank==View::npos || n>=source->records.size()) {
++                rank_possible=false;
++                return;
++            }
++            candidate_ranks.push_back(matched_rank);
++        };
+         for (;;) {
+             if (records.size()>=50000) throw Unsupported{};
+             const char* start_row=in.v.data();
+@@ -366,6 +394,7 @@
+                 if (offset+keys.size()>1000000) throw Unsupported{};
+                 View key=source->cells[offset+key_col];
+                 if (key<=records.back().key) sorted=false;
++                remember_rank(n,key,View::npos);
+                 records.push_back({key,offset,true});
+                 in.space();
+                 if (in.take("]")) break;
+@@ -374,7 +403,7 @@
+             }
+             in.expect("{"); in.space();
+             const size_t offset=cells.size();
+-            size_t match_offset=View::npos;
++            size_t match_offset=View::npos, matched_rank=View::npos;
+             for (size_t col=0;;++col) {
+                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
+                 if (records.empty()) {
+@@ -411,7 +440,10 @@
+                     else if (keys.size()>=4) {
+                         auto it=std::lower_bound(source->records.begin(),source->records.end(),cell,
+                             [](const Record& r,View k){return r.key<k;});
+-                        if (it!=source->records.end() && it->key==cell) match_offset=it->offset;
++                        if (it!=source->records.end() && it->key==cell) {
++                            match_offset=it->offset;
++                            matched_rank=size_t(it-source->records.begin());
++                        }
+                     }
+                 }
+                 // The reference covers all bytes up to and including the
+@@ -443,6 +475,7 @@
+             }
+             View key=cells[offset+key_col];
+             if (key.empty() || (key.front()==' ' && blank(key))) throw Unsupported{};
++            remember_rank(n,key,matched_rank);
+             if (same_order && (n>=source->records.size() ||
+                     source->cells[n*keys.size()+key_col]!=key)) same_order=false;
+             if (!records.empty() && key<=records.back().key) sorted=false;
+@@ -462,6 +495,20 @@
+             for (const auto& row:source->records)
+                 ordered.push_back(records[row.offset/keys.size()]);
+             records.swap(ordered);
++        } else if (rank_possible && !same_order && !sorted &&
++                   records.size()==source->records.size() &&
++                   candidate_ranks.size()==records.size()) {
++            // Ranks came from exact key comparisons. Every rank must appear
++            // once, otherwise the ordinary validator must reject duplicates.
++            std::vector<Record> ordered(records.size());
++            std::vector<unsigned char> seen(records.size(),0);
++            for (size_t i=0;i<records.size();++i) {
++                size_t rank=candidate_ranks[i];
++                if (rank>=seen.size() || seen[rank]) throw Unsupported{};
++                seen[rank]=1;
++                ordered[rank]=records[i];
++            }
++            records.swap(ordered);
+         } else check_order(sorted);
+     }
+ 
