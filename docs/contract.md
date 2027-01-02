@@ -32,6 +32,18 @@ Array of 1–100 objects with label and op. op count uses entire source row coun
 
 Fields: id, kind=group, source, source_sha256, candidate, by (array of 1–8 unique column names), amount (source numeric column), total (candidate numeric column); optional count (candidate integer count column), source_sheet, candidate_sheet, tolerance. Candidate must contain exactly the group columns and declared metric columns. The source may contain multiple rows per group; candidate may not. Missing groups, extra groups, and incorrect per-group totals/counts fail even if the global sum is identical. Blank groups or invalid counts are INVALID.
 
+## Link delivered detail to delivered summary
+
+An opt-in group link recomputes each summary group directly from the delivered detail, not from a second copy of the original source:
+
+```json
+{"id":"detail-to-summary","kind":"group_link","detail":"delivery.csv","summary":"totals.csv","by":["store"],"amount":"amount","total":"amount_total","count":"orders"}
+```
+
+Use it alongside a source-pinned compare or edit check on the detail and, where required, a source-pinned group check on the summary. A per-cell tolerance does not automatically constrain aggregate drift. A group link defaults to exact group totals and optional exact counts; explicitly supply a nonnegative `tolerance` only when the group-total policy allows it. It uses the group check's column, numeric, missing/extra/duplicate group, and count semantics. Use optional `detail_sheet` and `summary_sheet` for worksheets; the same workbook must name two different worksheets explicitly.
+
+Both delivered artifact SHA-256 values are recorded in the group result (`source_sha256` is delivered detail; `candidate_sha256` is delivered summary). The result declares their relationship. For opt-in group links, digest observations of the same resolved linked files must agree across contract checks; a final bounded read also checks that each linked artifact still matches its observed digest. A changed file yields INVALID rather than a mixed-byte PASS; receipt replay checks both current digests. Old contracts are unchanged. This is not an atomic filesystem snapshot or lock: run against an isolated immutable delivery, not files being rewritten concurrently. A standalone link proves only declared internal consistency, not that the detail is complete, unique by row identity, or faithful to an approved source.
+
 ## Receipts
 
 A receipt is deterministic JSON of the versioned result including hashes. `check --receipt PATH --contract-sha256 SHA` writes a new file only if the independently supplied pin matches. `replay CONTRACT RECEIPT --contract-sha256 SHA` recomputes against present bytes and rejects any difference, including harmless reordering (the candidate bytes changed). A reproduced FAIL remains FAIL; the receipt cannot be treated as signed, externally authenticated, or semantic proof. Keep the approved digest and verifier independent from the candidate-generating agent.
