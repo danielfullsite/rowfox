@@ -21,10 +21,15 @@ def _read(path):
     delimiter = {".csv": ",", ".tsv": "\t"}.get(path.suffix.lower())
     if not delimiter or not path.is_file():
         raise InvalidInput("Gate requires regular CSV or TSV files.")
-    if path.stat().st_size > MAX_FILE:
+    size = path.stat().st_size
+    if size > MAX_FILE:
         raise InvalidInput("Gate input exceeds 512 MiB.")
     with path.open("rb") as stream:
-        raw = stream.read(MAX_FILE + 1)
+        # Bound the initial allocation by the observed size. Still detect
+        # growth between stat and read, including an oversized replacement.
+        raw = stream.read(size + 1)
+        if len(raw) > size and size < MAX_FILE:
+            raw += stream.read(MAX_FILE + 1 - len(raw))
     if len(raw) > MAX_FILE:
         raise InvalidInput("Gate input exceeds 512 MiB.")
     return raw, delimiter

@@ -20,9 +20,9 @@ struct TextInput {
         while (!v.empty() && (v[0]==' ' || v[0]=='\t' || v[0]=='\n' || v[0]=='\r'))
             v.remove_prefix(1);
     }
-    View text(bool xml) {
+    View text(bool xml, bool opened=false) {
         non_ascii=false;
-        if (!xml) { space(); expect("\""); }
+        if (!xml && !opened) { space(); expect("\""); }
         size_t i=0;
 #if defined(__SSE2__) || defined(_M_X64)
         // Skip validated blocks of plain ASCII, without reading past the input.
@@ -308,7 +308,7 @@ struct TableViews {
             }
             in.expect("{"); in.space();
             const size_t offset=cells.size();
-            const Record* match=nullptr;
+            size_t match_offset=View::npos;
             for (size_t col=0;;++col) {
                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
                 if (records.empty()) {
@@ -318,12 +318,14 @@ struct TableViews {
                     if (field==id) key_col=col;
                     keys.push_back(field);
                     in.expect(":");
+                    in.space();
+                    in.expect("\"");
                     prefixes.emplace_back(start,in.v.data()-start);
                 } else {
                     if (col>=prefixes.size()) throw Unsupported{};
                     in.expect(prefixes[col]);
                 }
-                View cell=in.text(false);
+                View cell=in.text(false,true);
                 // text() rejects raw controls and escapes. Python validates
                 // non-ASCII UTF-8, including strings outside the finding cap.
                 if (in.non_ascii) {
@@ -335,26 +337,27 @@ struct TableViews {
                 }
                 cells.push_back(cell);
                 if (source && !records.empty() && col==key_col) {
-                    // Try the same position first, then the sorted key index.
                     const size_t n=records.size();
-                    if (n<source->records.size() && source->records[n].key==cell)
-                        match=&source->records[n];
+                    // Records are sorted by key, but spans are in file order.
+                    // Try the original position before searching the index.
+                    if (n<source->records.size() && source->cells[offset+key_col]==cell)
+                        match_offset=offset;
                     else if (keys.size()>=4) {
                         auto it=std::lower_bound(source->records.begin(),source->records.end(),cell,
                             [](const Record& r,View k){return r.key<k;});
-                        if (it!=source->records.end() && it->key==cell) match=&*it;
+                        if (it!=source->records.end() && it->key==cell) match_offset=it->offset;
                     }
                 }
                 // The reference covers all bytes up to and including the
                 // closing brace. Never reuse a partial field or a digest.
-                if (match && col-key_col<2 && col+1<keys.size()) {
-                    View prev=source->cells[match->offset+col];
-                    View span=source->spans[match->offset/keys.size()];
+                if (match_offset!=View::npos && col-key_col<2 && col+1<keys.size()) {
+                    View prev=source->cells[match_offset+col];
+                    View span=source->spans[match_offset/keys.size()];
                     const char* tail=prev.data()+prev.size()+1;
                     View suffix(tail,size_t(span.data()+span.size()-tail));
                     if (in.take(suffix)) {
                         if (cells.size()+keys.size()-col-1>1000000) throw Unsupported{};
-                        auto first=source->cells.begin()+match->offset;
+                        auto first=source->cells.begin()+match_offset;
                         cells.insert(cells.end(),first+col+1,first+keys.size());
                         break;
                     }
