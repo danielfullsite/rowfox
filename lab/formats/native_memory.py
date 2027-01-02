@@ -43,7 +43,7 @@ def worker(path, a, b):
     }
 
 
-def compare(baseline, candidate, trials):
+def compare(baseline, candidate, trials, membership=False):
     if not sys.platform.startswith("linux"):
         raise RuntimeError("This runner reports Linux peak RSS in KiB")
     if trials < 1:
@@ -71,6 +71,8 @@ def compare(baseline, candidate, trials):
                 f.write("]")
         order = list(range(nrows))
         write_rows(a, order, "original")
+        if membership:
+            order = list(range(nrows-1000, 2*nrows-1000))
         random.Random(77).shuffle(order)
         write_rows(b, order, "revised")
         def invoke(path):
@@ -85,7 +87,7 @@ def compare(baseline, candidate, trials):
                 if actual["report_sha256"] != expected["report_sha256"]:
                     raise AssertionError("Full report parity failure")
                 samples[label].append(actual)
-        return {"native_sha256": hashes, "trials": trials, "rows": nrows,
+        return {"native_sha256": hashes, "trials": trials, "rows": nrows, "membership_heavy": membership,
                 "bytes": [a.stat().st_size,b.stat().st_size],
                 "input_sha256": [hashlib.sha256(p.read_bytes()).hexdigest() for p in (a,b)],
                 "portable": expected, "samples": samples,
@@ -99,11 +101,12 @@ def main():
     p.add_argument("--candidate")
     p.add_argument("--trials", type=int, default=5)
     p.add_argument("--worker", nargs=3)
+    p.add_argument("--membership", action="store_true", help="39,000 missing and added rows")
     args = p.parse_args()
     if args.worker:
         print(json.dumps(worker(*args.worker)))
     elif args.baseline and args.candidate:
-        print(json.dumps(compare(args.baseline, args.candidate, args.trials), indent=2))
+        print(json.dumps(compare(args.baseline, args.candidate, args.trials, args.membership), indent=2))
     else:
         p.error("provide both --baseline and --candidate")
 
