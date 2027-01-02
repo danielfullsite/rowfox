@@ -1,0 +1,58 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -375,6 +375,7 @@
+             in.expect("{"); in.space();
+             const size_t offset=cells.size();
+             size_t match_offset=View::npos;
++            bool reused=false;
+             for (size_t col=0;;++col) {
+                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
+                 if (records.empty()) {
+@@ -412,6 +413,7 @@
+                         auto it=std::lower_bound(source->records.begin(),source->records.end(),cell,
+                             [](const Record& r,View k){return r.key<k;});
+                         if (it!=source->records.end() && it->key==cell) match_offset=it->offset;
++
+                     }
+                 }
+                 // The reference covers all bytes up to and including the
+@@ -424,14 +426,22 @@
+                     if (in.take(suffix)) {
+                         if (cells.size()+keys.size()-col-1>1000000) throw Unsupported{};
+                         auto first=source->cells.begin()+match_offset;
+-                        cells.insert(cells.end(),first+col+1,first+keys.size());
++                        // A moved record is logically equal when each parsed
++                        // prefix value matches and the remaining object was
++                        // verified byte-for-byte. Match keys and duplicates
++                        // are still checked by the exact sorted index.
++                        if (match_offset!=n*keys.size() &&
++                            std::equal(cells.begin()+offset,cells.end(),first)) {
++                            cells.resize(offset);
++                            reused=true;
++                        } else cells.insert(cells.end(),first+col+1,first+keys.size());
+                         break;
+                     }
+                 }
+                 if (in.take("}")) break;
+                 in.expect(",");
+             }
+-            if (cells.size()-offset!=keys.size() || keys.size()<2 || key_col>=keys.size())
++            if ((!reused && cells.size()-offset!=keys.size()) || keys.size()<2 || key_col>=keys.size())
+                 throw Unsupported{};
+             if (!source) spans.emplace_back(start_row,in.v.data()-start_row);
+             if (records.empty()) {
+@@ -441,12 +451,12 @@
+                 records.reserve(estimate);
+                 cells.reserve(std::min<size_t>(1000000,estimate*keys.size()));
+             }
+-            View key=cells[offset+key_col];
++            View key=reused?source->cells[match_offset+key_col]:cells[offset+key_col];
+             if (key.empty() || (key.front()==' ' && blank(key))) throw Unsupported{};
+             if (same_order && (n>=source->records.size() ||
+                     source->cells[n*keys.size()+key_col]!=key)) same_order=false;
+             if (!records.empty() && key<=records.back().key) sorted=false;
+-            records.push_back({key,offset});
++            records.push_back({key,reused?match_offset:offset,reused});
+             in.space();
+             if (in.take("]")) break;
+             in.expect(","); in.space();
