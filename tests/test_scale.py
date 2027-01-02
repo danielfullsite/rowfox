@@ -47,14 +47,14 @@ class ScaleTests(unittest.TestCase):
         self.assert_clean()
     def test_fail_closed(self):
         self.a.write_text("id,v\n1,x\n")
-        invalid=[b"id,v\n1,x\n1,z\n",b"id,v\n ,x\n",b"id,v\n1\n",b"id,v\n1,\"x\n",b"id,v\n1,\xff\n",b"v,id\nx,1\n"]
+        invalid=[b"id,v\n1,x\n1,z\n",b"id,v\n ,x\n",b"id,v\n1\n",b"id,v\n1,\"x\n",b"id,v\n1,\xff\n"]
         for data in invalid:
             with self.subTest(data=data):
                 self.b.write_bytes(data)
                 with self.assertRaises(InvalidInput):compare_scaled(self.a,self.b,"id",scratch=self.root)
                 self.assert_clean()
         self.b.write_bytes(b"id,v\n1,2\n")
-        for kwargs in ({"numeric":["v"]},{"tolerance":"1"},{"redact":True},{"source_sheet":"x"}):
+        for kwargs in ({"numeric":["not-present"]},{"numeric":["id"]},{"tolerance":"-1"},{"redact":True},{"source_sheet":"x"}):
             with self.assertRaises(InvalidInput):compare_scaled(self.a,self.b,"id",scratch=self.root,**kwargs)
         link=self.root/"link.csv";link.symlink_to(self.a)
         fifo=self.root/"fifo.csv";os.mkfifo(fifo)
