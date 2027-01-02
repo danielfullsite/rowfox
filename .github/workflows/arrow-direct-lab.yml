@@ -1,0 +1,40 @@
+name: Experimental direct Arrow scale
+on:
+  pull_request:
+    paths:
+      - 'lab/arrow-direct/**'
+      - '.github/workflows/arrow-direct-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arrow-direct-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  arrow-100m:
+    name: Exact Arrow scale (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Arrow laboratory dependencies
+        run: python -m pip install numpy==2.3.5 pyarrow==25.0.1
+      - name: Exact reference and rejection controls
+        run: python lab/arrow-direct/test_direct_arrow.py
+      - name: Prepare isolated scratch
+        run: python -c "from pathlib import Path; Path('arrow-ci-scratch').mkdir()"
+      - name: 100M rows per side, reordered, membership and schema change
+        run: python lab/arrow-direct/arrow_oracle.py --rows 100000000 --scratch arrow-ci-scratch --output arrow-proof-1.json
+      - name: 100M rows per side, signed keys and two numeric totals
+        run: python lab/arrow-direct/arrow_oracle_second.py --rows 100000000 --scratch arrow-ci-scratch --output arrow-proof-2.json
