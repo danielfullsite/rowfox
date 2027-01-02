@@ -1,0 +1,200 @@
+--- a/rowfox/text_tables.hpp
++++ b/rowfox/text_tables.hpp
+@@ -108,6 +108,26 @@
+         else { expect("\""); space(); }
+         return s;
+     }
++    bool escaped=false;
++    View text_canonical(bool opened=false) {
++        escaped=false; non_ascii=false;
++        if (!opened) { space(); expect("\""); }
++        size_t i=0;
++        while (i<v.size() && v[i]!='"') {
++            unsigned char c=v[i++];
++            if(c<32)throw Unsupported{};
++            if(c=='\\') {
++                if(i==v.size())throw Unsupported{};
++                char e=v[i++];
++                if(e!='"'&&e!='\\'&&e!='b'&&e!='f'&&e!='n'&&e!='r'&&e!='t')
++                    throw Unsupported{};
++                escaped=true;
++            }
++        }
++        if(i==v.size())throw Unsupported{};
++        View value=v.substr(0,i);v.remove_prefix(i+1);space();
++        return value;
++    }
+ };
+ 
+ static PyObject* text_value(View value, bool xml) {
+@@ -170,6 +190,30 @@
+     return result;
+ }
+ 
++// The packed report accepts canonical escapes only in values. Decode on
++// final materialization; the raw validated representation is injective.
++static PyObject* report_text_value(View value) {
++    if (value.find('\\')==View::npos) return text_value(value,false);
++    std::string decoded;
++    decoded.reserve(value.size());
++    for (size_t i=0;i<value.size();++i) {
++        char c=value[i];
++        if(c!='\\') {decoded+=c;continue;}
++        if (++i==value.size()) throw Unsupported{};
++        switch(value[i]) {
++            case '"': decoded+='"'; break;
++            case '\\': decoded+='\\'; break;
++            case 'b': decoded+='\b'; break;
++            case 'f': decoded+='\f'; break;
++            case 'n': decoded+='\n'; break;
++            case 'r': decoded+='\r'; break;
++            case 't': decoded+='\t'; break;
++            default: throw Unsupported{};
++        }
++    }
++    return text_value(decoded,false);
++}
++
+ template<bool xml>
+ static PyObject* read_text_table(const char* raw, Py_ssize_t size, Fields* spans=nullptr, PyObject* reference=nullptr) {
+     try {
+@@ -333,7 +377,7 @@
+     }
+ };
+ 
+-template<bool packed=false>
++template<bool packed=false,bool canonical=false>
+ struct TableViewsT {
+     struct Record { View key; size_t offset; bool shared=false; uint32_t rank=UINT32_MAX; };
+     Fields keys, prefixes;
+@@ -472,7 +516,7 @@
+         TextInput in{input};
+         in.plain_json=plain_json_bytes(input);
+         if constexpr (packed) {
+-            if (!in.plain_json) strict_utf8(input);
++            if (!in.plain_json || canonical) strict_utf8(input);
+             in.validated_utf8=true;
+         }
+         in.space(); in.expect("["); in.space();
+@@ -505,7 +549,9 @@
+                 if (col>=1000 || cells.size()>=1000000) throw Unsupported{};
+                 if (records.empty()) {
+                     const char* start=in.v.data();
+-                    View field=in.text(false);
++                    View field;
++                    if constexpr(canonical) { field=in.text_canonical(); if(in.escaped)throw Unsupported{}; }
++                    else field=in.text(false);
+                     if (std::find(keys.begin(),keys.end(),field)!=keys.end()) throw Unsupported{};
+                     if (field==id) key_col=col;
+                     keys.push_back(field);
+@@ -517,8 +563,10 @@
+                     if (col>=prefixes.size()) throw Unsupported{};
+                     in.expect(prefixes[col]);
+                 }
+-                View cell=in.text(false,true);
+-                // text() rejects raw controls and escapes. Packed JSON has
++                View cell;
++                if constexpr(canonical) { cell=in.text_canonical(true); if(in.escaped&&col==key_col)throw Unsupported{}; }
++                else cell=in.text(false,true);
++                // text() rejects raw controls and escapes in the primary path. Packed JSON has
+                 // validated all UTF-8 up front; Unicode keys still need exact
+                 // whitespace validation, as on the legacy path.
+                 if ((in.plain_json || in.validated_utf8) ?
+@@ -638,6 +686,7 @@
+ };
+ 
+ // Keep the allocation path out of the hot exact-comparison loop.
++template<bool canonical=false>
+ #if defined(_MSC_VER)
+ __declspec(noinline)
+ #elif defined(__GNUC__)
+@@ -653,10 +702,10 @@
+     PyTuple_SET_ITEM(item.p,0,row_key);
+     Py_INCREF(field);
+     PyTuple_SET_ITEM(item.p,1,field);
+-    auto* before=text_value(u,false);
++    auto* before=canonical?report_text_value(u):text_value(u,false);
+     if (!before) throw std::bad_alloc();
+     PyTuple_SET_ITEM(item.p,2,before);
+-    auto* after=text_value(v,false);
++    auto* after=canonical?report_text_value(v):text_value(v,false);
+     if (!after) throw std::bad_alloc();
+     PyTuple_SET_ITEM(item.p,3,after);
+     if (PyList_Append(changes,item.p)<0) throw std::bad_alloc();
+@@ -666,10 +715,10 @@
+ // findings that can appear after the missing/added rows in the public report.
+ struct ChangeRef { size_t row, col, candidate; };
+ 
+-template<bool packed>
++template<bool packed,bool canonical>
+ static PyObject* materialize_changes(const std::vector<ChangeRef>& refs,
+-                                     size_t limit, const TableViewsT<packed>& left,
+-                                     const TableViewsT<packed>& right, PyObject* header) {
++                                     size_t limit, const TableViewsT<packed,canonical>& left,
++                                     const TableViewsT<packed,canonical>& right, PyObject* header) {
+     limit=std::min(limit,refs.size());
+     Owned result(PyList_New(limit<32 ? 0 : Py_ssize_t(limit)));
+     size_t last=View::npos;
+@@ -679,7 +728,7 @@
+             auto r=refs[i];
+             if (r.row!=last) { row_key=nullptr; last=r.row; }
+             const auto& x=left.records[r.row];
+-            append_change(result.p,row_key,x.key,PyList_GET_ITEM(header,r.col),
++            append_change<canonical>(result.p,row_key,x.key,PyList_GET_ITEM(header,r.col),
+                           left.cells[x.offset+r.col],right.cells[r.candidate+r.col]);
+         }
+     } else {
+@@ -703,7 +752,7 @@
+             PyObject* object=nullptr;
+             PyObject* get(View v) {
+                 if (object && v==bytes) { Py_INCREF(object); return object; }
+-                PyObject* result=text_value(v,false);
++                PyObject* result=canonical?report_text_value(v):text_value(v,false);
+                 if (result) { bytes=v; object=result; }
+                 return result;
+             }
+@@ -728,13 +777,13 @@
+     return result.p;
+ }
+ 
+-template<bool report=false>
++template<bool report=false,bool canonical=false>
+ static PyObject* table_changes(PyObject* args,bool xml) {
+     const char *a,*b,*id;
+     Py_ssize_t na,nb,nid;
+     if (!PyArg_ParseTuple(args,"y#y#y#",&a,&na,&b,&nb,&id,&nid)) return nullptr;
+     try {
+-        TableViewsT<report> left,right;
++        TableViewsT<report,canonical> left,right;
+         if constexpr (report) {
+             if (xml) throw Unsupported{};
+             left.parse(View(a,na),View(id,nid));
+@@ -810,4 +859,5 @@
+ 
+ static PyObject* json_changes(PyObject*,PyObject* args) { return table_changes(args,false); }
+ static PyObject* json_report_changes(PyObject*,PyObject* args) { return table_changes<true>(args,false); }
++static PyObject* json_canonical_escape_changes(PyObject*,PyObject* args) { return table_changes<true,true>(args,false); }
+ static PyObject* inline_changes(PyObject*,PyObject* args) { return table_changes(args,true); }
+--- a/rowfox/_scan.cpp
++++ b/rowfox/_scan.cpp
+@@ -789,7 +789,7 @@
+     catch(const std::exception&){return PyErr_Format(PyExc_ValueError,"Invalid key, decimal, column, row width or size limit.");}
+ }
+ #include "text_tables.hpp"
+-PyMethodDef methods[]={{"inline_changes",inline_changes,METH_VARARGS,"Exact inline worksheet differences."},{"json_changes",json_changes,METH_VARARGS,"Internal exact JSON differences."},{"json_report_changes",json_report_changes,METH_VARARGS,"Internal bounded JSON report differences."},{"json_pair",json_pair,METH_VARARGS,"Internal paired JSON reader."},{"text_table",text_table,METH_VARARGS,"Internal text-only table reader."},{"run",run,METH_VARARGS,"Internal keyed file comparison."},{"run_multi",run_multi,METH_VARARGS,"Internal composite keyed file comparison."},{nullptr,nullptr,0,nullptr}};
++PyMethodDef methods[]={{"inline_changes",inline_changes,METH_VARARGS,"Exact inline worksheet differences."},{"json_changes",json_changes,METH_VARARGS,"Internal exact JSON differences."},{"json_report_changes",json_report_changes,METH_VARARGS,"Internal bounded JSON report differences."},{"json_canonical_escape_changes",json_canonical_escape_changes,METH_VARARGS,"Internal exact canonical JSON escape fallback."},{"json_pair",json_pair,METH_VARARGS,"Internal paired JSON reader."},{"text_table",text_table,METH_VARARGS,"Internal text-only table reader."},{"run",run,METH_VARARGS,"Internal keyed file comparison."},{"run_multi",run_multi,METH_VARARGS,"Internal composite keyed file comparison."},{nullptr,nullptr,0,nullptr}};
+ PyModuleDef mod={PyModuleDef_HEAD_INIT,"_scan",nullptr,-1,methods};
+ }
+ PyMODINIT_FUNC PyInit__scan() {return PyModule_Create(&mod);}
+--- a/rowfox/core.py
++++ b/rowfox/core.py
+@@ -349,6 +349,9 @@
+                 and key.strip() and not numeric and tolerance == "0"):
+             encoded = key.encode("utf8", "surrogatepass")
+             delta = _xlsx_delta(a, b, encoded) if excel else getattr(_scan, "json_report_changes", _scan.json_changes)(a, b, encoded)
++            if (delta is None and not excel and (b"\\" in a or b"\\" in b)
++                    and hasattr(_scan, "json_canonical_escape_changes")):
++                delta = _scan.json_canonical_escape_changes(a,b,encoded)
+             if delta is not None:
+                 header, na, nb, missing, added, cells, changed, count = delta[:8]
+                 missing_count, added_count = delta[8:] if len(delta)==10 else (len(missing), len(added))
