@@ -1,0 +1,116 @@
+--- a/rowfox/csv_report.hpp
++++ b/rowfox/csv_report.hpp
+@@ -1,3 +1,102 @@
++// Large quote-free CSV with a leading key: locate rows and fields using
++// bounded byte searches. Full raw equality is the only sharing criterion.
++static bool parse_plain_report(TableViewsT<false>& t,View input,View id,char delim,size_t limit,const TableViewsT<false>* source) {
++    auto nonblank=[](View s) {
++        if(ascii_only(s))return !blank(s);
++        Owned val(text_value(s,false));Owned trim(PyObject_CallMethod(val.p,"strip",nullptr));
++        return PyUnicode_GET_LENGTH(trim.p)!=0;
++    };
++    auto next_line=[&](){
++        const size_t lf=input.find('\n');
++        const size_t end=lf==View::npos?input.size():lf+1;
++        View raw=input.substr(0,end);input.remove_prefix(end);
++        View line=raw;
++        if(!line.empty()&&line.back()=='\n'){
++            line.remove_suffix(1);if(!line.empty()&&line.back()=='\r')line.remove_suffix(1);
++        }
++        if(line.empty()||line.find('\r')!=View::npos)throw Unsupported{};
++        return std::pair<View,View>{raw,line};
++    };
++    auto fields=[&](View line,auto emit){
++        size_t col=0;
++        while(true){
++            auto next=line.find(delim);View v=line.substr(0,next);
++            if(v.size()>limit||col>=1000)throw Unsupported{};
++            emit(col++,v);
++            if(next==View::npos)break;line.remove_prefix(next+1);
++        }
++        return col;
++    };
++    auto header=next_line();
++    fields(header.second,[&](size_t,View v){
++        if(!nonblank(v)||std::find(t.keys.begin(),t.keys.end(),v)!=t.keys.end())throw Unsupported{};
++        t.keys.push_back(v);
++    });
++    if(t.keys.size()<2||t.keys[0]!=id||(source&&t.keys!=source->keys))throw Unsupported{};
++    auto estimate=std::min<size_t>(50000,input.size()/(t.keys.size()+1));
++    if(source)estimate=std::min(estimate,source->records.size()+1024);
++    t.records.reserve(estimate);t.cells.reserve(std::min<size_t>(1000000,estimate*t.keys.size()));
++    if(!source)t.spans.reserve(estimate);
++    bool sorted=true;
++    TableViewsT<false>::RankIndex index(source);
++    auto lookup=[&](View key){
++        if(!index.attempted)index.build();
++        if(index.slots.empty())return index.binary(key);
++        size_t pos=std::hash<View>{}(key)&(index.slots.size()-1);
++        for(size_t n=0;n<=32;++n){
++            auto rank=index.slots[pos];if(rank==UINT32_MAX)return UINT32_MAX;
++            if(source->records[rank].key==key)return rank;
++            pos=(pos+1)&(index.slots.size()-1);
++        }
++        return index.binary(key);
++    };
++    while(!input.empty()){
++        if(t.records.size()>=50000||(t.records.size()+1)*t.keys.size()>1000000)throw Unsupported{};
++        auto row=next_line();View raw=row.first,line=row.second,key=line.substr(0,line.find(delim));
++        if(key.size()>limit||!nonblank(key))throw Unsupported{};
++        if(!t.records.empty()&&key<=t.records.back().key)sorted=false;
++        uint32_t rank=UINT32_MAX;
++        if(source){
++            const size_t n=t.records.size();
++            if(n<source->spans.size()&&raw==source->spans[n]){
++                const size_t at=n*t.keys.size();t.records.push_back({source->cells[at],at,true});continue;
++            }
++            if(source->records.size()>=4096){
++                rank=lookup(key);
++                if(rank!=UINT32_MAX){
++                    const auto at=source->records[rank].offset;
++                    if(raw==source->spans[at/t.keys.size()]){
++                        t.records.push_back({source->cells[at],at,true,rank});continue;
++                    }
++                }
++            }
++        }
++        const size_t at=t.cells.size();
++        if(fields(line,[&](size_t c,View v){if(c>=t.keys.size())throw Unsupported{};t.cells.push_back(v);})!=t.keys.size())throw Unsupported{};
++        t.records.push_back({key,at,false,rank});
++        if(!source)t.spans.push_back(raw);
++    }
++    if(t.records.empty())throw Unsupported{};
++    if(!sorted&&source&&source->records.size()>=4096){
++        using R=TableViewsT<false>::Record;
++        std::vector<uint32_t> matched(source->records.size(),UINT32_MAX);std::vector<R> unknown;
++        for(size_t i=0;i<t.records.size();++i){
++            auto rank=t.records[i].rank;if(rank==UINT32_MAX)rank=lookup(t.records[i].key);
++            if(rank==UINT32_MAX)unknown.push_back(t.records[i]);
++            else{if(matched[rank]!=UINT32_MAX)return false;matched[rank]=uint32_t(i);}
++        }
++        std::sort(unknown.begin(),unknown.end(),[](const R&a,const R&b){return a.key<b.key;});
++        for(size_t i=1;i<unknown.size();++i)if(unknown[i-1].key==unknown[i].key)return false;
++        std::vector<R> ordered;ordered.reserve(t.records.size());size_t u=0;
++        for(auto rank:matched)if(rank!=UINT32_MAX){
++            const auto& r=t.records[rank];while(u<unknown.size()&&unknown[u].key<r.key)ordered.push_back(unknown[u++]);
++            ordered.push_back(r);
++        }
++        while(u<unknown.size())ordered.push_back(unknown[u++]);t.records.swap(ordered);
++    }else if(!sorted)std::sort(t.records.begin(),t.records.end(),[](const auto&a,const auto&b){return a.key<b.key;});
++    for(size_t i=1;i<t.records.size();++i)if(t.records[i-1].key==t.records[i].key)return false;
++    return true;
++}
+ // Exact subset of Python csv.reader(strict=True, newline="").
+ // Unsupported shapes (including oversized fields) return to the reference.
+ static bool parse_csv_report(TableViewsT<false>& t,View input,View id,char delim,size_t limit,const TableViewsT<false>* source=nullptr) {
+@@ -8,6 +107,10 @@
+ #endif
+     if(input.substr(0,3)=="\xef\xbb\xbf")input.remove_prefix(3);
+     if(input.empty())throw Unsupported{};
++    if(delim==','&&input.size()>=65536&&input.find('"')==View::npos){
++        try{TableViewsT<false> plain;bool unique=parse_plain_report(plain,input,id,delim,limit,source);t=std::move(plain);return unique;}
++        catch(const Unsupported&){/* fall back to the original grammar */}
++    }
+     size_t key_col=1000;
+     bool sorted=true;
+     TableViewsT<false>::RankIndex rank_index(source);
