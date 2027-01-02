@@ -30,6 +30,40 @@ class Cases(unittest.TestCase):
     def test_json_cross_format(self):
         r=self.result('[{"id":"A","amount":100,"zone":"N"},{"id":"B","amount":90.0,"zone":"S"},{"id":"C","amount":10,"zone":"W"}]',"b.json")
         self.assertEqual(r["status"],"PASS")
+    def test_cli_cross_format_unicode_text_is_literal(self):
+        a = self.put("unicode.csv", "id,amount,label\n001,10,caf\u00e9\n002,20,tea\n")
+        b = self.root / "unicode.json"
+        command = [sys.executable, "-m", "rowfox", "compare", str(a), str(b),
+                   "--key", "id", "--numeric", "amount", "--json"]
+        source = a.read_bytes()
+        # Escaped JSON and reordered rows/columns represent the same values.
+        # A composed vs. decomposed Unicode string is not literally identical.
+        for label, status, exit_code in (
+            ("caf\u00e9", "PASS", 0), ("cafe\u0301", "FAIL", 1)
+        ):
+            with self.subTest(status=status):
+                rows = [{"label": "tea", "amount": 20, "id": "002"},
+                        {"label": label, "amount": 10, "id": "001"}]
+                b.write_text(json.dumps(rows, ensure_ascii=True), encoding="utf-8")
+                candidate = b.read_bytes()
+                proc = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, exit_code, proc.stdout + proc.stderr)
+                report = json.loads(proc.stdout)
+                self.assertEqual(report["status"], status)
+                self.assertEqual(report["matched_rows"], 2)
+                self.assertEqual(report["missing_rows"], 0)
+                self.assertEqual(report["added_rows"], 0)
+                self.assertEqual(report["totals"], [
+                    {"field": "amount", "source": "30", "candidate": "30", "equal": True}
+                ])
+                expected_findings = [] if status == "PASS" else [
+                    {"code": "CHANGED_CELL", "row": "001", "field": "label",
+                     "expected": "caf\u00e9", "actual": "cafe\u0301"}
+                ]
+                self.assertEqual(report["changed_rows"], len(expected_findings))
+                self.assertEqual(report["findings"], expected_findings)
+                self.assertEqual(a.read_bytes(), source)
+                self.assertEqual(b.read_bytes(), candidate)
     def test_missing_column(self):
         r=self.result("id,amount\nA,100\nB,90\nC,10\n")
         self.assertEqual(r["findings"][0]["code"],"MISSING_COLUMN")
