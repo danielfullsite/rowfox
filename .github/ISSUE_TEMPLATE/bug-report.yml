@@ -1,0 +1,33 @@
+name: Reproducible bug
+description: Report an incorrect verdict, unexpected error or documentation problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public report: use synthetic or public inputs only. Never attach customer data, secrets, private receipts or identifiable rows. Report suspected security issues privately using SECURITY.md."
+  - type: input
+    id: environment
+    attributes:
+      label: Rowfox version, OS, Python or browser
+      placeholder: "0.7.8 / Linux / Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include commands and small synthetic inputs that reproduce the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected outcome
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed outcome and sanitized error
+    validations:
+      required: true

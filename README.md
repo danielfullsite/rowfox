@@ -1,30 +1,35 @@
 <!-- mcp-name: io.github.danielfullsite/rowfox -->
 
 <p align="center">
-  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
-    <img src="assets/brand/wordmark-light.png" alt="Rowfox" width="520">
-  </a>
+  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace"><img src="assets/brand/wordmark-light.png" alt="Rowfox" width="420"></a>
 </p>
 
 <div align="center">
 
 **Catch wrong rows, even when totals match.**
 
-Deterministic verification for AI-generated CSV, JSON, Excel and Markdown files against a reviewed source. Local-first. No API keys.
+Deterministic verification for AI-generated CSV, JSON, Excel and Markdown. Local-first.
 
 [![PyPI](https://img.shields.io/pypi/v/rowfox?color=ff4b0b)](https://pypi.org/project/rowfox/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml) [![License](https://img.shields.io/github/license/danielfullsite/rowfox)](LICENSE) [![Tests](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml)
 
-[**Try the demo →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Quickstart](#quickstart) · [Docs](docs/first-check.md) · [Performance explorer](https://danielfullsite.github.io/rowfox/performance.html) · [Releases](https://github.com/danielfullsite/rowfox/releases)
+[**Try in your browser**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Quickstart](#quickstart) · [Performance](#performance)
 
-[MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [GitHub Action](docs/action.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
+[Docs](docs/first-check.md) · [GitHub Action](docs/action.md) · [MCP](docs/mcp.md)
+
+[Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 </div>
 
-<p align="center">
-  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
-    <img src="assets/brand/launch/demo-fail-pass.gif" width="760" alt="Actual Rowfox playground captures: two swapped amounts fail despite identical totals; the corrected export passes.">
-  </a>
-</p>
+## Same total. Wrong rows.
+
+| ID | Approved | Delivered |
+| :--- | ---: | ---: |
+| A | 100 | 100 |
+| B | 90 | **10** |
+| C | 10 | **90** |
+| Total | 200 | 200 |
+
+**FAIL — two changed rows.** Matching totals do not prove matching data. Rowfox checks the actual IDs and values; [reproduce the example](#reproduce-the-swap).
 
 ## Quickstart
 
@@ -66,13 +71,7 @@ The independently reviewed file is the baseline. Numeric comparison is opt-in fo
 
 Three facts about the [published 0.7.8 wheel benchmark](BENCHMARKS.md): **14/14 lowest medians**, **7/14 above 3×**, and seven still below 3×. One Linux host; scoped full-file reconciliation, not a universal data-engine ranking. [All 14 results and limitations](BENCHMARKS.md) · [120-case benchmark and raw samples](lab/world-benchmark/).
 
-## Same total. Wrong rows.
-
-<p align="center">
-  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
-    <img src="assets/brand/launch/same-total-proof.png" alt="Source and candidate both total 200; two IDs have swapped amounts, and Rowfox fails the export." width="960">
-  </a>
-</p>
+## Reproduce the swap
 
 The total, number of rows and set of values all match. The export is still wrong. This is a reproducible, synthetic example — [try it with your own CSVs](https://danielfullsite.github.io/rowfox/playground.html#workspace), locally in your browser.
 
@@ -124,7 +123,21 @@ Two [public MarkItDown conversion issues](lab/MARKITDOWN.md) were independently 
 
 [Open the live CSV playground](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Try the workflow builder](https://danielfullsite.github.io/rowfox/workflow.html) · [Take the 10-second challenge](https://danielfullsite.github.io/rowfox/swap/).
 
-The demo below checks the same three rows with identical totals. The swapped export fails; the corrected export passes.
+The demo below checks the same three rows with identical totals. The swapped export fails; the corrected export passes. Captures adapt to browser width and color scheme.
+
+<p align="center">
+  <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
+    <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/brand/launch/demo-mobile-dark.gif">
+      <source media="(max-width: 600px)" srcset="assets/brand/launch/demo-mobile-light.gif">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/launch/demo-fail-pass.gif">
+      <img src="assets/brand/launch/demo-desktop-light.gif" alt="Actual Rowfox playground: FAIL on swapped amounts, PASS after correction" width="760">
+    </picture>
+  </a>
+</p>
+
+<details>
+<summary>Static desktop captures (FAIL and PASS)</summary>
 
 <p align="center">
   <picture>
@@ -139,6 +152,8 @@ The demo below checks the same three rows with identical totals. The swapped exp
     <img src="assets/brand/screenshots/playground-desktop-light-pass.png" alt="Actual Rowfox playground: PASS, no changed rows after correction" width="760">
   </picture>
 </p>
+
+</details>
 
 <details>
 <summary>Mobile captures (390 px viewport)</summary>
@@ -202,9 +217,14 @@ Compare a reviewed file with a generated export. Reordered rows pass. A changed 
 
 Published Rowfox 0.7.8 wheel, one Linux host, scoped full-file reconciliation. These are not general-purpose parser or data-engine rankings. **Seven scenarios are still below 3×.** [See all measurements, reproducibility instructions and gaps](BENCHMARKS.md).
 
+<details>
+<summary>Chart: all fourteen published comparisons</summary>
+
 [![All 14 scoped Rowfox 0.7.8 release comparisons on Linux, with ratios from 1.21x to 9.76x and nearest measured adapters.](assets/brand/launch/release-benchmarks.png)](lab/formats/)
 
 We compared [twelve public CSV files](lab/history/), [six converted JSON and Excel pairs and two JSON stress tests](lab/formats/). Rowfox had the lowest median on this Linux host in all 14 cases. Seven exceeded 3×. These tests include reading, hashing and comparing two files. The Excel inputs are single-sheet text exports. [Download the wheel](https://pypi.org/project/rowfox/0.7.8/#files) · [Inspect the initial CSV run](lab/history/released.json)
+
+</details>
 
 <details>
 <summary>Earlier native checkout: eight matched scenarios (for historical context)</summary>
@@ -543,6 +563,9 @@ No data upload, star, account with Rowfox, or endorsement required.
 If Rowfox caught a mistake in your export, **star this repo** so you can find it next time. [Report a missed case](https://github.com/danielfullsite/rowfox/issues/new) with synthetic data.
 
 ## Reproduce / contribute
+
+[**Contributor quickstart**](CONTRIBUTING.md) · [Report a reproducible bug](https://github.com/danielfullsite/rowfox/issues/new?template=bug-report.yml) · [Submit benchmark evidence](https://github.com/danielfullsite/rowfox/issues/new?template=benchmark.yml)
+
 
 ```sh
 python -m unittest discover -s tests -v
