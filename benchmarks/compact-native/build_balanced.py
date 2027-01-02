@@ -94,6 +94,15 @@ def main():
             s=re.sub(r"# start delvewheel patch.*?# end delvewheel patch\s*","",s,flags=re.S)
             init.write_text(s)
             for metadata in root.glob("*.dist-info/DELVEWHEEL"):metadata.unlink()
+        # Integrate the exact bounded-read implementation already checked in the source tree.
+        # Do this before wheel packing so RECORD covers the actual candidate.
+        gate=pkg/"gate.py";text=gate.read_text()
+        start=text.index("def _read(");end=text.index("\ndef _portable_aligned",start)
+        reference=(Path(__file__).resolve().parents[2]/"rowfox/gate.py").read_text()
+        a=reference.index("def _read(");b=reference.index("\ndef _portable_aligned",a)
+        assert "raw = stream.read(MAX_FILE + 1)" in text[start:end]
+        assert "raw = stream.read(size + 1)" in reference[a:b]
+        gate.write_text(text[:start]+reference[a:b]+text[end:])
         from lazy_imports import rewrite as defer_imports
         defer_imports(pkg)
         # Sources remain in the original archive; runtime files and dependencies remain.

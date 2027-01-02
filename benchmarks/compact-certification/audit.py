@@ -1,7 +1,7 @@
 """Audit immutable compact candidate, adapt only the Windows ABI selector for other Python minors."""
 import hashlib,json,os,platform,random,statistics,subprocess,sys,traceback
 from pathlib import Path
-TARGET="a6a8789cf5b6c4291e39d38771a4060b72e74c23"
+TARGET=os.environ["GITHUB_SHA"]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def call(cmd,**kw):return subprocess.run([str(x) for x in cmd],**kw)
 def med(xs):return statistics.median(xs)
@@ -38,7 +38,7 @@ def main():
     for n,a in [("left",10),("right",11)]:
         (tiny/(n+".csv")).write_text(f"store,invoice,amount,note\nS,1,{a},x\n",encoding="utf-8")
     scenarios={"tiny":(tiny/"left.csv",tiny/"right.csv"),"large":(work/"composite/left.csv",work/"composite/right.csv")}
-    ledger={"target":TARGET,"python":sys.version,"platform":platform.platform(),"arch":platform.machine(),"adaptation":changes,"source_scripts":hashes,"matrix_exit":p.returncode,"wheels":{x.name:{"sha256":sha(x),"bytes":x.stat().st_size} for d in ("original","candidate","deepdiff") for x in (work/d).glob("*.whl")},"scenarios":{}}
+    ledger={"target":TARGET,"python":sys.version,"platform":platform.platform(),"arch":platform.machine(),"adaptation":changes,"source_scripts":hashes,"matrix_exit":p.returncode,"wheels":{d+"/"+x.name:{"sha256":sha(x),"bytes":x.stat().st_size} for d in ("original","candidate","deepdiff") for x in (work/d).glob("*.whl")},"scenarios":{}}
     def persist():
         (work/"audit.json").write_text(json.dumps(ledger,indent=2)+"\n")
     checks={};rng=random.Random(8123)

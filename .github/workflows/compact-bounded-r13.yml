@@ -1,0 +1,178 @@
+name: Bounded read candidate certification
+on:
+  push:
+    branches: ['lab/compact-bounded-r13']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repeat-1:
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - name: Verify exact commit and run unchanged approval gate
+        shell: python
+        run: |
+          import hashlib, pathlib, subprocess, sys
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="${{ github.sha }}"
+          assert not subprocess.check_output(["git","status","--porcelain"],text=True).strip()
+          p=pathlib.Path("benchmarks/compact-native/matrix.py")
+          assert hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest()=="452694aa5bddc1e64bf5cce4271b84f1dc6748bfeb449f6eac4bb6fa0184eb5b"
+          print("Original matrix SHA256:",hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
+          subprocess.run([sys.executable,str(p),"compact-validation"],check=True)
+      - name: Check bounded-read limits and size changes in installed candidate
+        if: always()
+        shell: python
+        run: |
+          import os,pathlib,subprocess
+          py=pathlib.Path("compact-validation/cand-env")/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+          if py.exists():
+              subprocess.run([str(py.resolve()),"-I","benchmarks/compact-certification/bounded_contract.py"],check=True)
+      - name: Retain entire ledger
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          p=Path("compact-validation/results.json")
+          if p.exists():
+              print(p.read_text())
+  repeat-2:
+    needs: repeat-1
+    if: always() && github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - name: Verify exact commit and run unchanged approval gate
+        shell: python
+        run: |
+          import hashlib, pathlib, subprocess, sys
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="${{ github.sha }}"
+          assert not subprocess.check_output(["git","status","--porcelain"],text=True).strip()
+          p=pathlib.Path("benchmarks/compact-native/matrix.py")
+          assert hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest()=="452694aa5bddc1e64bf5cce4271b84f1dc6748bfeb449f6eac4bb6fa0184eb5b"
+          print("Original matrix SHA256:",hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
+          subprocess.run([sys.executable,str(p),"compact-validation"],check=True)
+      - name: Check bounded-read limits and size changes in installed candidate
+        if: always()
+        shell: python
+        run: |
+          import os,pathlib,subprocess
+          py=pathlib.Path("compact-validation/cand-env")/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+          if py.exists():
+              subprocess.run([str(py.resolve()),"-I","benchmarks/compact-certification/bounded_contract.py"],check=True)
+      - name: Retain entire ledger
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          p=Path("compact-validation/results.json")
+          if p.exists():
+              print(p.read_text())
+  repeat-3:
+    needs: repeat-2
+    if: always() && github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - name: Verify exact commit and run unchanged approval gate
+        shell: python
+        run: |
+          import hashlib, pathlib, subprocess, sys
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="${{ github.sha }}"
+          assert not subprocess.check_output(["git","status","--porcelain"],text=True).strip()
+          p=pathlib.Path("benchmarks/compact-native/matrix.py")
+          assert hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest()=="452694aa5bddc1e64bf5cce4271b84f1dc6748bfeb449f6eac4bb6fa0184eb5b"
+          print("Original matrix SHA256:",hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
+          subprocess.run([sys.executable,str(p),"compact-validation"],check=True)
+      - name: Check bounded-read limits and size changes in installed candidate
+        if: always()
+        shell: python
+        run: |
+          import os,pathlib,subprocess
+          py=pathlib.Path("compact-validation/cand-env")/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+          if py.exists():
+              subprocess.run([str(py.resolve()),"-I","benchmarks/compact-certification/bounded_contract.py"],check=True)
+      - name: Retain entire ledger
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          p=Path("compact-validation/results.json")
+          if p.exists():
+              print(p.read_text())
+  compatibility-startup-memory:
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, python: '3.10'}
+          - {os: windows-latest, python: '3.11'}
+          - {os: windows-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.13'}
+          - {os: windows-latest, python: '3.14'}
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: macos-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install wheel==0.48.0 "setuptools>=77" packaging pefile==2024.8.26 zopfli==0.2.3.post1
+      - name: Audit ABI, runtime imports, startup, warm calls, and peak RSS
+        run: python benchmarks/compact-certification/audit.py candidate-source audit-results
+      - name: Retain raw data even on failure
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          for f in ("results.json","audit.json"):
+              p=Path("audit-results")/f
+              if p.exists():
+                  print(f, p.read_text(), flush=True)
