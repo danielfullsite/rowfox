@@ -1,0 +1,27 @@
+name: Benchmark evidence
+description: Reproduce, improve or challenge a published performance result.
+title: "[Benchmark] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use only public or synthetic files. Compare equivalent work and record losses as well as wins. No private files, receipts or tokens."
+  - type: input
+    id: versions
+    attributes:
+      label: Exact versions and hardware
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Workload, raw input provenance and commands
+      description: Include matching policies, adapter settings, output scope and whether startup is included.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Individual timing samples, verdicts and limitations
+      description: Include errors and unfavorable runs as well as successful results.
+    validations:
+      required: true
