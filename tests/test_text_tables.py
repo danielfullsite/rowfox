@@ -247,7 +247,7 @@ class TextTables(unittest.TestCase):
         with self.assertRaises(core.InvalidInput):
             core.compare_files(target, self.path, "id", [])
 
-    @unittest.skipUnless(openpyxl, "optional Excel")
+    @unittest.skipUnless(openpyxl and core._text_table, "optional native Excel")
     def test_default_layout_preserves_exact_reference_metadata(self):
         self.workbook([["id", "note"], ["one", "é"]])
         _, meta = core._dense_sheet(self.path.read_bytes())
