@@ -2,25 +2,34 @@
 
 <p align="center">
   <a href="https://danielfullsite.github.io/rowfox/playground.html#workspace">
-    <img src="assets/brand/hero-dark.png" alt="Rowfox — Catch wrong rows, even when totals match." width="960">
+    <img src="assets/brand/wordmark-light.png" alt="Rowfox" width="520">
   </a>
 </p>
 
 <div align="center">
 
-**AI writes the file. Rowfox checks it.**
+**Catch wrong rows, even when totals match.**
 
-Verify AI-generated CSV, JSON, Excel and Markdown deliverables against the reviewed source — not the model's confidence.
+Deterministic verification for AI-generated CSV, JSON, Excel and Markdown files against a reviewed source. Local-first. No API keys.
 
-[**Try it in your browser →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [First check](docs/first-check.md) · [Benchmarks](BENCHMARKS.md) · [120-case reproducible benchmark](lab/world-benchmark/) · [Agents](#make-it-an-agent-skill) · [CI](docs/action.md)
+[![PyPI](https://img.shields.io/pypi/v/rowfox?color=ff4b0b)](https://pypi.org/project/rowfox/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml) [![License](https://img.shields.io/github/license/danielfullsite/rowfox)](LICENSE) [![Tests](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml)
 
-[PyPI](https://pypi.org/project/rowfox/0.7.8/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [GitHub Action](docs/action.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
+[**Try the demo →**](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Quickstart](#quickstart) · [Docs](docs/first-check.md) · [Benchmarks](BENCHMARKS.md) · [Releases](https://github.com/danielfullsite/rowfox/releases)
 
-[![Tests](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/danielfullsite/rowfox/actions/workflows/tests.yml) [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
-
-MIT licensed · Local-first · No API keys
+[MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [GitHub Action](docs/action.md) · [Español](docs/README.es.md) · [中文](docs/README.zh-CN.md)
 
 </div>
+
+<p align="center">
+  <a href="lab/history/v0.7.8-wheel.json">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/benchmarks/airport-csv-dark.png">
+      <img src="assets/brand/benchmarks/airport-csv-light.png" alt="Airport CSV reconciliation medians: Rowfox 77.9 ms, Polars 134.7 ms, DataComPy 206.1 ms, DuckDB 247.1 ms, pandas 674.3 ms, csv-diff 898.4 ms. Six runs per adapter." width="760">
+    </picture>
+  </a>
+</p>
+
+Three facts about the [published 0.7.8 wheel benchmark](BENCHMARKS.md): **14/14 lowest medians**, **7/14 above 3×**, and seven still below 3×. One Linux host; scoped full-file reconciliation, not a universal data-engine ranking. [All 14 results and limitations](BENCHMARKS.md) · [120-case benchmark and raw samples](lab/world-benchmark/).
 
 ## Quickstart
 
@@ -96,6 +105,19 @@ python examples/swap/verify.py
 </details>
 
 ![Abridged swap check. The export has two changes and fails. The corrected file passes.](assets/terminal.svg)
+
+### See it in action
+
+[Open the live CSV playground](https://danielfullsite.github.io/rowfox/playground.html#workspace) · [Try the workflow builder](https://danielfullsite.github.io/rowfox/workflow.html) · [Take the 10-second challenge](https://danielfullsite.github.io/rowfox/swap/).
+
+<details>
+<summary>Local CLI output capture (historical v0.7.3)</summary>
+
+![Actual local CLI output capture from Rowfox 0.7.3: a wrong file fails and its corrected file passes.](assets/rowfox-cli-0.7.3.png)
+
+The capture is from an earlier release; the current pinned quickstart above uses 0.7.8.
+
+</details>
 
 <details>
 <summary>More ways to run Rowfox</summary>
@@ -303,6 +325,8 @@ This copies the skill, not the CLI. Review its contents and install Rowfox separ
 This skill is plain Markdown plus a CLI. It works in agents capable of executing local Python commands. Native registration in each named product was not tested. No model calls are made by Rowfox. Native client invocation is not yet certified.
 
 ## Connect with MCP (optional)
+
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-danielfullsite-rowfox-604c1178/badge.svg)](https://www.tensorblock.co/mcp/servers/github-danielfullsite-rowfox-604c1178)
 
 An official-SDK stdio adapter exposes five read-only tools for local clients, with a required explicit project root and redacted results. [Official registry entry](https://registry.modelcontextprotocol.io/?q=io.github.danielfullsite%2Frowfox) · [MCP configuration and tested protocol](docs/mcp.md).
 

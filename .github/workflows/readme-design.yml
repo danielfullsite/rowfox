@@ -1,0 +1,33 @@
+name: README visuals
+on:
+  pull_request:
+    paths:
+      - 'README.md'
+      - 'assets/brand/**'
+      - 'web/readme-captures.py'
+      - '.github/workflows/readme-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install real browser
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Verify and capture actual playground
+        run: python web/readme-captures.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rowfox-readme-captures
+          path: readme-captures/*.png
+          if-no-files-found: error
