@@ -7,9 +7,35 @@ struct Owned {
     Owned(const Owned&)=delete;
 };
 
+// Fast string scanning is safe only after checking the complete byte buffer
+// for raw controls, escapes, and malformed UTF-8. Whitespace controls or
+// escaped JSON still use the original per-string validator.
+static bool plain_json_bytes(View v) {
+    size_t i=0;
+    bool high=false;
+#if defined(__SSE2__) || defined(_M_X64)
+    while (v.size()-i>=16) {
+        auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(v.data()+i));
+        if (_mm_movemask_epi8(_mm_or_si128(
+                _mm_cmpeq_epi8(_mm_min_epu8(chunk,_mm_set1_epi8(31)),chunk),
+                _mm_cmpeq_epi8(chunk,_mm_set1_epi8(92))))) return false;
+        high |= _mm_movemask_epi8(chunk)!=0;
+        i+=16;
+    }
+#endif
+    for (;i<v.size();++i) {
+        unsigned char ch=v[i];
+        if (ch<32 || ch==92) return false;
+        high |= ch>=128;
+    }
+    if (high) strict_utf8(v);
+    return true;
+}
+
 struct TextInput {
     View v;
     bool non_ascii=false;
+    bool plain_json=false;
     bool take(View token) {
         if (v.substr(0,token.size())!=token) return false;
         v.remove_prefix(token.size());
@@ -23,6 +49,14 @@ struct TextInput {
     View text(bool xml, bool opened=false) {
         non_ascii=false;
         if (!xml && !opened) { space(); expect("\""); }
+        if (!xml && plain_json) {
+            size_t end=v.find('"');
+            if (end==View::npos) throw Unsupported{};
+            View value=v.substr(0,end);
+            v.remove_prefix(end+1);
+            space();
+            return value;
+        }
         size_t i=0;
 #if defined(__SSE2__) || defined(_M_X64)
         // Skip validated blocks of plain ASCII, without reading past the input.
@@ -244,7 +278,7 @@ static PyObject* json_pair(PyObject*, PyObject* args) {
 // Exact, single-key comparisons can keep string views into both immutable
 // inputs. Decode only the header, non-ASCII strings and reported differences.
 struct TableViews {
-    struct Record { View key; size_t offset; };
+    struct Record { View key; size_t offset; bool shared=false; };
     Fields keys, prefixes, cells;
     std::vector<Record> records;
 
@@ -317,6 +351,7 @@ struct TableViews {
 
     void parse(View input, View id, const TableViews* source=nullptr) {
         TextInput in{input};
+        in.plain_json=plain_json_bytes(input);
         in.space(); in.expect("["); in.space();
         size_t key_col=1000;
         bool sorted=true;
@@ -325,14 +360,13 @@ struct TableViews {
             if (records.size()>=50000) throw Unsupported{};
             const char* start_row=in.v.data();
             const size_t n=records.size();
+            if (n*keys.size()+keys.size()>1000000) throw Unsupported{};
             if (source && n && n<source->spans.size() && in.take(source->spans[n])) {
-                const size_t offset=cells.size();
+                const size_t offset=n*keys.size();
                 if (offset+keys.size()>1000000) throw Unsupported{};
-                auto first=source->cells.begin()+offset;
-                cells.insert(cells.end(),first,first+keys.size());
-                View key=cells[offset+key_col];
+                View key=source->cells[offset+key_col];
                 if (key<=records.back().key) sorted=false;
-                records.push_back({key,offset});
+                records.push_back({key,offset,true});
                 in.space();
                 if (in.take("]")) break;
                 in.expect(","); in.space();
@@ -360,7 +394,7 @@ struct TableViews {
                 View cell=in.text(false,true);
                 // text() rejects raw controls and escapes. Python validates
                 // non-ASCII UTF-8, including strings outside the finding cap.
-                if (in.non_ascii) {
+                if (in.plain_json ? (col==key_col && !ascii_only(cell)) : in.non_ascii) {
                     Owned checked(text_value(cell,false));
                     if (col==key_col) {
                         Owned stripped(PyObject_CallMethod(checked.p,"strip",nullptr));
@@ -372,8 +406,8 @@ struct TableViews {
                     const size_t n=records.size();
                     // Records are sorted by key, but spans are in file order.
                     // Try the original position before searching the index.
-                    if (n<source->records.size() && source->cells[offset+key_col]==cell)
-                        match_offset=offset;
+                    if (n<source->records.size() && source->cells[n*keys.size()+key_col]==cell)
+                        match_offset=n*keys.size();
                     else if (keys.size()>=4) {
                         auto it=std::lower_bound(source->records.begin(),source->records.end(),cell,
                             [](const Record& r,View k){return r.key<k;});
@@ -410,7 +444,7 @@ struct TableViews {
             View key=cells[offset+key_col];
             if (key.empty() || (key.front()==' ' && blank(key))) throw Unsupported{};
             if (same_order && (n>=source->records.size() ||
-                    source->cells[offset+key_col]!=key)) same_order=false;
+                    source->cells[n*keys.size()+key_col]!=key)) same_order=false;
             if (!records.empty() && key<=records.back().key) sorted=false;
             records.push_back({key,offset});
             in.space();
@@ -472,6 +506,9 @@ static PyObject* table_changes(PyObject* args,bool xml) {
                 continue;
             }
             auto x=left.records[i++],y=right.records[j++];
+            // A shared record is the exact, previously validated source
+            // object, and keys are unique on both sides.
+            if (y.shared) continue;
             bool different=false;
             for (size_t c=0;c<left.keys.size();++c) {
                 View u=left.cells[x.offset+c],v=right.cells[y.offset+c];
