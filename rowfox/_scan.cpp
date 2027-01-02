@@ -158,7 +158,7 @@ struct FlatKeys {
 // For equal layouts with strictly increasing keys, merge in place. Fall
 // back to indexing both original buffers on the first alignment violation.
 bool lockstep(View a, View b, char sep, View key, const Fields& numeric,
-              size_t& rows, size_t& changed) {
+              size_t& rows, size_t& changed, size_t& outputs, size_t& matches) {
     auto next = [](View& data) {
         auto n=data.find('\n');
         View s=data.substr(0,n);
@@ -208,6 +208,20 @@ bool lockstep(View a, View b, char sep, View key, const Fields& numeric,
     View previous;
     while (!a.empty() && !b.empty()) {
         auto left=next(a),right=next(b);
+        // For short unquoted lines the whole line fits within a field's
+        // limit. An identical line needs only width and key validation.
+        if (!id && numeric.empty() && left.size()<=131072 && left==right) {
+            auto first=left.find(sep);
+            require(first!=View::npos);
+            View k=left.substr(0,first);
+            require(!blank(k));
+            if(previous>=k)return false;
+            previous=k;
+            size_t width=2;
+            for(size_t at=first+1;(at=left.find(sep,at))!=View::npos;++at)++width;
+            require(width==names.size() && ++rows<=10000000);
+            continue;
+        }
         fields(left,x);
         require(x.size()==names.size() && !blank(x[id]));
         if (previous>=x[id]) return false;
@@ -227,7 +241,21 @@ bool lockstep(View a, View b, char sep, View key, const Fields& numeric,
             changed+=difference;
         }
     }
-    return rows && a.empty() && b.empty();
+    // Appended or removed tails need no second full scan when every
+    // remaining key is strictly greater than the last matched key.
+    if (!rows) return false;
+    outputs=matches=rows;
+    View& tail=a.empty()?b:a;
+    size_t& count=a.empty()?outputs:rows;
+    while(!tail.empty()) {
+        fields(next(tail),x);
+        require(x.size()==names.size() && !blank(x[id]));
+        if(previous>=x[id])return false;
+        previous=x[id];
+        require(++count<=10000000);
+        for(size_t j=0;j<x.size();++j)if(number[j])canonical(x[j]);
+    }
+    return true;
 }
 // Conservative single-line quoted/UTF-8 path. Unsupported syntax is
 // delegated to Python's strict CSV reader; never guess at CSV dialects.
@@ -239,6 +267,14 @@ bool utf8_compare(View a, View b, char sep, View key, const Fields& numeric,
         size_t i=0;
         auto continuation=[](unsigned char c){return c>=0x80&&c<=0xbf;};
         while(i<v.size()) {
+#if defined(__SSE2__) || defined(_M_X64)
+            while(v.size()-i>=16) {
+                auto chunk=_mm_loadu_si128(reinterpret_cast<const __m128i*>(v.data()+i));
+                if(_mm_movemask_epi8(chunk))break;
+                i+=16;
+            }
+            if(i==v.size())break;
+#endif
             unsigned char c=v[i++];
             if(c<=0x7f)continue;
             size_t extra=0;unsigned char low=0x80,high=0xbf;
@@ -317,45 +353,67 @@ bool utf8_compare(View a, View b, char sep, View key, const Fields& numeric,
         // Text-only exports may be in any order, with additions and removals.
         // Store views into the two live Python byte buffers, never copies.
         using Entry=std::pair<View,View>;
-        auto index=[&](View data) {
-            std::vector<Entry> entries;
-            Fields cells;
-            bool ordered=true;
-            while (!data.empty()) {
-                auto line=next(data);
-                fields(line,cells);
-                if (cells.size()!=names.size() || !ascii(cells[id]) || blank(cells[id]) ||
-                    cells[id].find('"')!=View::npos ||
-                    (entries.size()+1)*names.size()>8000000) throw Unsupported{};
-                if (!entries.empty() && entries.back().first>=cells[id]) ordered=false;
-                entries.emplace_back(cells[id],line);
-            }
-            if (entries.empty()) throw Unsupported{};
-            if (!ordered) {
-                std::sort(entries.begin(),entries.end(),[](const Entry& x,const Entry& y){
-                    return x.first<y.first;
-                });
-                for (size_t j=1;j<entries.size();++j)
-                    require(entries[j-1].first!=entries[j].first);
-            }
-            return entries;
+        // Keep source order for the common case of a mostly unchanged
+        // export. A candidate can reuse a validated line only in full.
+        std::vector<Entry> entries;
+        Fields cells;
+        auto extract=[&](View line) {
+            fields(line,cells);
+            if(cells.size()!=names.size() || !ascii(cells[id]) || blank(cells[id]) ||
+               cells[id].find('"')!=View::npos) throw Unsupported{};
+            return cells[id];
         };
-        auto left=index(a),right=index(b);
-        rows=left.size();
-        outputs=right.size();
-        for (size_t i=0,j=0;i<rows && j<outputs;) {
-            int cmp=left[i].first.compare(right[j].first);
-            if (cmp<0) {++i;continue;}
-            if (cmp>0) {++j;continue;}
-            ++matches;
-            if (left[i].second!=right[j].second) {
-                fields(left[i].second,x);
-                fields(right[j].second,y);
-                changed+=x!=y;
-            }
-            ++i;
-            ++j;
+        while(!a.empty()) {
+            auto line=next(a);
+            if((entries.size()+1)*names.size()>8000000)throw Unsupported{};
+            entries.emplace_back(extract(line),line);
         }
+        rows=entries.size();
+        if(!rows || b.empty())throw Unsupported{};
+        // Mark source entries on first match. Check candidate-only
+        // keys separately so even a tiny source can accept many additions.
+        Fields additions;
+        size_t capacity=1;
+        while(capacity<2*rows)capacity*=2;
+        std::vector<uint32_t> slots(capacity);
+        std::vector<unsigned char> seen(rows);
+        auto locate=[&](View k)->uint32_t& {
+            size_t pos=std::hash<View>{}(k)&(capacity-1);
+            for(unsigned probe=0;probe<128;++probe,pos=(pos+1)&(capacity-1)) {
+                auto& slot=slots[pos];
+                if(!slot || entries[slot-1].first==k)return slot;
+            }
+            throw Unsupported{};
+        };
+        for(size_t i=0;i<rows;++i) {
+            auto& slot=locate(entries[i].first);
+            require(!slot);
+            slot=uint32_t(i+1);
+        }
+        size_t cursor=0;
+        while(!b.empty()) {
+            auto line=next(b);
+            if(++outputs*names.size()>8000000)throw Unsupported{};
+            size_t pos=cursor;
+            if(pos>=rows || entries[pos].second!=line) {
+                auto k=extract(line);
+                auto& slot=locate(k);
+                if(!slot) {
+                    additions.push_back(k);
+                    continue;
+                }
+                pos=slot-1;
+                require(pos<rows && !seen[pos]);
+                fields(entries[pos].second,x);
+                changed+=x!=cells;
+            }
+            require(!seen[pos]);
+            seen[pos]=1;
+            cursor=pos+1;
+            ++matches;
+        }
+        std::sort(additions.begin(),additions.end());
+        require(std::adjacent_find(additions.begin(),additions.end())==additions.end());
         return true;
     }
     View previous;
@@ -397,8 +455,9 @@ PyObject* run(PyObject*, PyObject* args) {
         }
         size_t count=0,diff=0;
         try {
-            if (sa==sb && lockstep(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff))
-                return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(count),Py_ssize_t(diff),0);
+            size_t outputs=0,matches=0;
+            if (sa==sb && lockstep(View(left,la),View(right,lb),char(sa),View(id,li),nums,count,diff,outputs,matches))
+                return Py_BuildValue("(nnnni)",Py_ssize_t(count),Py_ssize_t(outputs),Py_ssize_t(matches),Py_ssize_t(diff),0);
         } catch (Unsupported&) {
             count=diff=0;
             size_t outputs=0,matches=0;
