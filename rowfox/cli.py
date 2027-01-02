@@ -169,6 +169,7 @@ def parser():
     comp.add_argument("--numeric",action="append",default=[],help="Exact decimal column; repeat as needed")
     comp.add_argument("--tolerance",default="0")
     comp.add_argument("--source-sheet");comp.add_argument("--candidate-sheet")
+    comp.add_argument("--scale-scratch",help="Experimental Linux exact CSV comparison using this existing scratch directory")
     markdown=sub.add_parser("verify-markdown",help="Compare a trusted table to an explicit Markdown pipe table")
     markdown.add_argument("source");markdown.add_argument("candidate")
     mode=markdown.add_mutually_exclusive_group(required=True)
@@ -270,8 +271,13 @@ def main(argv=None):
             r=verify_markdown(read_table(Path(args.source),args.source_sheet),Path(args.candidate),key=args.key,ordered=args.ordered,numeric=args.numeric,table_index=args.table_index,blank_as_empty=args.blank_as_empty,redact=args.redact)
         elif args.cmd=="compare":
             from .core import compare_files
-            r=compare_files(args.source,args.candidate,args.key,args.numeric,args.tolerance,
-                            args.redact,args.source_sheet,args.candidate_sheet)
+            if args.scale_scratch is not None:
+                from .scale import compare_scaled
+                r=compare_scaled(args.source,args.candidate,args.key,args.numeric,args.tolerance,
+                                 args.redact,args.source_sheet,args.candidate_sheet,scratch=args.scale_scratch)
+            else:
+                r=compare_files(args.source,args.candidate,args.key,args.numeric,args.tolerance,
+                                args.redact,args.source_sheet,args.candidate_sheet)
         else:
             r=verify_claims(read_table(Path(args.source),args.source_sheet),read_bytes(Path(args.report)),read_bytes(Path(args.spec)),args.redact)
         return render(r,args)
