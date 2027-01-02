@@ -44,15 +44,25 @@ def main():
             # std::future while keeping bounded parallel work and exceptions.
             from windows_tasks import rewrite
             rewrite(source)
-            compile_args=["/std:c++17","/O1","/Ob2","/Oi","/Ot","/GL","/MT","/Gy","/Gw","/GR-"]
-            link_args=["/LTCG","/OPT:REF","/OPT:ICF"]
-            setup=tmp/"setup.py"
-            setup.write_text("from setuptools import setup,Extension\nsetup(name='rowfox-compact-local',ext_modules=[Extension('rowfox._scan',["+repr(str(source))+"],language='c++',extra_compile_args="+repr(compile_args)+",extra_link_args="+repr(link_args)+")])\n")
-            dst=tmp/"compiled";obj=tmp/"objects"
-            execute([sys.executable,setup,"build_ext","--build-lib",dst,"--build-temp",obj],cwd=tmp)
-            binary=next((dst/"rowfox").glob("_scan*.pyd"))
-            shutil.copyfile(binary,native)
-            # /MT must remove the dependency on the original vendored C++ DLL.
+            # Use the runner's existing GCC toolchain; no installation or
+            # uncounted redistributables. Import CPython's published library only.
+            gcc_candidates=[Path(r"C:\msys64\ucrt64\bin\g++.exe"),
+                            Path(r"C:\mingw64\bin\g++.exe"),
+                            Path(r"C:\msys64\mingw64\bin\g++.exe")]
+            if shutil.which("g++"):gcc_candidates.append(Path(shutil.which("g++")))
+            gcc=next((x for x in gcc_candidates if x.is_file()),None)
+            if gcc is None:raise SystemExit("No preinstalled GCC toolchain on this runner")
+            execute([gcc,"--version"])
+            execute([gcc,"-dumpmachine"])
+            lib=Path(sys.base_prefix)/"libs"/"python312.lib"
+            if not lib.is_file():raise SystemExit("CPython import library not found: "+str(lib))
+            build_env=os.environ.copy()
+            build_env["PATH"]=str(gcc.parent)+os.pathsep+build_env["PATH"]
+            execute([gcc,"-shared","-std=c++17","-Os","-flto","-g0","-fno-rtti",
+                     "-ffunction-sections","-fdata-sections","-static","-static-libgcc",
+                     "-static-libstdc++","-Wl,--gc-sections","-Wl,--strip-all",
+                     "-I"+sysconfig.get_path("include"),source,lib,"-o",native],env=build_env)
+            # Static link must remove dependency on original vendored C++ DLL.
             # Verify import table and delay-import table before removing any library.
             import pefile
             pe=pefile.PE(data=native.read_bytes())
@@ -64,6 +74,9 @@ def main():
             old={f.name.lower() for f in bundled.glob("*.dll")}
             if old.intersection(imports) or any(any(t in n for t in ("msvcp","vcruntime","libstdc++","libgcc","libwinpthread","concrt")) for n in imports):
                 raise SystemExit("Static runtime not verified; keep original wheel. Imports: "+str(imports))
+            allowed={"kernel32.dll","kernelbase.dll","ntdll.dll","python312.dll","ucrtbase.dll","msvcrt.dll","advapi32.dll","bcrypt.dll","user32.dll","ws2_32.dll"}
+            unexpected=[n for n in imports if n not in allowed and not n.startswith("api-ms-win-crt-")]
+            if unexpected:raise SystemExit("Unexpected runtime imports: "+str(unexpected))
             if bundled.exists():shutil.rmtree(bundled)
             init=pkg/"__init__.py";s=init.read_text()
             s=re.sub(r"# start delvewheel patch.*?# end delvewheel patch\s*","",s,flags=re.S)

@@ -52,10 +52,9 @@ public:
     template<class F> void start(F&& fn){
 #ifdef _WIN32
         using Fn=std::decay_t<F>;
-        auto p=std::make_unique<Payload<Fn>>(Payload<Fn>{this,std::forward<F>(fn)});
-        worker=reinterpret_cast<HANDLE>(_beginthreadex(nullptr,0,&entry<Fn>,p.get(),0,nullptr));
-        if(!worker)throw InvalidInput{};
-        p.release();
+        auto* p=new Payload<Fn>{this,std::forward<F>(fn)};
+        worker=reinterpret_cast<HANDLE>(_beginthreadex(nullptr,0,&entry<Fn>,p,0,nullptr));
+        if(!worker){delete p;throw InvalidInput{};}
 #else
         worker=std::thread([this,fn=std::forward<F>(fn)]() mutable {invoke(fn);});
 #endif
