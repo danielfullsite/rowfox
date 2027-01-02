@@ -117,7 +117,7 @@ class GroupLink(unittest.TestCase):
                 def read(p,sheet=None):
                     nonlocal calls
                     result=real(p,sheet)
-                    if Path(p)==self.detail:
+                    if Path(p).resolve()==self.detail.resolve():
                         calls+=1
                         if calls==1:
                             self.put("detail.csv","id,store,amount\nC,S,300\nA,N,100\nB,N,200\n")
