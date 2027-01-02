@@ -31,3 +31,34 @@ const summary=vm.runInContext("summary(current)",ctx);
 assert.match(summary,/Changed rows: 1/);
 assert.doesNotMatch(summary,/private-row|100|99/);
 els.clear.click();assert.equal(els.summary.disabled,true);
+
+// Exercise the standalone workflow builder without a network or a clipboard.
+{
+ const inputs = ["source","candidate","sourceBox","candidateBox","sourceSheet","candidateSheet","key",
+                 "problem","feedback","copy","download","preview"];
+ const ui = Object.fromEntries(inputs.map(k=>[k,new El()]));
+ const html = fs.readFileSync("docs/workflow.html","utf8");
+ const script = html.split("<script>")[1].split("</script>")[0];
+ ui.source.value="data/approved.json";
+ ui.candidate.value="data/team's file.xlsx";
+ ui.candidateSheet.value="Q1";
+ ui.key.value="yes";
+ vm.runInNewContext(script,{document:{getElementById:k=>ui[k]}});
+ const preview = ()=>ui.preview.textContent;
+ assert.match(preview(),/github.event.pull_request.base.sha/);
+ assert.ok(preview().includes("source: 'reviewed/data/approved.json'"));
+ assert.ok(preview().includes("candidate: 'proposed/data/team''s file.xlsx'"));
+ assert.ok(preview().includes("candidate-sheet: 'Q1'"));
+ assert.ok(preview().includes("key: 'yes'"));
+ for (const bad of ["../x.csv","/x.csv","bad\npath.csv","${{ github.token }}.csv","a.pdf"]) {
+   ui.candidate.value=bad;
+   ui.candidate.handlers.input();
+   assert.equal(preview(),"");
+   assert.ok(ui.download.disabled && ui.copy.disabled);
+ }
+ ui.candidate.value="data/out.csv";
+ ui.candidate.handlers.input();
+ assert.ok(!ui.download.disabled && !ui.copy.disabled);
+ assert.doesNotMatch(preview(),/candidate-sheet/);
+ console.log("Workflow builder controls passed");
+}

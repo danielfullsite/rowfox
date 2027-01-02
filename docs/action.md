@@ -1,5 +1,7 @@
 # Check CSV, TSV, JSON and Excel exports on pull requests
 
+[Build and download a workflow](https://danielfullsite.github.io/rowfox/workflow.html) for two tracked files. The builder reads the reviewed file from the pull request base commit and the proposed file from the merge checkout. No files leave your browser while you configure it.
+
 Save this workflow as `.github/workflows/orders.yml` in a project with a reviewed baseline and an export. Adjust both paths and the key. If the export is generated, run the generator before the comparison.
 
 ```yaml
