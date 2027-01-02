@@ -5,3 +5,5 @@ include rowfox/text_tables.hpp
 include skills/rowfox/SKILL.md
 include lab/competitive.py lab/real_world.py lab/delivery.py lab/launch_score.py lab/pilot_score.py
 include lab/data/README.md lab/data/seattle-weather.csv
+
+include rowfox/json_escape_scan.cpp rowfox/canonical_escape_tables.hpp
