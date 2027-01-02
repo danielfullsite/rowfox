@@ -1,6 +1,23 @@
 # Historical CSV comparisons
 
-How long does it take to identify changed records across two genuine revisions of a public dataset? We used twelve unmodified CSVs from six datasets repositories. Updates may be legitimate. This measures change detection, not errors in the upstream projects.
+How long does it take to identify changed records across two genuine revisions of a public dataset? We used twelve unmodified CSVs from six dataset repositories. Updates may be legitimate. This measures change detection, not errors in the upstream projects.
+
+## 0.7.8 Linux wheel
+
+| Pair | Rowfox (ms) | Nearest adapter (ms) | Other / Rowfox |
+| --- | ---: | ---: | ---: |
+| Airports | 77.860 | Polars · 134.738 | 1.73× |
+| Earthquakes | 20.084 | Polars · 33.699 | 1.68× |
+| VIX | 4.865 | Polars · 15.988 | 3.29× |
+| WTI oil | 3.837 | Polars · 11.396 | 2.97× |
+| S&P history | 2.803 | Polars · 16.921 | 6.04× |
+| S&P companies | 2.656 | csv-diff · 3.201 | 1.21× |
+
+[All samples and versions](v0.7.8-wheel.json) · [Pinned snapshots](files.json) · [Method](#method)
+
+We used the published CPython 3.12 Linux x86-64 wheel. Install `rowfox==0.7.8` instead of compiling the checkout in the instructions below and run the harness from the temporary directory without setting PYTHONPATH. The older checkout measurements follow.
+
+## Previous checkout
 
 ![Rowfox versus the next fastest adapter, by dataset](results.svg)
 

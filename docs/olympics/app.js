@@ -4,6 +4,12 @@ let data,models,seed,ids,index,timed,tick,deadline,active,historyLog;
 const norm=s=>s.trim().toUpperCase();
 const ok=(m,i)=>norm(m.answers[i])===data.cases[i].expected;
 const hits=(m,list)=>list.filter(i=>ok(m,i)).length;
+const params=new URLSearchParams(location.search);
+const replay=Number(params.get('r'))>>>0;
+const goal=replay && /^[0-5]$/.test(params.get('score')) ? Number(params.get('score')) : null;
+const inviteTimed=params.get('mode')!=='free';
+const daily=Number(new Date().toISOString().slice(0,10).replaceAll('-',''));
+let opponent=null;
 function init(d){
   data=d;
   models=d.models.map(m=>{
@@ -19,9 +25,13 @@ function init(d){
     $('raw').textContent='Source → export (°C)\n'+rows(c).map(r=>r.join('   ')).join('\n')+'\n\nExpected '+c.expected+'\n'+models.map(m=>m.name+'  '+JSON.stringify(m.answers[i])).join('\n')+'\n\n'+d.checks[i];
   };
   inspect();$('case').onchange=inspect;
+  $('event').textContent=replay?'Friend challenge':'Daily / '+new Date().toISOString().slice(5,10)+' UTC';
+  $('invitation').textContent=goal!==null?'Score to beat · '+goal+'/5 · '+(inviteTimed?'10s per round':'Untimed'):replay?'You have the same five cases.':'New draw at midnight UTC.';
+  if(replay) $('start').textContent='Accept challenge →';
+  if(goal!==null) $('practice').hidden=true;
   for(const id of ['start','practice']){
     $(id).disabled=false;
-    $(id).onclick=()=>start(id==='start',Number(new URLSearchParams(location.search).get('r'))>>>0);
+    $(id).onclick=()=>start(goal===null?id==='start':inviteTimed,replay||daily);
   }
 }
 function rows(c){
@@ -29,6 +39,7 @@ function rows(c){
   return c.source.map(([k,v])=>[k,v,map.get(k)??'—']);
 }
 function start(clock,s){
+  opponent=s===replay&&s?goal:null;
   seed=s||crypto.getRandomValues(new Uint32Array(1))[0]||29;
   let state=seed;
   const pool=data.cases.map((_,i)=>i);
@@ -81,9 +92,15 @@ function finish(){
   const score=historyLog.filter(Boolean).length;
   const beaten=models.filter(m=>score>hits(m,ids)).length;
   const icons=historyLog.map(v=>v?'🟧':'⬜').join('');
-  const url=location.origin+location.pathname+'?r='+seed;
-  const text='I scored '+score+'/5 '+(timed?'(10s per round)':'(untimed)')+' in the Rowfox AI Spreadsheet Olympics. '+icons+' Can you beat me on the same five exports?';
-  $('arena').innerHTML='<div class="game"><div class="tag">Your score · '+(timed?'10s per round':'Untimed')+'</div><div id="numbers">'+score+'/5</div><p>'+icons+'</p><h3>You beat '+beaten+' of '+models.length+' models.</h3><p>Same five cases, pre-aligned for human readers. Ties don’t count as wins.</p>'+models.map(m=>'<div class="row"><span>'+m.name+'</span><strong>'+hits(m,ids)+'/5</strong></div>').join('')+'<div class="actions"><button id="share">Share score</button><button id="again" class="dark">New game</button></div><div id="copy" role="status"></div><p><a href="../playground.html#workspace">Check your own CSVs locally →</a><br><small>No upload or account required.</small></p><a href="https://github.com/danielfullsite/rowfox">Rowfox on GitHub ↗︎</a></div>';
+  const url=location.origin+location.pathname+'?r='+seed+'&score='+score+'&mode='+(timed?'clock':'free');
+  const text='I got '+score+'/5 and beat '+beaten+' of 3 local models in the Rowfox AI Spreadsheet Olympics. '+icons+' '+(timed?'10s per round. ':'Untimed. ')+(score===5?'Can you match it?':'Can you beat me?');
+  $('arena').innerHTML='<div class="game"><div class="tag">Your score · '+(timed?'10s per round':'Untimed')+'</div><div id="numbers">'+score+'/5</div><p>'+icons+'</p><h3>You beat '+beaten+' of '+models.length+' models.</h3><p>Same five cases, pre-aligned for human readers. Ties don’t count as wins.</p>'+models.map(m=>'<div class="row"><span>'+m.name+'</span><strong>'+hits(m,ids)+'/5</strong></div>').join('')+'<div class="actions"><button id="share">Challenge a friend</button><button id="again" class="dark">New game</button></div><button id="save" class="link">Save scorecard ↓</button><div id="copy" role="status"></div><p><a href="../playground.html#workspace">Check your own CSVs locally →</a><br><small>No upload or account required.</small></p><a href="https://github.com/danielfullsite/rowfox">Rowfox on GitHub ↗︎</a></div>';
+  if(opponent!==null){
+    const verdict=document.createElement('p');
+    verdict.textContent=(score===opponent?'You tied':score>opponent?'You won':'You lost')+' · '+score+' vs '+opponent+' (shared score)';
+    $('numbers').after(verdict);
+  }
+  $('save').onclick=()=>saveCard(score,beaten);
   $('again').onclick=()=>start(timed,0);
   $('share').onclick=async()=>{
     try{
@@ -92,5 +109,35 @@ function finish(){
     }catch(e){if(e.name!=='AbortError')$('copy').textContent=text+' '+url;}
   };
   focusGame();
+}
+function saveCard(score,beaten){
+  const canvas=document.createElement('canvas');
+  canvas.width=1080;canvas.height=1350;
+  const ctx=canvas.getContext('2d');
+  const ink='#191a17',paper='#fff9ed',orange='#ff561b';
+  function box(x,y,w,h,color){
+    ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+  }
+  function type(str,x,y,size,color=ink){
+    ctx.fillStyle=color;ctx.font='bold '+size+'px Arial,sans-serif';ctx.fillText(str,x,y,925);
+  }
+  box(0,0,1080,1350,paper);
+  const fox=document.querySelector('.brand img');
+  if(fox.complete&&fox.naturalWidth)ctx.drawImage(fox,58,24,136,136);
+  type('Rowfox',200,115,62);
+  box(80,172,920,4,ink);
+  type('AI SPREADSHEET OLYMPICS',80,266,43);
+  type(score+'/5',60,577,335);
+  historyLog.forEach((right,i)=>{
+    box(80+i*188,651,164,99,right?orange:ink);
+    type(right?'✓':'×',136+i*188,722,58,right?ink:paper);
+  });
+  type('I beat '+beaten+' of 3 local models.',80,845,67);
+  type((timed?'10s per round':'Untimed')+'   /   Challenge '+seed,80,919,41);
+  box(0,1010,1080,340,ink);
+  type(score===5?'Can you match it?':'Can you beat me?',80,1150,90,orange);
+  type('danielfullsite.github.io/rowfox/olympics/',80,1255,42,paper);
+  const a=document.createElement('a');
+  a.download='Rowfox-'+seed+'.png';a.href=canvas.toDataURL('image/png');a.click();
 }
 fetch('results.json').then(r=>r.json()).then(init).catch(()=>{$('insight').textContent='Could not load the results. Please reload.'});

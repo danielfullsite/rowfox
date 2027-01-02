@@ -70,3 +70,7 @@ button{padding:14px 16px}
 .game p{margin:10px 0}.game .actions{margin:12px 0}
 }
 @media(max-width:370px){nav a:first-child{display:none}#board td{font-size:13px}.game td{font-size:15px}.art{width:26%}}
+#invitation{font:600 14px/1.4 monospace;color:#ad3104}
+.game .actions button{padding:14px 9px}
+#save{font-size:15px;display:block;margin:0 0 8px}
+#copy{margin:10px 0;font-weight:bold}
