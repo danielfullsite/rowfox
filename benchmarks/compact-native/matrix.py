@@ -75,6 +75,14 @@ def main():
     assert outputs["original"]==outputs["candidate"]
     data["text_parity"]={"cases":len(json.loads(outputs["original"])),
                          "sha256":hashlib.sha256(outputs["candidate"]).hexdigest()}
+    csv_outputs={}
+    for key in ("original","candidate"):
+        result=work/(key+"-csv-differential.json")
+        run([methods[key],"-I",HERE/"csv_parity.py",result],check=True)
+        csv_outputs[key]=result.read_bytes()
+    assert csv_outputs["original"]==csv_outputs["candidate"]
+    data["csv_differential"]={"cases":len(json.loads(csv_outputs["original"])),
+                              "sha256":hashlib.sha256(csv_outputs["candidate"]).hexdigest()}
     sys.path.insert(0,str(ADOPTION));from fixtures import create
     fixtures=work/"fixtures";manifest=create(fixtures)
     def compare(m,c):

@@ -32,6 +32,8 @@ def main():
             from compact_text import rewrite as text_readers
             workers(source)
             text_readers(source)
+            from lazy_hashes import rewrite as optimize_hashes
+            optimize_hashes(source)
             text=source.read_text()
             for s in HOT:
                 if s not in text:raise SystemExit("Unexpected source: "+s)
@@ -45,6 +47,8 @@ def main():
             from compact_text import rewrite as text_readers
             workers(source)
             text_readers(source)
+            from lazy_hashes import rewrite as optimize_hashes
+            optimize_hashes(source)
             execute(["clang++","-bundle","-undefined","dynamic_lookup","-std=c++17",
                      "-O3","-flto","-g0","-fno-rtti","-fvisibility=hidden",
                      "-Wl,-dead_strip","-I"+sysconfig.get_path("include"),source,"-o",native])
@@ -58,7 +62,11 @@ def main():
             rewrite(source)
             from compact_text import rewrite as text_readers
             text_readers(source)
-            compile_args=["/std:c++17","/O1","/Ob2","/Oi","/Ot","/GL","/MT","/Gy","/Gw","/GR-","/D_USE_STD_VECTOR_ALGORITHMS=0"]
+            from lazy_hashes import rewrite as optimize_hashes
+            optimize_hashes(source)
+            from compact_array import rewrite as compact_buffers
+            compact_buffers(source)
+            compile_args=["/std:c++17","/O1","/Ob2","/Oi","/Ot","/GL","/MD","/Gy","/Gw","/GR-","/D_USE_STD_VECTOR_ALGORITHMS=0"]
             mapfile=tmp/"native.map"
             link_args=["/LTCG","/OPT:REF","/OPT:ICF","/MAP:"+str(mapfile)]
             setup=tmp/"setup.py"
@@ -69,18 +77,12 @@ def main():
             shutil.copyfile(binary,native)
             from map_report import report
             report(mapfile)
-            # /MT must remove the dependency on the original vendored C++ DLL.
-            # Verify import table and delay-import table before removing any library.
-            import pefile
-            pe=pefile.PE(data=native.read_bytes())
-            imports=[x.dll.decode("ascii").lower() for key in ("DIRECTORY_ENTRY_IMPORT","DIRECTORY_ENTRY_DELAY_IMPORT") for x in getattr(pe,key,())]
-            print("Windows imports:", sorted(imports), flush=True)
-            print("Windows image section sizes:", [(i.Name.rstrip(b"\x00").decode(),i.SizeOfRawData) for i in pe.sections], flush=True)
-            pe.close()
+            # Reuse only the OS and the interpreter's own CRT. Verify every
+            # native/delay import, including symbols in CPython-shipped DLLs.
+            from runtime_audit import verify
             bundled=root/"rowfox.libs"
             old={f.name.lower() for f in bundled.glob("*.dll")}
-            if old.intersection(imports) or any(any(t in n for t in ("msvcp","vcruntime","libstdc++","libgcc","libwinpthread","concrt")) for n in imports):
-                raise SystemExit("Static runtime not verified; keep original wheel. Imports: "+str(imports))
+            verify(native,old)
             if bundled.exists():shutil.rmtree(bundled)
             init=pkg/"__init__.py";s=init.read_text()
             s=re.sub(r"# start delvewheel patch.*?# end delvewheel patch\s*","",s,flags=re.S)
