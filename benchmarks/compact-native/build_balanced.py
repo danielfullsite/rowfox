@@ -28,6 +28,10 @@ def main():
         root=next(tmp.iterdir());pkg=root/"rowfox"
         source=pkg/"_scan.cpp";native=next(pkg.glob("_scan*.pyd" if sys.platform=="win32" else "_scan*.so"))
         if sys.platform=="linux":
+            from windows_tasks import rewrite as workers
+            from compact_text import rewrite as text_readers
+            workers(source)
+            text_readers(source)
             text=source.read_text()
             for s in HOT:
                 if s not in text:raise SystemExit("Unexpected source: "+s)
@@ -42,7 +46,7 @@ def main():
             workers(source)
             text_readers(source)
             execute(["clang++","-bundle","-undefined","dynamic_lookup","-std=c++17",
-                     "-O2","-flto","-g0","-fno-rtti","-fvisibility=hidden",
+                     "-O3","-flto","-g0","-fno-rtti","-fvisibility=hidden",
                      "-Wl,-dead_strip","-I"+sysconfig.get_path("include"),source,"-o",native])
             execute(["strip","-S","-x",native])
             execute(["codesign","--force","--sign","-",native])
@@ -54,7 +58,7 @@ def main():
             rewrite(source)
             from compact_text import rewrite as text_readers
             text_readers(source)
-            compile_args=["/std:c++17","/O1","/Ob2","/Oi","/Ot","/GL","/MT","/Gy","/Gw","/GR-"]
+            compile_args=["/std:c++17","/O1","/Ob2","/Oi","/Ot","/GL","/MT","/Gy","/Gw","/GR-","/D_USE_STD_VECTOR_ALGORITHMS=0"]
             mapfile=tmp/"native.map"
             link_args=["/LTCG","/OPT:REF","/OPT:ICF","/MAP:"+str(mapfile)]
             setup=tmp/"setup.py"
