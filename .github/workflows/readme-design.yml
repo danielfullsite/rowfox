@@ -6,6 +6,10 @@ on:
       - 'assets/brand/**'
       - 'web/readme-captures.py'
       - 'web/readme-experience-test.py'
+      - 'web/repository-experience.py'
+      - 'web/first-use-install.py'
+      - 'web/verify-release-evidence.py'
+      - 'docs/repository-experience.md'
       - 'CONTRIBUTING.md'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/PULL_REQUEST_TEMPLATE.md'
@@ -30,12 +34,13 @@ jobs:
           python-version: '3.12'
       - name: Install real browser
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.62.0 PyYAML==6.0.2
           python -m playwright install --with-deps chromium webkit --only-shell
       - name: Verify and capture actual playground
         run: python web/readme-captures.py
       - name: Verify benchmark data and browser layouts
         run: |
+          python web/verify-release-evidence.py
           python web/build-performance.py
           git diff --exit-code -- docs/performance-data.js
           cmp assets/brand/wordmark-light.png docs/wordmark-light.png
@@ -45,9 +50,33 @@ jobs:
         env:
           ROWFOX_README_URL: https://github.com/${{ github.repository }}/tree/${{ github.event.pull_request.head.sha }}?tab=readme-ov-file#readme
         run: python web/readme-experience-test.py
+      - name: Record comparative repository discovery and first-use times
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          ROWFOX_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python web/repository-experience.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: rowfox-readme-captures
-          path: readme-captures/*.png
+          path: |
+            readme-captures/*.png
+            readme-captures/repository-experience.json
+          if-no-files-found: error
+  first-use-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python web/first-use-install.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-use-install
+          path: readme-captures/first-use-install.json
           if-no-files-found: error
