@@ -13,10 +13,10 @@
 <main>
 <section id="arena" tabindex="-1">
 <div class="hero">
-<div><div class="tag">Event 01 &nbsp; / &nbsp; CSV audit</div>
+<div><div class="tag"><span id="event">Event 01 / CSV audit</span></div>
 <h1>The AI<br>Spreadsheet<br><em>Olympics</em></h1>
 <p>Can you beat three small AI models?<br>Check five exports. You get 10 seconds each.</p>
-<div class="actions"><button id="start" disabled>Play now →</button><button id="practice" class="link" disabled>Untimed</button></div></div>
+<p id="invitation"></p><div class="actions"><button id="start" disabled>Play daily →</button><button id="practice" class="link" disabled>Untimed</button></div></div>
 <div class="art" aria-hidden="true">
 <svg viewBox="0 0 400 420" role="presentation">
 <defs><pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0V9" stroke="#fff4d9" stroke-width="3"/></pattern>
@@ -47,7 +47,7 @@
 <section class="notes"><h2>How it works</h2>
 <p>Each source has four historical Seattle daily highs in °C. We shuffled the exports. Twelve preserve the data. Four swap two values, four change one by 0.1°C and four omit a day. We introduced these errors deliberately.</p>
 <p>A separate Python check labels each pair by comparing sorted rows. Rowfox 0.7.6 agreed on 24/24. It runs code with a specified key, so it sits outside the model ranking.</p>
-<p>Your five rounds use the same data and stored model answers. Only you have a timer. Scores stay in your browser. Shared links repeat the same five cases without sending your answers.</p>
+<p>Your five rounds use the same data and stored model answers. Everyone gets the same daily draw at midnight UTC. Only people have a timer. Scores stay in your browser. Shared links include the round seed, self-reported score and timer mode, never individual answers.</p>
 <a href="https://github.com/danielfullsite/rowfox/tree/main/docs/olympics">Reproduce or enter a model ↗︎</a> &nbsp; <a href="results.json">Raw JSON ↓</a> &nbsp; <a href="https://github.com/danielfullsite/rowfox/blob/main/lab/data/README.md">Data source ↗︎</a>
 </section>
 </main><footer>Independent experiment by Rowfox. No affiliation with the IOC or model providers.<br><small>gamersheet-verify-w7d99hsr</small></footer>
